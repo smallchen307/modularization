@@ -1,0 +1,40 @@
+{
+  "code": "module-rbac-basic",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth"],
+  "optional": [],
+  "conflicts": [],
+  "emits": [
+    "role.created",
+    "role.updated",
+    "role.deleted",
+    "user.role_assigned",
+    "user.role_revoked"
+  ],
+  "listens": {},
+  "permissions": [
+    "roles:view",
+    "roles:create",
+    "roles:update",
+    "roles:delete",
+    "roles:manage"
+  ],
+  "routes": [
+    {"method": "GET",    "path": "/api/roles"},
+    {"method": "POST",   "path": "/api/roles"},
+    {"method": "GET",    "path": "/api/roles/{id}"},
+    {"method": "PUT",    "path": "/api/roles/{id}"},
+    {"method": "DELETE", "path": "/api/roles/{id}"},
+    {"method": "GET",    "path": "/api/permissions"},
+    {"method": "POST",   "path": "/api/users/{id}/roles"},
+    {"method": "DELETE", "path": "/api/users/{id}/roles/{roleId}"}
+  ],
+  "navigation": [
+    {"scope": "admin", "label": "角色管理", "path": "/admin/roles", "permission": "roles:view"}
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_000101_create_roles_tables.php"
+  ],
+  "log_only": false
+}

@@ -28,13 +28,15 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
-            "Modules\\Auth\\": "modules/module-auth/src/"
+            "Modules\\Auth\\": "modules/module-auth/src/",
+            "Modules\\Rbac\\": "modules/module-rbac-basic/src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
             "Tests\\": "tests/",
-            "Modules\\Auth\\Tests\\": "modules/module-auth/tests/"
+            "Modules\\Auth\\Tests\\": "modules/module-auth/tests/",
+            "Modules\\Rbac\\Tests\\": "modules/module-rbac-basic/tests/"
         }
     },
     "scripts": {
