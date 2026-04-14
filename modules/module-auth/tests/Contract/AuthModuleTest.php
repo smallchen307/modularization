@@ -77,10 +77,38 @@ class AuthModuleTest extends TestCase
             (new LoginUser)->handle('bad@example.com', 'wrong');
             $this->fail('expected DomainException');
         } catch (DomainException $e) {
-            $this->assertSame(ErrorCodes::VALIDATION_FAILED, $e->errorCode);
+            $this->assertSame(ErrorCodes::INVALID_CREDENTIALS, $e->errorCode);
         }
 
         $this->assertSame(1, $user->fresh()->failed_login_attempts);
+    }
+
+    public function test_login_with_unknown_email_also_does_dummy_hash(): void
+    {
+        try {
+            (new \Modules\Auth\Actions\LoginUser)->handle('nobody@example.com', 'anything');
+            $this->fail('expected DomainException');
+        } catch (DomainException $e) {
+            $this->assertSame(ErrorCodes::INVALID_CREDENTIALS, $e->errorCode);
+            $this->assertSame(401, $e->httpStatus);
+        }
+    }
+
+    public function test_account_locked_returns_http_403(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'locked@example.com',
+            'password' => Hash::make('password123'),
+            'locked_until' => now()->addMinutes(5),
+        ]);
+
+        try {
+            (new \Modules\Auth\Actions\LoginUser)->handle('locked@example.com', 'password123');
+            $this->fail('expected DomainException');
+        } catch (DomainException $e) {
+            $this->assertSame(ErrorCodes::ACCOUNT_LOCKED, $e->errorCode);
+            $this->assertSame(403, $e->httpStatus);
+        }
     }
 
     public function test_login_locks_account_after_max_failed_attempts(): void

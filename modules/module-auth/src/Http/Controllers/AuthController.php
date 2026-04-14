@@ -86,7 +86,7 @@ class AuthController extends Controller
         );
 
         if ($status !== Password::PASSWORD_RESET) {
-            throw new DomainException(ErrorCodes::VALIDATION_FAILED, '重設連結無效或已過期', 422);
+            throw new DomainException(ErrorCodes::RESET_TOKEN_INVALID, '重設連結無效或已過期', 422);
         }
 
         return ApiResponse::ok(['status' => 'reset']);

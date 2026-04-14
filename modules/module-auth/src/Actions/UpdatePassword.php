@@ -13,7 +13,7 @@ class UpdatePassword
     public function handle(User $user, string $currentPassword, string $newPassword): void
     {
         if (! Hash::check($currentPassword, $user->password)) {
-            throw new DomainException(ErrorCodes::VALIDATION_FAILED, '現在密碼錯誤', 401);
+            throw new DomainException(ErrorCodes::INVALID_CREDENTIALS, '現在密碼錯誤', 401);
         }
 
         $user->forceFill([

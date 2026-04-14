@@ -20,7 +20,7 @@ class AnonymizeUser
     public function handle(User $user, string $passwordConfirmation): void
     {
         if (! Hash::check($passwordConfirmation, $user->password)) {
-            throw new DomainException(ErrorCodes::VALIDATION_FAILED, '密碼驗證失敗', 401);
+            throw new DomainException(ErrorCodes::INVALID_CREDENTIALS, '密碼驗證失敗', 401);
         }
 
         DB::transaction(function () use ($user) {

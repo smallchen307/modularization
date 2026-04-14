@@ -39,6 +39,8 @@ final class ErrorCodes
     public const TOKEN_EXPIRED = 'TOKEN_EXPIRED';
     public const RATE_LIMITED = 'RATE_LIMITED';
     public const ACCOUNT_LOCKED = 'ACCOUNT_LOCKED';
+    public const INVALID_CREDENTIALS = 'INVALID_CREDENTIALS';
+    public const RESET_TOKEN_INVALID = 'RESET_TOKEN_INVALID';
 
     // Data
     public const VALIDATION_FAILED = 'VALIDATION_FAILED';

@@ -24,6 +24,7 @@ Route::prefix('api/auth')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::put('profile', [AuthController::class, 'updateProfile']);
         Route::put('password', [AuthController::class, 'updatePassword']);
+        Route::delete('social/{provider}', [SocialController::class, 'unlink']);
     });
 });
 
