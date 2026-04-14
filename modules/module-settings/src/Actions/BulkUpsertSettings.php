@@ -2,6 +2,8 @@
 
 namespace Modules\Settings\Actions;
 
+use App\Core\DomainException;
+use App\Core\ErrorCodes;
 use App\Core\EventBus;
 use Modules\Settings\Models\Setting;
 use Modules\Settings\Services\SettingsStore;
@@ -34,8 +36,17 @@ class BulkUpsertSettings
             $row  = $existing->get($key);
             $type = $row?->type ?? 'string';
 
-            // Reverse-cast the incoming value using the resolved type so we can compare strings.
-            $newStored = $this->reversecast($newValue, $type);
+            // Reverse-cast through the SettingsStore so strict bool/json
+            // semantics apply uniformly, surfacing failures as 422.
+            try {
+                $newStored = $this->store->reversecast($newValue, $type);
+            } catch (\InvalidArgumentException $e) {
+                throw new DomainException(
+                    ErrorCodes::VALIDATION_FAILED,
+                    "Setting '{$key}': ".$e->getMessage(),
+                    422
+                );
+            }
             $oldStored = $row?->value;
 
             if ($newStored === $oldStored && $row !== null) {
@@ -64,16 +75,4 @@ class BulkUpsertSettings
         return $this->store->getMany(array_keys($data));
     }
 
-    private function reversecast(mixed $value, string $type): ?string
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        return match ($type) {
-            'bool'  => ($value ? '1' : '0'),
-            'json'  => json_encode($value),
-            default => (string) $value,
-        };
-    }
 }
