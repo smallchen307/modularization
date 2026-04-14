@@ -1,0 +1,44 @@
+{
+  "code": "module-content",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth", "module-file-upload"],
+  "optional": ["module-seo-basic"],
+  "conflicts": [],
+  "emits": ["post.published", "post.unpublished", "post.updated", "post.deleted"],
+  "listens": {},
+  "permissions": ["posts:view", "posts:manage", "categories:view", "categories:manage"],
+  "routes": [
+    {"method": "GET",    "path": "/api/posts"},
+    {"method": "GET",    "path": "/api/posts/{slug}"},
+    {"method": "GET",    "path": "/api/categories"},
+    {"method": "GET",    "path": "/admin/posts"},
+    {"method": "GET",    "path": "/admin/posts/{id}"},
+    {"method": "POST",   "path": "/admin/posts"},
+    {"method": "PUT",    "path": "/admin/posts/{id}"},
+    {"method": "DELETE", "path": "/admin/posts/{id}"},
+    {"method": "GET",    "path": "/admin/categories"},
+    {"method": "GET",    "path": "/admin/categories/{id}"},
+    {"method": "POST",   "path": "/admin/categories"},
+    {"method": "PUT",    "path": "/admin/categories/{id}"},
+    {"method": "DELETE", "path": "/admin/categories/{id}"}
+  ],
+  "navigation": [
+    {
+      "scope": "admin",
+      "label": "文章",
+      "path": "/admin/posts",
+      "permission": "posts:manage"
+    },
+    {
+      "scope": "admin",
+      "label": "分類",
+      "path": "/admin/categories",
+      "permission": "categories:manage"
+    }
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_000601_create_posts_tables.php"
+  ],
+  "log_only": false
+}
