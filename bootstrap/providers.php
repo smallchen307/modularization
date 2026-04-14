@@ -7,5 +7,6 @@ return [
     Modules\Rbac\RbacServiceProvider::class,
     Modules\File\FileServiceProvider::class,
     Modules\Export\ExportServiceProvider::class,
+    Modules\Seo\SeoServiceProvider::class,
     Modules\Crud\CrudServiceProvider::class,
 ];

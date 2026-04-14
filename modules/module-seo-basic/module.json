@@ -1,0 +1,28 @@
+{
+  "code": "module-seo-basic",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth"],
+  "optional": ["module-file-upload"],
+  "conflicts": [],
+  "emits": ["seo.updated"],
+  "listens": {},
+  "permissions": ["seo:view", "seo:update"],
+  "routes": [
+    {"method": "GET", "path": "/api/seo/{routeKey}"},
+    {"method": "PUT", "path": "/api/seo/{routeKey}"}
+  ],
+  "navigation": [
+    {
+      "scope": "admin",
+      "label": "SEO 管理",
+      "path": "/admin/seo",
+      "permission": "seo:view",
+      "note": "Inertia::share seoMeta — implement in HandleInertiaRequests middleware (future stage)"
+    }
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_000301_create_seo_meta_table.php"
+  ],
+  "log_only": false
+}
