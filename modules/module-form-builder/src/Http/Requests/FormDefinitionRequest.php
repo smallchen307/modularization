@@ -33,7 +33,7 @@ class FormDefinitionRequest extends FormRequest
             'notification_emails.*'             => ['email'],
             // At least one field is required on create; on update fields can be empty array.
             'fields'                            => ['required', 'array', 'min:1'],
-            'fields.*.field_key'                => ['required', 'string', 'max:100', 'regex:/^[a-z0-9][a-z0-9_\-]*$/'],
+            'fields.*.field_key'                => ['required', 'string', 'max:100', 'regex:/^[a-z0-9][a-z0-9_\-]*$/', 'distinct'],
             'fields.*.label'                    => ['required', 'string', 'max:255'],
             'fields.*.type'                     => ['required', 'string', 'in:'.implode(',', FormField::TYPES)],
             'fields.*.options'                  => ['nullable', 'array'],

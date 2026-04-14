@@ -35,7 +35,31 @@ class FormDefinitionController extends Controller
             throw new DomainException(ErrorCodes::RESOURCE_NOT_FOUND, 'Form definition not found', 404);
         }
 
-        return ApiResponse::ok(['item' => $definition]);
+        return ApiResponse::ok(['item' => $this->publicDto($definition)]);
+    }
+
+    /**
+     * Public DTO never leaks notification_emails or created_by — those
+     * are admin-only metadata and would expose recipient lists or PII.
+     */
+    private function publicDto(FormDefinition $definition): array
+    {
+        return [
+            'form_key' => $definition->form_key,
+            'name' => $definition->name,
+            'description' => $definition->description,
+            'is_active' => (bool) $definition->is_active,
+            'redirect_url' => $definition->redirect_url,
+            'fields' => $definition->fields->map(fn ($f) => [
+                'field_key' => $f->field_key,
+                'label' => $f->label,
+                'type' => $f->type,
+                'options' => $f->options,
+                'is_required' => (bool) $f->is_required,
+                'sort' => (int) $f->sort,
+                'validation_rules' => $f->validation_rules,
+            ])->values()->all(),
+        ];
     }
 
     // ------------------------------------------------------------------

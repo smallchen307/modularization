@@ -55,23 +55,47 @@ class UpsertFormDefinition
         unset($data['fields']);
 
         return DB::transaction(function () use ($definition, $data, $fields) {
+            $previousFields = $this->canonicalFields($definition->fields);
+
             $definition->fill($data);
-            $dirty = $definition->isDirty();
+            $parentDirty = $definition->isDirty();
             $definition->save();
 
             // Always rebuild fields so sort + key changes are reflected exactly.
             FormField::where('form_id', $definition->id)->delete();
             $this->insertFields($definition->id, $fields);
 
-            if ($dirty) {
+            $newFields = $this->canonicalFields($definition->load('fields')->fields);
+            $fieldsDirty = $previousFields !== $newFields;
+
+            if ($parentDirty || $fieldsDirty) {
                 EventBus::emit('form_builder.updated', [
                     'form_definition_id' => $definition->id,
-                    'form_key'           => $definition->form_key,
+                    'form_key' => $definition->form_key,
+                    'fields_changed' => $fieldsDirty,
                 ]);
             }
 
-            return $definition->load('fields');
+            return $definition;
         });
+    }
+
+    /** Canonical comparable representation for dirty detection on nested fields. */
+    private function canonicalFields($collection): array
+    {
+        return collect($collection)
+            ->map(fn ($f) => [
+                'field_key' => $f->field_key,
+                'label' => $f->label,
+                'type' => $f->type,
+                'options' => $f->options,
+                'is_required' => (bool) $f->is_required,
+                'sort' => (int) $f->sort,
+                'validation_rules' => $f->validation_rules,
+            ])
+            ->sortBy('field_key')
+            ->values()
+            ->all();
     }
 
     private function insertFields(int $formId, array $fields): void
