@@ -25,5 +25,6 @@ return [
     Modules\Commerce\CommerceServiceProvider::class,
     Modules\Booking\BookingServiceProvider::class,
     Modules\Invoice\InvoiceServiceProvider::class,
+    Modules\AuditLog\AuditLogServiceProvider::class,
     Modules\Crud\CrudServiceProvider::class,
 ];

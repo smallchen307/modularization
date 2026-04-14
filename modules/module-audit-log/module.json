@@ -1,0 +1,51 @@
+{
+  "code": "module-audit-log",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth"],
+  "optional": [],
+  "conflicts": [],
+  "emits": [],
+  "listens": {
+    "resource.created":       [],
+    "resource.updated":       [],
+    "resource.deleted":       [],
+    "user.role_assigned":     [],
+    "user.role_revoked":      [],
+    "user.registered":        [],
+    "user.logged_in":         [],
+    "user.password_reset":    [],
+    "user.anonymized":        [],
+    "order.paid":             [],
+    "order.shipped":          [],
+    "order.completed":        [],
+    "order.cancelled":        [],
+    "order.refunded":         [],
+    "booking.created":        [],
+    "booking.confirmed":      [],
+    "booking.cancelled":      [],
+    "booking.completed":      [],
+    "booking.no_show":        [],
+    "invoice.issued":         [],
+    "invoice.voided":         [],
+    "invoice.allowance_created": [],
+    "workflow.transitioned":  [],
+    "settings.updated":       []
+  },
+  "permissions": ["audit_log:view"],
+  "routes": [
+    {"method": "GET", "path": "/admin/audit-log"}
+  ],
+  "navigation": [
+    {
+      "scope": "admin",
+      "label": "操作紀錄",
+      "path": "/admin/audit-log",
+      "permission": "audit_log:view"
+    }
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_002001_create_audit_logs_table.php"
+  ],
+  "log_only": true
+}

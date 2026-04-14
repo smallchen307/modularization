@@ -48,6 +48,7 @@
             "Modules\\FormBuilder\\": "modules/module-form-builder/src/",
             "Modules\\Import\\": "modules/module-import-csv/src/",
             "Modules\\Inapp\\": "modules/module-notification-inapp/src/",
+            "Modules\\AuditLog\\": "modules/module-audit-log/src/",
             "Modules\\Commerce\\": "modules/module-commerce/src/",
             "Modules\\Booking\\": "modules/module-booking/src/",
             "Modules\\Invoice\\": "modules/module-invoice/src/"
@@ -76,6 +77,7 @@
             "Modules\\FormBuilder\\Tests\\": "modules/module-form-builder/tests/",
             "Modules\\Import\\Tests\\": "modules/module-import-csv/tests/",
             "Modules\\Inapp\\Tests\\": "modules/module-notification-inapp/tests/",
+            "Modules\\AuditLog\\Tests\\": "modules/module-audit-log/tests/",
             "Modules\\Commerce\\Tests\\": "modules/module-commerce/tests/",
             "Modules\\Booking\\Tests\\": "modules/module-booking/tests/",
             "Modules\\Invoice\\Tests\\": "modules/module-invoice/tests/"
