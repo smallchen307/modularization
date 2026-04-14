@@ -69,44 +69,46 @@ codex exec --full-auto "你是獨立程式碼審查員。審查 modules/module-<
 
 ## 模型切換規則（Model Routing）
 
-為降低成本 + 提升速度，不同任務用不同模型。主 session（Claude Opus，負責 orchestration）按下表決定是自己做還是 dispatch 出去。
+**實作端使用 Claude Opus / Sonnet / Haiku 三階；Codex 僅限 Rule 2b 獨立審查。其他 provider（Gemini / Qwen / MiniMax）不參與本階段。**
 
 ### 路由表
 
-| 任務類型 | 模型 / 工具 | 呼叫方式 | 理由 |
+| 任務類型 | 模型 | 呼叫方式 | 理由 |
 |---|---|---|---|
-| **Orchestration / 計畫 / 整合決策** | Claude Opus（本 session） | 直接執行 | 需要跨階段記憶 + 判斷力 |
-| **獨立模組實作**（crud-pages、file、seo、faq、content、tracking、i18n、dashboard、settings、export） | Claude Sonnet | `Agent(model: "sonnet", ...)` | 成本降 4-5x、品質足夠、不需跨模組深思 |
-| **複雜業務邏輯模組**（commerce、booking、invoice、workflow、form-builder、rbac） | Claude Opus（本 session） | 直接執行 | 涉及狀態機、金流、併發、法規；錯一個爆一片 |
-| **整合層模組**（audit-log、inapp、assembler pre-flight） | Claude Opus | 直接執行 | 監聽多模組事件，需全域視角 |
-| **Codex 獨立審查**（Rule 2b） | Codex | `codex exec --full-auto` | 不同廠商 = 真正獨立視角 |
-| **大量機械性程式碼生成**（migration SQL、route stub、seed 資料） | Codex 或 Qwen | `codex exec` / `qwen -p` | 便宜、快、不需創意 |
-| **Meta-Review（Rule 7）** | Claude Sonnet | `Agent(model: "sonnet", ...)` | 成本考量 + 獨立於實作的視角 |
-| **文件生成**（README、模組 doc、Demo 使用說明） | Gemini 或 Qwen | CLI exec | 長文生成便宜快 |
-| **疑難 debug / 救援** | Claude Opus + Codex 雙審 | 直接 + exec | 關鍵時刻雙保險 |
+| **Orchestration / 計畫 / 整合決策** | Claude Opus（本 session） | 直接執行 | 跨階段記憶 + 判斷力 |
+| **複雜業務邏輯模組**（commerce、booking、invoice、workflow、form-builder、rbac、auth、crud-pages） | Claude Opus（本 session） | 直接執行 | 狀態機 / 金流 / 併發 / 法規 |
+| **整合層模組**（audit-log、inapp、assembler pre-flight） | Claude Opus | 直接執行 | 跨模組事件監聽需全域視角 |
+| **獨立模組實作**（file、export、seo、tracking、i18n、content、faq、dashboard、settings、form、msglog） | Claude Sonnet | `Agent(model: "sonnet", ...)` | 成本降 4-5x、品質足夠 |
+| **Meta-Review（Rule 7）** | Claude Sonnet | `Agent(model: "sonnet", ...)` | 獨立於實作的第二視角 |
+| **文件生成**（README、模組 doc） | Claude Sonnet | `Agent(model: "sonnet", ...)` | 長文便宜 |
+| **機械性程式碼生成**（migration 樣板、route stub、seed 資料、測試樣板、CRUD controller boilerplate） | Claude Haiku | `Agent(model: "haiku", ...)` | 最便宜最快、可機械驗證 |
+| **批量重複工作**（每模組的 tests/smoke/\*.php 骨架、同格式 JSON config） | Claude Haiku | `Agent(model: "haiku", ...)` | 吞吐量最高 |
+| **Codex 獨立審查（Rule 2b 唯一用途）** | Codex | `codex exec --full-auto` | 跨廠商真正獨立 |
 
 ### 切換判斷流程
 
 每階段開始時，Opus 自問：
-1. **是複雜業務模組嗎？** → 自己做
-2. **是整合層嗎？** → 自己做
-3. **否則**（獨立 / 機械性）→ dispatch 給 Sonnet 或 Codex，等結果回來審核合併
+1. **是複雜業務 / 整合層模組嗎？** → Opus 自己做
+2. **是機械性 / 樣板工作嗎？**（migration、route stub、test skeleton）→ Haiku
+3. **否則**（一般獨立模組）→ Sonnet
+4. **實作完** → Codex 獨立審查（Rule 2b）
 
-### Dispatch 時必帶上下文
+在同一階段內可以混用：例如 Sonnet 寫核心 logic、Haiku 並行產生 tests/migrations。Opus 負責整合成果、跑測試、更新 PROJECT_STATE。
 
-外部 AI（Sonnet / Codex / Qwen / Gemini）無 session 記憶，dispatch prompt 必包含：
+### Dispatch 給 Sonnet 時必帶上下文
+
+Sonnet 無 session 記憶，dispatch prompt 必包含：
 - `spec/CONTEXT_BRIEF.md` 路徑
-- 本階段對應的 Ch.7.N FR 範圍
+- 本階段對應的 Ch.7.N FR 範圍（編號列清單）
 - `PROJECT_STATE.md`「關鍵假設」摘要
 - 已完成模組的 `modules/module-*/` 路徑（供參考契約）
+- `app/Core/` 既有 interfaces（ModuleContract、EventBus、ErrorCodes、ApiResponse）
 - 預期輸出檔案路徑
 
-### 成本與品質監控
+### 降級策略
 
-- 每階段結束後在 PROJECT_STATE.md 記錄「本階段使用模型 + 估算成本」
-- 若 Sonnet 產出連續 2 階段 Codex 審 fail → 降級該類模組改用 Opus
-- 若 Codex 審查連續 fail → 改用 Gemini 當二審
-- 每 3 階段檢查成本曲線，不符預期則調路由
+- Sonnet 產出連續 2 階段 Codex 審 fail → 該類模組改 Opus 做
+- Codex 審查連續 3 次 fail → 停 loop 等人工（不切換審查廠商）
 
 ## Meta-Review（每 3-5 階段）
 
