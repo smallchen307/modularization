@@ -1,0 +1,47 @@
+{
+  "code": "module-auth",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": [],
+  "optional": [],
+  "conflicts": [],
+  "emits": [
+    "user.registered",
+    "user.logged_in",
+    "user.password_reset",
+    "user.profile_updated",
+    "user.personal_data_exported",
+    "user.anonymized"
+  ],
+  "listens": {},
+  "permissions": [
+    "users:view",
+    "users:update",
+    "users:delete",
+    "users:export",
+    "oauth_settings:manage"
+  ],
+  "routes": [
+    {"method": "POST", "path": "/api/auth/login"},
+    {"method": "POST", "path": "/api/auth/register"},
+    {"method": "POST", "path": "/api/auth/logout"},
+    {"method": "GET",  "path": "/api/auth/me"},
+    {"method": "POST", "path": "/api/auth/forgot-password"},
+    {"method": "POST", "path": "/api/auth/reset-password"},
+    {"method": "PUT",  "path": "/api/auth/profile"},
+    {"method": "PUT",  "path": "/api/auth/password"},
+    {"method": "GET",  "path": "/api/auth/redirect/{provider}"},
+    {"method": "GET",  "path": "/api/auth/callback/{provider}"},
+    {"method": "GET",  "path": "/api/users/{id}/export-personal-data"},
+    {"method": "DELETE","path": "/api/users/{id}/personal-data"}
+  ],
+  "navigation": [
+    {"scope": "member", "label": "會員中心", "path": "/member"},
+    {"scope": "admin", "label": "OAuth 設定", "path": "/admin/settings/oauth", "permission": "oauth_settings:manage"}
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_000001_extend_users_table.php",
+    "database/migrations/2026_04_14_000002_create_social_accounts_table.php"
+  ],
+  "log_only": false
+}

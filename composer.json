@@ -10,6 +10,8 @@
         "composer/semver": "^3.4",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/framework": "^11.31",
+        "laravel/sanctum": "^4.3",
+        "laravel/socialite": "^5.26",
         "laravel/tinker": "^2.9"
     },
     "require-dev": {
@@ -25,12 +27,14 @@
         "psr-4": {
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
-            "Database\\Seeders\\": "database/seeders/"
+            "Database\\Seeders\\": "database/seeders/",
+            "Modules\\Auth\\": "modules/module-auth/src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Tests\\": "tests/"
+            "Tests\\": "tests/",
+            "Modules\\Auth\\Tests\\": "modules/module-auth/tests/"
         }
     },
     "scripts": {

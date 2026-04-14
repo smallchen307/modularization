@@ -13,6 +13,7 @@
         </testsuite>
         <testsuite name="Contract">
             <directory>tests/Contract</directory>
+            <directory>modules/*/tests/Contract</directory>
         </testsuite>
         <testsuite name="Smoke">
             <directory>tests/Smoke</directory>
