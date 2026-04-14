@@ -132,10 +132,18 @@ class WorkflowModuleTest extends TestCase
             ->assertStatus(401);
     }
 
-    public function test_api_transition_invalid_returns_409(): void
+    public function test_api_transition_requires_workflows_manage_permission(): void
     {
         $customer = Customer::create(['name' => 'A', 'status' => 'draft']);
         Sanctum::actingAs(User::factory()->create());
+        $this->postJson("/admin/customers/{$customer->id}/transition", ['to_status' => 'review'])
+            ->assertStatus(403);
+    }
+
+    public function test_api_transition_invalid_returns_409(): void
+    {
+        $customer = Customer::create(['name' => 'A', 'status' => 'draft']);
+        Sanctum::actingAs($this->userWithPermissions(['workflows:manage']));
 
         $this->postJson("/admin/customers/{$customer->id}/transition", ['to_status' => 'archived'])
             ->assertStatus(409)
@@ -145,7 +153,7 @@ class WorkflowModuleTest extends TestCase
     public function test_api_transition_success_updates_state(): void
     {
         $customer = Customer::create(['name' => 'A', 'status' => 'draft']);
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs($this->userWithPermissions(['workflows:manage']));
 
         $response = $this->postJson("/admin/customers/{$customer->id}/transition", ['to_status' => 'review']);
         $response->assertOk();
@@ -156,7 +164,7 @@ class WorkflowModuleTest extends TestCase
     public function test_api_available_transitions_returns_list(): void
     {
         $customer = Customer::create(['name' => 'A', 'status' => 'review']);
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs($this->userWithPermissions(['workflows:view']));
 
         $response = $this->getJson("/api/customers/{$customer->id}/transitions");
         $response->assertOk();
@@ -167,7 +175,7 @@ class WorkflowModuleTest extends TestCase
     public function test_api_history_returns_recent_first(): void
     {
         $customer = Customer::create(['name' => 'A', 'status' => 'draft']);
-        $user = User::factory()->create();
+        $user = $this->userWithPermissions(['workflows:view']);
 
         (new TransitionResource)->execute('customers', $customer, 'review', null, null, $user);
 
@@ -180,7 +188,7 @@ class WorkflowModuleTest extends TestCase
 
     public function test_api_unknown_resource_returns_404(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs($this->userWithPermissions(['workflows:manage']));
         $this->postJson('/admin/unknown/1/transition', ['to_status' => 'x'])
             ->assertStatus(404)
             ->assertJsonPath('code', 'RESOURCE_NOT_FOUND');
@@ -189,7 +197,7 @@ class WorkflowModuleTest extends TestCase
     public function test_api_missing_to_status_returns_422(): void
     {
         $customer = Customer::create(['name' => 'A', 'status' => 'draft']);
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs($this->userWithPermissions(['workflows:manage']));
 
         $this->postJson("/admin/customers/{$customer->id}/transition", [])
             ->assertStatus(422)

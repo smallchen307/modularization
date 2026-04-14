@@ -20,6 +20,11 @@ use Modules\Workflow\WorkflowRegistry;
  */
 class TransitionResource
 {
+    /** Reentrancy guard: forbids a listener-triggered transition from
+     *  recursing into the same (model class, id, state_field) within one
+     *  request, even before EventBus's MAX_DEPTH safeguard would fire. */
+    private static array $inFlight = [];
+
     /**
      * @return array{model: Model, history: WorkflowTransitionHistory}
      */
@@ -58,6 +63,17 @@ class TransitionResource
             throw new DomainException(ErrorCodes::VALIDATION_FAILED, 'comment is required for this transition', 422);
         }
 
+        $key = $model::class.':'.$model->getKey().':'.$stateField;
+        if (isset(self::$inFlight[$key])) {
+            throw new DomainException(
+                'TRANSITION_REENTRANT',
+                "Recursive transition on {$key} blocked.",
+                409,
+            );
+        }
+        self::$inFlight[$key] = true;
+
+        try {
         return DB::transaction(function () use (
             $model, $stateField, $currentStatus, $toStatus, $transition, $comment, $meta, $actor, $resourceKey
         ) {
@@ -81,22 +97,33 @@ class TransitionResource
                 'resource_type' => $model::class,
                 'resource_key' => $resourceKey,
                 'resource_id' => $model->getKey(),
+                'state_field' => $stateField,
+                'from' => $currentStatus,
+                'to' => $toStatus,
+                'transition_label' => $transition['label'] ?? null,
+                'comment' => $comment,
+                'meta' => $meta,
+                'by_user_id' => $actor?->id,
+                'history_id' => $history->id,
+                'transition_at' => $history->transition_at?->toIso8601String(),
+            ]);
+
+            EventBus::emit('resource.status_changed', [
+                'resource_type' => $model::class,
+                'resource_key' => $resourceKey,
+                'resource_id' => $model->getKey(),
+                'state_field' => $stateField,
                 'from' => $currentStatus,
                 'to' => $toStatus,
                 'by_user_id' => $actor?->id,
                 'history_id' => $history->id,
             ]);
 
-            EventBus::emit('resource.status_changed', [
-                'resource_type' => $model::class,
-                'resource_id' => $model->getKey(),
-                'state_field' => $stateField,
-                'from' => $currentStatus,
-                'to' => $toStatus,
-            ]);
-
             return ['model' => $model, 'history' => $history];
         });
+        } finally {
+            unset(self::$inFlight[$key]);
+        }
     }
 
     private function findTransition(array $config, string $from, string $to): ?array
