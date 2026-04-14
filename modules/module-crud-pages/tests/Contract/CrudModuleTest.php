@@ -66,7 +66,7 @@ class CrudModuleTest extends TestCase
     {
         $m = ResourceRegistry::get('customers');
         $this->assertSame([
-            'customers:view', 'customers:create', 'customers:update', 'customers:delete',
+            'customers:view', 'customers:create', 'customers:update', 'customers:delete', 'customers:export',
         ], $m->permissionKeys());
     }
 
