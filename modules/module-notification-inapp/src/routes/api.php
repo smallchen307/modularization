@@ -13,6 +13,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 });
 
 // Admin API — requires notifications:send permission
-Route::middleware(['auth:sanctum', 'can:notifications:send'])->group(function () {
+// Throttle admin send to mitigate spam / accidental mass-notify.
+Route::middleware(['auth:sanctum', 'can:notifications:send', 'throttle:60,1'])->group(function () {
     Route::post('/admin/notifications', [AdminNotificationController::class, 'send']);
 });

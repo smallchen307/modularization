@@ -14,7 +14,7 @@ class SendNotificationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => ['required', 'integer', 'min:1'],
+            'user_id' => ['required', 'integer', 'min:1', 'exists:users,id'],
             'title'   => ['required', 'string', 'max:255'],
             'body'    => ['nullable', 'string'],
             'type'    => ['nullable', 'string', 'max:64'],
