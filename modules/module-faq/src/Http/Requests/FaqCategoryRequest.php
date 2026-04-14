@@ -17,7 +17,8 @@ class FaqCategoryRequest extends FormRequest
         $categoryId = $this->route('id');
 
         return [
-            'slug'        => ['required', 'string', 'max:255', 'unique:faq_categories,slug'.($categoryId ? ','.$categoryId : '')],
+            // Canonical SEO-safe slug matching module-content regex.
+            'slug'        => ['required', 'string', 'max:255', 'regex:/^[a-z0-9][a-z0-9\-_]*$/', 'unique:faq_categories,slug'.($categoryId ? ','.$categoryId : '')],
             'name'        => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'sort'        => ['nullable', 'integer'],

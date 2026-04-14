@@ -105,35 +105,26 @@ class UpsertPost
     }
 
     /**
-     * Rich-text sanitization: strip tags and attributes that can execute
-     * JavaScript while preserving the common formatting subset a Tiptap /
-     * Quill / Lexical editor emits.
+     * Allowlist-based sanitization identical to module-faq. strip_tags
+     * handles encoded / nested / unquoted attacks that a regex cannot.
      */
+    private const ALLOWED_TAGS = '<p><br><strong><b><em><i><u><ul><ol><li><h1><h2><h3><h4><h5><h6><blockquote><code><pre><a><span><img><figure><figcaption>';
+
     private function sanitizeBody(?string $body): ?string
     {
         if ($body === null || $body === '') {
             return $body;
         }
 
-        // Remove dangerous tag bodies entirely.
+        $body = strip_tags($body, self::ALLOWED_TAGS);
+
+        $body = preg_replace('#\s+on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)#i', '', $body);
+
         $body = preg_replace(
-            '#<\s*(script|iframe|object|embed|style|link|meta|svg)[^>]*>.*?<\s*/\s*\\1\s*>#is',
-            '',
+            '#\s+(href|src)\s*=\s*("\s*(?:javascript|vbscript|data):[^"]*"|\'\s*(?:javascript|vbscript|data):[^\']*\'|(?:javascript|vbscript|data):[^\s>]+)#i',
+            ' $1="#"',
             $body
         );
-
-        // Kill self-closing variants of the same tags.
-        $body = preg_replace(
-            '#<\s*(script|iframe|object|embed|style|link|meta|svg)[^>]*/?>#i',
-            '',
-            $body
-        );
-
-        // Strip inline event handlers (onclick, onerror, onload, ...).
-        $body = preg_replace('#\s+on[a-z]+\s*=\s*("([^"]*)"|\'([^\']*)\'|[^\s>]+)#i', '', $body);
-
-        // Strip javascript:, data:, vbscript: URIs on href/src.
-        $body = preg_replace('#(href|src)\s*=\s*("|\')\s*(javascript|vbscript|data):[^"\']*\\2#i', '$1=$2#$2', $body);
 
         return $body;
     }
