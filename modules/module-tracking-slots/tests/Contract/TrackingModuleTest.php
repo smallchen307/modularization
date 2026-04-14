@@ -49,7 +49,7 @@ class TrackingModuleTest extends TestCase
         $response = $this->getJson('/api/tracking-slots');
 
         $response->assertOk();
-        $data = $response->json();
+        $data = $response->json("items");
         $this->assertCount(1, $data);
         $this->assertSame('GA4', $data[0]['name']);
     }
@@ -103,8 +103,8 @@ class TrackingModuleTest extends TestCase
         ]);
 
         $response->assertOk();
-        $response->assertJsonPath('name', 'GA4 Head Top');
-        $response->assertJsonPath('slot', 'head-top');
+        $response->assertJsonPath("item.name", 'GA4 Head Top');
+        $response->assertJsonPath('item.slot', 'head-top');
 
         $this->assertDatabaseHas('tracking_slots', [
             'name' => 'GA4 Head Top',
@@ -151,7 +151,7 @@ class TrackingModuleTest extends TestCase
             'slot' => 'head-bottom',
             'code' => '<script>gtm</script>',
         ]);
-        $id = $res->json('id');
+        $id = $res->json('item.id');
 
         // Update with identical data — should NOT emit
         Event::fake();
@@ -216,7 +216,7 @@ class TrackingModuleTest extends TestCase
         $response = $this->getJson('/api/tracking-slots');
 
         $response->assertOk();
-        $names = collect($response->json())->pluck('name')->all();
+        $names = collect($response->json("items"))->pluck('name')->all();
         $this->assertSame(['A', 'B', 'C'], $names);
     }
 

@@ -14,32 +14,21 @@ use Modules\Tracking\Models\TrackingSlot;
 
 class TrackingSlotController extends Controller
 {
-    /**
-     * GET /api/tracking-slots
-     * Public — returns only active slots ordered by sort asc, id asc.
-     */
+    /** Public — frontend reads active slots for injection; code is needed here. */
     public function publicList(): JsonResponse
     {
         $slots = TrackingSlot::active()->get();
 
-        return ApiResponse::ok($slots->map(fn ($s) => $this->format($s))->values()->all());
+        return ApiResponse::list($slots->map(fn ($s) => $this->formatPublic($s))->values()->all());
     }
 
-    /**
-     * GET /admin/tracking-slots
-     * Requires auth:sanctum + can:tracking:manage. Returns all slots.
-     */
     public function adminList(): JsonResponse
     {
         $slots = TrackingSlot::orderBy('sort')->orderBy('id')->get();
 
-        return ApiResponse::ok($slots->map(fn ($s) => $this->format($s))->values()->all());
+        return ApiResponse::list($slots->map(fn ($s) => $this->formatAdmin($s))->values()->all());
     }
 
-    /**
-     * GET /admin/tracking-slots/{id}
-     * Requires auth:sanctum + can:tracking:manage.
-     */
     public function show(int $id): JsonResponse
     {
         $slot = TrackingSlot::find($id);
@@ -52,53 +41,52 @@ class TrackingSlotController extends Controller
             );
         }
 
-        return ApiResponse::ok($this->format($slot));
+        return ApiResponse::ok(['item' => $this->formatAdmin($slot)]);
     }
 
-    /**
-     * POST /admin/tracking-slots
-     * Requires auth:sanctum + can:tracking:manage.
-     */
     public function store(TrackingSlotRequest $request): JsonResponse
     {
-        $action = new UpsertTrackingSlot;
-        $slot   = $action->handle(null, $request->validated());
+        $slot = (new UpsertTrackingSlot)->handle(null, $request->validated());
 
-        return ApiResponse::ok($this->format($slot));
+        return ApiResponse::ok(['item' => $this->formatAdmin($slot)]);
     }
 
-    /**
-     * PUT /admin/tracking-slots/{id}
-     * Requires auth:sanctum + can:tracking:manage.
-     */
     public function update(TrackingSlotRequest $request, int $id): JsonResponse
     {
-        $action = new UpsertTrackingSlot;
-        $slot   = $action->handle($id, $request->validated());
+        $slot = (new UpsertTrackingSlot)->handle($id, $request->validated());
 
-        return ApiResponse::ok($this->format($slot));
+        return ApiResponse::ok(['item' => $this->formatAdmin($slot)]);
     }
 
-    /**
-     * DELETE /admin/tracking-slots/{id}
-     * Requires auth:sanctum + can:tracking:manage.
-     */
     public function destroy(int $id): JsonResponse
     {
-        $action = new DeleteTrackingSlot;
-        $action->handle($id);
+        (new DeleteTrackingSlot)->handle($id);
 
         return ApiResponse::ok(['deleted' => true]);
     }
 
-    private function format(TrackingSlot $slot): array
+    /** Public payload: frontend needs the script body; trusted admin-authored content. */
+    private function formatPublic(TrackingSlot $slot): array
     {
         return [
-            'id'        => $slot->id,
-            'name'      => $slot->name,
-            'slot'      => $slot->slot,
+            'id' => $slot->id,
+            'name' => $slot->name,
+            'slot' => $slot->slot,
+            'code' => $slot->code,
+            'sort' => $slot->sort,
+        ];
+    }
+
+    /** Admin payload: includes code so the edit form can populate it. */
+    private function formatAdmin(TrackingSlot $slot): array
+    {
+        return [
+            'id' => $slot->id,
+            'name' => $slot->name,
+            'slot' => $slot->slot,
+            'code' => $slot->code,
             'is_active' => $slot->is_active,
-            'sort'      => $slot->sort,
+            'sort' => $slot->sort,
         ];
     }
 }
