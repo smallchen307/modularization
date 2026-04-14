@@ -19,7 +19,8 @@ class PostRequest extends FormRequest
 
         return [
             'title'               => ['required', 'string', 'max:255'],
-            'slug'                => ['required', 'string', 'max:255', 'unique:posts,slug'.($postId ? ','.$postId : '')],
+            // Lowercase SEO-safe slugs only so URLs stay canonical.
+            'slug'                => ['required', 'string', 'max:255', 'regex:/^[a-z0-9][a-z0-9\-_]*$/', 'unique:posts,slug'.($postId ? ','.$postId : '')],
             'excerpt'             => ['nullable', 'string'],
             'body'                => ['required', 'string'],
             'cover_image_file_id' => ['nullable', 'integer'],
