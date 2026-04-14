@@ -41,7 +41,7 @@ class PersonalDataController extends Controller
         /** @var User|null $actor */
         $actor = $request->user();
         if (! $actor) {
-            throw new DomainException(ErrorCodes::TOKEN_EXPIRED, '需登入', 401);
+            throw new DomainException(ErrorCodes::UNAUTHORIZED, '需登入', 401);
         }
 
         $target = User::whereNull('anonymized_at')->findOrFail($id);
@@ -49,7 +49,7 @@ class PersonalDataController extends Controller
         if ($actor->id !== $target->id) {
             // Admin path requires users:delete or users:export permission (module-rbac will
             // enforce once installed; for now only allow self-service).
-            throw new DomainException('FORBIDDEN', '僅本人可操作個資', 403);
+            throw new DomainException(ErrorCodes::FORBIDDEN, '僅本人可操作個資', 403);
         }
 
         return $target;

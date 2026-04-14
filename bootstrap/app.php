@@ -5,6 +5,7 @@ use App\Core\DomainException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -37,7 +38,13 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (ThrottleRequestsException $e, $request) {
             if ($request->expectsJson() || $request->is('api/*')) {
-                return ApiResponse::error('RATE_LIMITED', 'Too many requests', 429);
+                return ApiResponse::error('RATE_LIMITED', '請求過於頻繁，請稍後再試', 429);
+            }
+        });
+
+        $exceptions->render(function (AuthenticationException $e, $request) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return ApiResponse::error('UNAUTHORIZED', '需登入', 401);
             }
         });
 

@@ -47,4 +47,9 @@ final class ErrorCodes
     public const RESOURCE_NOT_FOUND = 'RESOURCE_NOT_FOUND';
     public const CONFLICT = 'CONFLICT';
     public const IDEMPOTENCY_KEY_REUSED = 'IDEMPOTENCY_KEY_REUSED';
+
+    // Generic HTTP / authorization
+    public const UNAUTHORIZED = 'UNAUTHORIZED';
+    public const FORBIDDEN = 'FORBIDDEN';
+    public const HTTP_ERROR = 'HTTP_ERROR';
 }

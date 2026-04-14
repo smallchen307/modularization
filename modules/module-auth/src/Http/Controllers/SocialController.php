@@ -97,7 +97,7 @@ class SocialController extends Controller
 
         $user = $request->user();
         if (! $user) {
-            throw new DomainException(ErrorCodes::TOKEN_EXPIRED, '需登入', 401);
+            throw new DomainException(ErrorCodes::UNAUTHORIZED, '需登入', 401);
         }
 
         $deleted = SocialAccount::where('user_id', $user->id)

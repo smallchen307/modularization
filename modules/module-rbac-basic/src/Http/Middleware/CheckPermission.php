@@ -3,6 +3,7 @@
 namespace Modules\Rbac\Http\Middleware;
 
 use App\Core\ApiResponse;
+use App\Core\ErrorCodes;
 use Closure;
 use Illuminate\Http\Request;
 use Modules\Rbac\Services\PermissionChecker;
@@ -21,11 +22,11 @@ class CheckPermission
         $user = $request->user();
 
         if (! $user) {
-            return ApiResponse::error('TOKEN_EXPIRED', '需登入', 401);
+            return ApiResponse::error(ErrorCodes::UNAUTHORIZED, '需登入', 401);
         }
 
         if (! PermissionChecker::userHas($user, $permission)) {
-            return ApiResponse::error('FORBIDDEN', '權限不足', 403);
+            return ApiResponse::error(ErrorCodes::FORBIDDEN, '權限不足', 403);
         }
 
         return $next($request);
