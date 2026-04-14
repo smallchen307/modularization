@@ -29,10 +29,16 @@ class SubmitForm
             throw new DomainException(ErrorCodes::VALIDATION_FAILED, 'Validation failed.', 422);
         }
 
+        // Whitelist incoming payload to schema-declared fields only —
+        // protects against extra-field exfiltration and stored-XSS via
+        // unsanitized junk that would otherwise hit the admin viewer.
+        $allowed = array_column($form->schema ?? [], 'name');
+        $clean = array_intersect_key($data, array_flip($allowed));
+
         /** @var FormSubmission $submission */
         $submission = FormSubmission::create([
             'form_id'      => $form->id,
-            'data'         => $data,
+            'data'         => $clean,
             'ip'           => $request->ip(),
             'user_agent'   => substr((string) $request->userAgent(), 0, 500),
             'submitted_by' => $request->user()?->id,
