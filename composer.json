@@ -30,7 +30,8 @@
             "Database\\Seeders\\": "database/seeders/",
             "Modules\\Auth\\": "modules/module-auth/src/",
             "Modules\\Rbac\\": "modules/module-rbac-basic/src/",
-            "Modules\\Crud\\": "modules/module-crud-pages/src/"
+            "Modules\\Crud\\": "modules/module-crud-pages/src/",
+            "Modules\\File\\": "modules/module-file-upload/src/"
         }
     },
     "autoload-dev": {
@@ -38,7 +39,8 @@
             "Tests\\": "tests/",
             "Modules\\Auth\\Tests\\": "modules/module-auth/tests/",
             "Modules\\Rbac\\Tests\\": "modules/module-rbac-basic/tests/",
-            "Modules\\Crud\\Tests\\": "modules/module-crud-pages/tests/"
+            "Modules\\Crud\\Tests\\": "modules/module-crud-pages/tests/",
+            "Modules\\File\\Tests\\": "modules/module-file-upload/tests/"
         }
     },
     "scripts": {

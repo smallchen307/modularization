@@ -1,0 +1,20 @@
+{
+  "code": "module-file-upload",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth"],
+  "optional": [],
+  "conflicts": [],
+  "emits": ["file.uploaded", "file.deleted"],
+  "listens": {},
+  "permissions": ["files:view", "files:delete"],
+  "routes": [
+    {"method": "POST",   "path": "/api/files"},
+    {"method": "GET",    "path": "/api/files/{id}"},
+    {"method": "DELETE", "path": "/api/files/{id}"}
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_000201_create_files_table.php"
+  ],
+  "log_only": false
+}
