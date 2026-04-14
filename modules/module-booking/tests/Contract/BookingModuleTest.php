@@ -134,26 +134,43 @@ class BookingModuleTest extends TestCase
         ], null);
     }
 
-    public function test_max_capacity_allows_multiple_concurrent(): void
+    public function test_max_capacity_allows_multiple_concurrent_without_provider(): void
     {
+        // Capacity sharing only applies when no specific provider is assigned —
+        // Ch.7.17 requires same-provider overlap rejection regardless of capacity.
         $this->service->update(['max_capacity' => 2]);
         $slot = now()->addDay()->setTime(10, 0);
 
         $b1 = (new CreateBooking(new AvailabilityCalculator))->handle([
             'service_id' => $this->service->id,
-            'provider_id' => $this->provider->id,
             'slot_start' => $slot->toIso8601String(),
             'contact_name' => 'A', 'contact_phone' => '09',
         ], null);
 
         $b2 = (new CreateBooking(new AvailabilityCalculator))->handle([
             'service_id' => $this->service->id,
-            'provider_id' => $this->provider->id,
             'slot_start' => $slot->toIso8601String(),
             'contact_name' => 'B', 'contact_phone' => '09',
         ], null);
 
         $this->assertNotSame($b1->id, $b2->id);
+    }
+
+    public function test_named_provider_is_single_threaded_regardless_of_capacity(): void
+    {
+        $this->service->update(['max_capacity' => 5]);
+        $slot = now()->addDay()->setTime(10, 0);
+        $input = [
+            'service_id' => $this->service->id,
+            'provider_id' => $this->provider->id,
+            'slot_start' => $slot->toIso8601String(),
+            'contact_name' => 'A', 'contact_phone' => '09',
+        ];
+
+        (new CreateBooking(new AvailabilityCalculator))->handle($input, null);
+
+        $this->expectExceptionMessage('not available');
+        (new CreateBooking(new AvailabilityCalculator))->handle($input, null);
     }
 
     public function test_cancel_booking_as_owner_within_policy(): void

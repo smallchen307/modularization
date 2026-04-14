@@ -23,6 +23,7 @@ Route::middleware(['auth:sanctum', 'can:bookings:approve'])->group(function () {
 });
 
 Route::middleware(['auth:sanctum', 'can:bookings:update'])->group(function () {
+    Route::post('/admin/bookings/{id}/check-in', [BookingAdminController::class, 'checkIn'])->where('id', '[0-9]+');
     Route::post('/admin/bookings/{id}/complete', [BookingAdminController::class, 'complete'])->where('id', '[0-9]+');
     Route::post('/admin/bookings/{id}/no-show', [BookingAdminController::class, 'noShow'])->where('id', '[0-9]+');
 });

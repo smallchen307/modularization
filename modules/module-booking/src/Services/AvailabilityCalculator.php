@@ -75,13 +75,13 @@ class AvailabilityCalculator
             ->where('slot_start', '<', $end->copy()->addMinutes($bufAfter));
 
         if ($provider) {
-            $query->where('provider_id', $provider->id);
-        } else {
-            $query->where('service_id', $service->id);
+            // Named-provider booking is strictly single-threaded on that
+            // staff member regardless of service.max_capacity. Ch.7.17
+            // forbids overlap for the same provider.
+            return $query->where('provider_id', $provider->id)->count() === 0;
         }
 
-        $overlap = $query->count();
-
-        return $overlap < (int) $service->max_capacity;
+        // No provider specified: aggregate across service, respecting capacity.
+        return $query->where('service_id', $service->id)->count() < (int) $service->max_capacity;
     }
 }

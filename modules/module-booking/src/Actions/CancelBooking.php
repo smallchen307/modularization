@@ -27,7 +27,7 @@ class CancelBooking
                 throw new DomainException(
                     ErrorCodes::BOOKING_WINDOW_CLOSED,
                     "Cancellation window closed ({$policy->cancel_before_hours}h prior)",
-                    409,
+                    403,
                 );
             }
         }

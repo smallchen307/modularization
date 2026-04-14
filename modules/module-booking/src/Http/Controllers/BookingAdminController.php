@@ -35,9 +35,15 @@ class BookingAdminController extends Controller
     public function complete(int $id, TransitionBooking $action): JsonResponse
     {
         $booking = Booking::findOrFail($id);
-        // Admin shortcut: pending/confirmed -> check-in -> complete in one call is not allowed;
-        // caller must explicitly progress. Here we only do checked_in -> completed.
         $booking = $action->handle($booking, Booking::S_COMPLETED);
+
+        return ApiResponse::ok(['item' => $booking->toArray()]);
+    }
+
+    public function checkIn(int $id, TransitionBooking $action): JsonResponse
+    {
+        $booking = Booking::findOrFail($id);
+        $booking = $action->handle($booking, Booking::S_CHECKED_IN);
 
         return ApiResponse::ok(['item' => $booking->toArray()]);
     }

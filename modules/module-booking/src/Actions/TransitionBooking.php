@@ -12,9 +12,14 @@ use Modules\Booking\Models\Booking;
  */
 class TransitionBooking
 {
+    /**
+     * Ch.23.2 full transition map. Cancellation goes through CancelBooking
+     * because the policy-window check needs role awareness, but the map
+     * here documents the machine completely.
+     */
     private const ALLOWED = [
-        Booking::S_PENDING => [Booking::S_CONFIRMED],
-        Booking::S_CONFIRMED => [Booking::S_CHECKED_IN, Booking::S_NO_SHOW],
+        Booking::S_PENDING => [Booking::S_CONFIRMED, Booking::S_CANCELLED],
+        Booking::S_CONFIRMED => [Booking::S_CHECKED_IN, Booking::S_CANCELLED, Booking::S_NO_SHOW],
         Booking::S_CHECKED_IN => [Booking::S_COMPLETED],
     ];
 

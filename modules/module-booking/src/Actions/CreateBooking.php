@@ -43,7 +43,8 @@ class CreateBooking
             $end = $start->copy()->addMinutes((int) $service->duration_minutes);
 
             if ($start->isPast()) {
-                throw new DomainException(ErrorCodes::BOOKING_WINDOW_CLOSED, 'Cannot book a past slot', 422);
+                // Ch.33.1 defines BOOKING_WINDOW_CLOSED as 403 (forbidden).
+                throw new DomainException(ErrorCodes::BOOKING_WINDOW_CLOSED, 'Cannot book a past slot', 403);
             }
 
             if (! $this->calc->slotAvailable(
@@ -56,6 +57,8 @@ class CreateBooking
 
             // Defensive DB-level overlap check to close the window between
             // slotAvailable() and the row insert under high concurrency.
+            // Named-provider path is strictly single-threaded; service-only
+            // path obeys max_capacity.
             $overlapCount = Booking::query()
                 ->whereNotIn('status', [Booking::S_CANCELLED, Booking::S_NO_SHOW])
                 ->when($provider, fn ($q) => $q->where('provider_id', $provider->id))
@@ -65,8 +68,9 @@ class CreateBooking
                 ->lockForUpdate()
                 ->count();
 
-            if ($overlapCount >= (int) $service->max_capacity) {
-                throw new DomainException(ErrorCodes::BOOKING_CONFLICT, 'Slot just filled up', 409);
+            $capacity = $provider ? 1 : (int) $service->max_capacity;
+            if ($overlapCount >= $capacity) {
+                throw new DomainException(ErrorCodes::TIME_SLOT_UNAVAILABLE, 'Slot just filled up', 409);
             }
 
             $booking = Booking::create([
