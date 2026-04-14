@@ -97,7 +97,11 @@ readonly class ResourceManifest
         return $out;
     }
 
-    /** FR-CRUD-009 */
+    /**
+     * FR-CRUD-009 derives view/create/update/delete; `:export` is added so
+     * module-export-csv's `can:<resource>:export` gate shows up in the
+     * permission catalog exposed by module-rbac-basic.
+     */
     public function permissionKeys(): array
     {
         return [
@@ -105,6 +109,7 @@ readonly class ResourceManifest
             "{$this->resourceKey}:create",
             "{$this->resourceKey}:update",
             "{$this->resourceKey}:delete",
+            "{$this->resourceKey}:export",
         ];
     }
 }
