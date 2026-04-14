@@ -30,11 +30,16 @@ class IssueInvoice
             throw new DomainException(ErrorCodes::UNIFORM_NUMBER_INVALID, "統編 {$input['tax_id']} 格式錯誤", 422);
         }
 
-        $existing = Invoice::where('order_id', $input['order_id'])
-            ->whereIn('status', [Invoice::S_PENDING, Invoice::S_ISSUED])
-            ->first();
+        // Any invoice row for this order (any status, including terminal)
+        // blocks a new issue. Terminal states are not retriable via issue.
+        $existing = Invoice::where('order_id', $input['order_id'])->first();
         if ($existing) {
-            throw new DomainException(ErrorCodes::INVOICE_ALREADY_ISSUED, 'Invoice already issued for order', 409);
+            throw new DomainException(ErrorCodes::INVOICE_ALREADY_ISSUED, 'Invoice already exists for order', 409);
+        }
+
+        // Company invoice must carry a uniform number.
+        if (($input['invoice_type'] ?? null) === 'company' && empty($input['tax_id'])) {
+            throw new DomainException(ErrorCodes::VALIDATION_FAILED, 'company invoice requires tax_id', 422);
         }
 
         $invoice = DB::transaction(function () use ($input) {

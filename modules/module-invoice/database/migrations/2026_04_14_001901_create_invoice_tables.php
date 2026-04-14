@@ -28,6 +28,7 @@ return new class extends Migration
             $table->timestamp('issued_at')->nullable();
             $table->timestamp('voided_at')->nullable();
             $table->timestamps();
+            $table->unique('order_id'); // One invoice lifecycle per order.
             $table->index(['order_id', 'status']);
         });
 

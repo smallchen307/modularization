@@ -15,8 +15,14 @@ class CreateAllowance
 
     public function handle(Invoice $invoice, int $amount, ?string $reason = null): InvoiceAllowance
     {
-        if ($invoice->status === Invoice::S_VOIDED) {
-            throw new DomainException('invalid_transition', 'Cannot allowance a voided invoice', 409);
+        // Ch.23.3: only 'issued' -> 'allowance_created' is legal. Terminal
+        // states (voided / allowance_created) and pending are rejected.
+        if ($invoice->status !== Invoice::S_ISSUED) {
+            throw new DomainException(
+                'invalid_transition',
+                "Allowance requires issued invoice; got {$invoice->status}",
+                409,
+            );
         }
         if ($amount <= 0 || $amount > $invoice->amount) {
             throw new DomainException('VALIDATION_FAILED', 'Allowance amount out of range', 422);

@@ -26,13 +26,13 @@ class UniformNumberValidator
             $sum += intdiv($prod, 10) + ($prod % 10);
         }
 
-        if ($sum % 10 === 0) {
+        // MOF revised rule (post 2023): divisible by 5 (was 10).
+        if ($sum % 5 === 0) {
             return true;
         }
 
-        // Legacy rule: digit[6] == 7 allows sum - 1 (representing 7 * 4 = 28
-        // where either digit counted as 0 or 1 is accepted historically).
-        if ($digits[6] === 7 && (($sum - 1) % 10 === 0)) {
+        // Legacy digit[6]==7 fallback preserved for historical ids.
+        if ($digits[6] === 7 && (($sum - 1) % 5 === 0)) {
             return true;
         }
 

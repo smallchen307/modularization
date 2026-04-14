@@ -29,10 +29,10 @@ class OrderPaidListener
             return;
         }
 
-        // Avoid duplicate auto-issue if a pending/issued invoice already exists.
-        if (Invoice::where('order_id', $order->id)
-            ->whereIn('status', [Invoice::S_PENDING, Invoice::S_ISSUED])
-            ->exists()) {
+        // Any existing invoice for this order (including terminal voided /
+        // allowance_created) means we've already processed this order.paid.
+        // Replayed events must be a no-op.
+        if (Invoice::where('order_id', $order->id)->exists()) {
             return;
         }
 

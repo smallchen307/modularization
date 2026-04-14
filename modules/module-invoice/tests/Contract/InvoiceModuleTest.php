@@ -93,7 +93,7 @@ class InvoiceModuleTest extends TestCase
             'invoice_type' => 'personal',
         ]);
 
-        $this->expectExceptionMessage('already issued');
+        $this->expectExceptionMessage('already exists');
         (new IssueInvoice(app(InvoiceProvider::class)))->handle([
             'order_id' => $this->order->id,
             'amount' => 1000,
