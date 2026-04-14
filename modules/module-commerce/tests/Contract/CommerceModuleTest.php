@@ -74,11 +74,11 @@ class CommerceModuleTest extends TestCase
             'recipient_name' => 'Alice',
             'recipient_phone' => '0912345678',
             'address_line' => '台北市',
-            'shipping_fee' => 60,
         ], $user->id);
 
         $this->assertSame(Order::S_PENDING_PAYMENT, $order->status);
-        $this->assertSame(500 * 2 + 60, $order->total);
+        // Subtotal 1000 >= free shipping threshold 1000 -> shipping_fee 0
+        $this->assertSame(500 * 2, $order->total);
         $this->assertSame(3, $this->variant->fresh()->stock);
         Event::assertDispatched('order.created');
     }

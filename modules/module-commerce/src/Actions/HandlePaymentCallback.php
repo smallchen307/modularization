@@ -32,7 +32,12 @@ class HandlePaymentCallback
         return DB::transaction(function () use ($payload, $idempotencyKey) {
             // Idempotency via unique(payment_logs.idempotency_key): second hit
             // with same key returns the prior log without mutating the order.
-            $existing = PaymentLog::where('idempotency_key', $idempotencyKey)->first();
+            $existing = PaymentLog::where('idempotency_key', $idempotencyKey)
+                ->orWhere(function ($q) use ($payload) {
+                    $q->where('provider', $payload['provider'])
+                      ->where('transaction_id', $payload['transaction_id'] ?? null);
+                })
+                ->first();
             if ($existing) {
                 return ['status' => 'already_processed', 'log_id' => $existing->id];
             }
@@ -40,6 +45,16 @@ class HandlePaymentCallback
             $order = Order::where('code', $payload['order_code'])->lockForUpdate()->first();
             if (! $order) {
                 throw new DomainException(ErrorCodes::RESOURCE_NOT_FOUND, 'Order not found', 404);
+            }
+
+            // Amount tampering guard: webhook's reported amount must equal
+            // the stored order.total. Ch.23.1 paid transition precondition.
+            if ((int) $payload['amount'] !== (int) $order->total) {
+                throw new DomainException(
+                    ErrorCodes::PAYMENT_DECLINED,
+                    "Webhook amount {$payload['amount']} mismatches order total {$order->total}",
+                    422,
+                );
             }
 
             try {

@@ -122,7 +122,9 @@ return new class extends Migration
             $table->json('raw_request')->nullable();
             $table->json('raw_response')->nullable();
             $table->timestamps();
-            $table->index(['provider', 'transaction_id']);
+            // Same provider + transaction_id must not be accepted twice
+            // even if the caller rotates X-Idempotency-Key.
+            $table->unique(['provider', 'transaction_id']);
         });
     }
 

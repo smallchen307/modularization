@@ -13,6 +13,7 @@ use Modules\Commerce\Models\OrderItem;
 use Modules\Commerce\Models\ProductVariant;
 use Modules\Commerce\Models\PromoCode;
 use Modules\Commerce\Models\PromoCodeUsage;
+use Modules\Commerce\Services\ShippingCalculator;
 
 class Checkout
 {
@@ -72,7 +73,8 @@ class Checkout
                 $promoCodeId = $promo->id;
             }
 
-            $shippingFee = (int) ($shipping['shipping_fee'] ?? 0);
+            // Shipping fee is always server-computed; client input is ignored.
+            $shippingFee = app(ShippingCalculator::class)->calculate($subtotal);
             $total = max(0, $subtotal - $discount + $shippingFee);
 
             $order = Order::create([

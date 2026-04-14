@@ -11,9 +11,14 @@ use Modules\Commerce\Models\Order;
  */
 class TransitionOrder
 {
+    /**
+     * Legal transitions per Ch.23.1. pending_payment -> paid is intentionally
+     * absent here: only HandlePaymentCallback may perform that transition
+     * (after signature + amount checks), keeping order.paid single-sourced.
+     */
     private const ALLOWED = [
         Order::S_DRAFT => [Order::S_PENDING_PAYMENT],
-        Order::S_PENDING_PAYMENT => [Order::S_PAID, Order::S_CANCELLED],
+        Order::S_PENDING_PAYMENT => [Order::S_CANCELLED],
         Order::S_PAID => [Order::S_PROCESSING, Order::S_REFUNDED, Order::S_CANCELLED],
         Order::S_PROCESSING => [Order::S_SHIPPED, Order::S_REFUNDED],
         Order::S_SHIPPED => [Order::S_COMPLETED, Order::S_REFUNDED],
@@ -38,8 +43,9 @@ class TransitionOrder
 
         $order->update($updates);
 
+        // order.paid is never emitted from this generic transition action —
+        // HandlePaymentCallback is the single authoritative emitter.
         $eventName = match ($to) {
-            Order::S_PAID => 'order.paid',
             Order::S_SHIPPED => 'order.shipped',
             Order::S_COMPLETED => 'order.completed',
             Order::S_CANCELLED => 'order.cancelled',
