@@ -1,0 +1,52 @@
+{
+  "code": "module-commerce",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth", "module-crud-pages", "module-rbac-basic"],
+  "optional": ["module-invoice", "module-notification-email", "module-notification-line"],
+  "conflicts": [],
+  "emits": [
+    "order.created",
+    "order.paid",
+    "order.shipped",
+    "order.completed",
+    "order.cancelled",
+    "order.refunded",
+    "payment.succeeded",
+    "payment.failed"
+  ],
+  "listens": {},
+  "permissions": [
+    "products:view",
+    "products:manage",
+    "orders:view",
+    "orders:update",
+    "orders:cancel",
+    "orders:refund",
+    "promo_codes:view",
+    "promo_codes:manage"
+  ],
+  "routes": [
+    {"method": "GET",    "path": "/api/products"},
+    {"method": "GET",    "path": "/api/products/{slug}"},
+    {"method": "GET",    "path": "/api/cart"},
+    {"method": "POST",   "path": "/api/cart"},
+    {"method": "DELETE", "path": "/api/cart/{itemId}"},
+    {"method": "POST",   "path": "/api/checkout"},
+    {"method": "POST",   "path": "/api/payments/callback"},
+    {"method": "GET",    "path": "/admin/orders"},
+    {"method": "GET",    "path": "/admin/orders/{id}"},
+    {"method": "POST",   "path": "/admin/orders/{id}/ship"},
+    {"method": "POST",   "path": "/admin/orders/{id}/cancel"},
+    {"method": "POST",   "path": "/admin/orders/{id}/refund"}
+  ],
+  "navigation": [
+    {"scope": "admin", "label": "商品管理", "path": "/admin/products", "permission": "products:manage"},
+    {"scope": "admin", "label": "訂單管理", "path": "/admin/orders", "permission": "orders:view"},
+    {"scope": "admin", "label": "折扣碼", "path": "/admin/promo-codes", "permission": "promo_codes:manage"}
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_001701_create_commerce_tables.php"
+  ],
+  "log_only": false
+}

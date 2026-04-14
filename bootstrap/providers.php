@@ -22,5 +22,6 @@ return [
     Modules\FormBuilder\FormBuilderServiceProvider::class,
     Modules\Import\ImportServiceProvider::class,
     Modules\Inapp\InappServiceProvider::class,
+    Modules\Commerce\CommerceServiceProvider::class,
     Modules\Crud\CrudServiceProvider::class,
 ];
