@@ -7,6 +7,7 @@ use App\Core\DomainException;
 use App\Core\ErrorCodes;
 use App\Core\StorageInterface;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\File\Actions\DeleteFile;
 use Modules\File\Actions\UploadFile;
@@ -45,8 +46,22 @@ class FileController extends Controller
         return ApiResponse::ok($this->formatFile($file));
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy(Request $request, int $id): JsonResponse
     {
+        $file = File::find($id);
+        if ($file === null) {
+            throw new DomainException(ErrorCodes::RESOURCE_NOT_FOUND, "File {$id} not found.", 404);
+        }
+
+        // Authorization: uploader OR anyone with files:delete permission.
+        $actor = $request->user();
+        $isUploader = $actor && $actor->id === $file->uploaded_by;
+        $canDelete = $actor && method_exists($actor, 'hasPermission') && $actor->hasPermission('files:delete');
+
+        if (! $isUploader && ! $canDelete) {
+            throw new DomainException(ErrorCodes::FORBIDDEN, '無權刪除此檔案', 403);
+        }
+
         $action = new DeleteFile($this->storage);
         $action->handle($id);
 

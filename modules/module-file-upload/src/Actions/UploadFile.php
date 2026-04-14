@@ -14,16 +14,16 @@ class UploadFile
     // Default 10 MB per spec Ch.27.3
     public const MAX_SIZE_BYTES = 10 * 1024 * 1024;
 
-    public const ALLOWED_MIMES = [
-        'image/jpeg',
-        'image/png',
-        'image/gif',
-        'image/webp',
+    /**
+     * Spec Ch.33.6 patterns — literal strings match as-is, wildcards via str_starts_with.
+     */
+    public const ALLOWED_MIME_PATTERNS = [
+        'image/*',
         'application/pdf',
+        'video/mp4',
         'text/csv',
         'text/plain',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.openxmlformats-officedocument.*',
     ];
 
     public function __construct(
@@ -32,6 +32,7 @@ class UploadFile
 
     public function handle(UploadedFile $file, ?int $uploadedBy = null): File
     {
+        $this->guardUploadError($file);
         $this->guardSize($file);
         $this->guardMime($file);
 
@@ -45,8 +46,12 @@ class UploadFile
             );
         }
 
-        // SHA-256 stored in meta for deduplication (spec Ch.33.6)
+        // SHA-256 stored in meta for deduplication (spec Ch.33.6).
+        // Fail fast if hashing fails rather than silently writing false.
         $sha256 = hash_file('sha256', $file->getRealPath());
+        if ($sha256 === false) {
+            throw new DomainException(ErrorCodes::FILE_UPLOAD_ERROR, 'Hash computation failed', 500);
+        }
 
         $record = File::create([
             'path'          => $result->path,
@@ -80,12 +85,46 @@ class UploadFile
     private function guardMime(UploadedFile $file): void
     {
         $mime = $file->getMimeType() ?? '';
-        if (! in_array($mime, self::ALLOWED_MIMES, true)) {
+
+        foreach (self::ALLOWED_MIME_PATTERNS as $pattern) {
+            if (str_ends_with($pattern, '/*')) {
+                $prefix = substr($pattern, 0, -1);
+                if (str_starts_with($mime, $prefix)) {
+                    return;
+                }
+            } elseif ($mime === $pattern) {
+                return;
+            }
+        }
+
+        throw new DomainException(
+            ErrorCodes::FILE_TYPE_NOT_ALLOWED,
+            "MIME type '{$mime}' is not allowed.",
+            415
+        );
+    }
+
+    private function guardUploadError(UploadedFile $file): void
+    {
+        $err = $file->getError();
+        if ($err === UPLOAD_ERR_OK) {
+            return;
+        }
+
+        // PHP-layer upload errors: map INI/FORM size to FILE_TOO_LARGE,
+        // everything else to a generic FILE_UPLOAD_ERROR.
+        if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) {
             throw new DomainException(
-                ErrorCodes::FILE_TYPE_NOT_ALLOWED,
-                "MIME type '{$mime}' is not allowed.",
-                415
+                ErrorCodes::FILE_TOO_LARGE,
+                'File exceeds PHP upload limit (upload_max_filesize / post_max_size)',
+                413,
             );
         }
+
+        throw new DomainException(
+            ErrorCodes::FILE_UPLOAD_ERROR,
+            'PHP upload error code '.$err,
+            500,
+        );
     }
 }

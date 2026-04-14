@@ -26,15 +26,32 @@ class DeleteFile
             );
         }
 
-        $this->storage->delete($file->path);
+        try {
+            $storageRemoved = $this->storage->delete($file->path);
+        } catch (\Throwable $e) {
+            throw new DomainException(
+                ErrorCodes::FILE_UPLOAD_ERROR,
+                'Storage delete failed: '.$e->getMessage(),
+                500,
+            );
+        }
 
-        $fileId      = $file->id;
-        $uploadedBy  = $file->uploaded_by;
+        // Storage driver returned false — abort; do NOT drop the DB row or emit.
+        if ($storageRemoved === false) {
+            throw new DomainException(
+                ErrorCodes::FILE_UPLOAD_ERROR,
+                'Storage failed to delete the underlying object',
+                500,
+            );
+        }
+
+        $fileId = $file->id;
+        $uploadedBy = $file->uploaded_by;
 
         $file->delete();
 
         EventBus::emit('file.deleted', [
-            'file_id'     => $fileId,
+            'file_id' => $fileId,
             'uploaded_by' => $uploadedBy,
         ]);
     }
