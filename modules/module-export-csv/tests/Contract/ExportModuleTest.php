@@ -73,7 +73,7 @@ class ExportModuleTest extends TestCase
 
     public function test_export_requires_authentication(): void
     {
-        $this->getJson('/api/customers/export')->assertStatus(401);
+        $this->getJson('/admin/customers/export')->assertStatus(401);
     }
 
     // ------------------------------------------------------------------
@@ -83,7 +83,7 @@ class ExportModuleTest extends TestCase
     public function test_export_requires_export_permission(): void
     {
         Sanctum::actingAs(User::factory()->create());
-        $this->getJson('/api/customers/export')->assertStatus(403);
+        $this->getJson('/admin/customers/export')->assertStatus(403);
     }
 
     // ------------------------------------------------------------------
@@ -96,7 +96,7 @@ class ExportModuleTest extends TestCase
         $user = $this->userWithPermissions(['nonexistent:export']);
         Sanctum::actingAs($user);
 
-        $response = $this->getJson('/api/nonexistent/export');
+        $response = $this->getJson('/admin/nonexistent/export');
         $response->assertStatus(404);
         $response->assertJsonPath('code', 'RESOURCE_NOT_FOUND');
     }
@@ -113,7 +113,7 @@ class ExportModuleTest extends TestCase
         $user = $this->userWithPermissions(['customers:export']);
         Sanctum::actingAs($user);
 
-        $response = $this->get('/api/customers/export');
+        $response = $this->get('/admin/customers/export');
         $response->assertStatus(200);
 
         // FR-EXPORT-002: Content-Type must contain text/csv
@@ -141,7 +141,7 @@ class ExportModuleTest extends TestCase
         $user = $this->userWithPermissions(['customers:export']);
         Sanctum::actingAs($user);
 
-        $response = $this->get('/api/customers/export?filter[status]=active');
+        $response = $this->get('/admin/customers/export?filter[status]=active');
         $response->assertStatus(200);
 
         $body = $this->stripBom($response->streamedContent());
@@ -165,7 +165,7 @@ class ExportModuleTest extends TestCase
         $user = $this->userWithPermissions(['customers:export']);
         Sanctum::actingAs($user);
 
-        $response = $this->get('/api/customers/export?sort=-name');
+        $response = $this->get('/admin/customers/export?sort=-name');
         $response->assertStatus(200);
 
         $body = $this->stripBom($response->streamedContent());
@@ -190,7 +190,7 @@ class ExportModuleTest extends TestCase
         $user = $this->userWithPermissions(['customers:export']);
         Sanctum::actingAs($user);
 
-        $response = $this->get('/api/customers/export?q=Alice');
+        $response = $this->get('/admin/customers/export?q=Alice');
         $response->assertStatus(200);
 
         $body = $this->stripBom($response->streamedContent());
@@ -199,6 +199,23 @@ class ExportModuleTest extends TestCase
         // header + 1 matching row
         $this->assertCount(2, $rows);
         $this->assertSame('Alice', $rows[1][1]);
+    }
+
+    public function test_export_sanitizes_csv_injection_payloads(): void
+    {
+        \Modules\Crud\Tests\Support\Customer::create(['name' => '=HYPERLINK("evil")', 'email' => 'a@a.com', 'status' => 'active']);
+        \Modules\Crud\Tests\Support\Customer::create(['name' => '+cmd|calc', 'email' => 'b@b.com', 'status' => 'active']);
+        \Modules\Crud\Tests\Support\Customer::create(['name' => '-2+3', 'email' => 'c@c.com', 'status' => 'active']);
+        \Modules\Crud\Tests\Support\Customer::create(['name' => '@SUM(1)', 'email' => 'd@d.com', 'status' => 'active']);
+
+        Sanctum::actingAs($this->userWithPermissions(['customers:export']));
+
+        $body = $this->stripBom($this->get('/admin/customers/export')->streamedContent());
+        $rows = $this->parseCsv($body);
+
+        foreach (array_slice($rows, 1) as $row) {
+            $this->assertStringStartsWith("'", $row[1], 'dangerous value must be prefixed with single quote');
+        }
     }
 
     // ------------------------------------------------------------------

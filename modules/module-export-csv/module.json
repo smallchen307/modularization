@@ -9,7 +9,7 @@
   "listens": {},
   "permissions": [],
   "routes": [
-    {"method": "GET", "path": "/api/{resourceKey}/export"}
+    {"method": "GET", "path": "/admin/{resourceKey}/export"}
   ],
   "navigation": [],
   "migrations": [],

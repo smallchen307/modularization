@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ExportController extends Controller
 {
     /**
-     * FR-EXPORT-002: GET /api/{resourceKey}/export
+     * FR-EXPORT-002: GET /admin/{resourceKey}/export
      * Requires auth:sanctum (enforced in route) + <resourceKey>:export gate check.
      */
     public function export(Request $request, string $resourceKey): StreamedResponse
