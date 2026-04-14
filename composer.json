@@ -31,7 +31,8 @@
             "Modules\\Auth\\": "modules/module-auth/src/",
             "Modules\\Rbac\\": "modules/module-rbac-basic/src/",
             "Modules\\Crud\\": "modules/module-crud-pages/src/",
-            "Modules\\File\\": "modules/module-file-upload/src/"
+            "Modules\\File\\": "modules/module-file-upload/src/",
+            "Modules\\Export\\": "modules/module-export-csv/src/"
         }
     },
     "autoload-dev": {
@@ -40,7 +41,8 @@
             "Modules\\Auth\\Tests\\": "modules/module-auth/tests/",
             "Modules\\Rbac\\Tests\\": "modules/module-rbac-basic/tests/",
             "Modules\\Crud\\Tests\\": "modules/module-crud-pages/tests/",
-            "Modules\\File\\Tests\\": "modules/module-file-upload/tests/"
+            "Modules\\File\\Tests\\": "modules/module-file-upload/tests/",
+            "Modules\\Export\\Tests\\": "modules/module-export-csv/tests/"
         }
     },
     "scripts": {

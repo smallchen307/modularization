@@ -1,0 +1,17 @@
+{
+  "code": "module-export-csv",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth", "module-crud-pages"],
+  "optional": [],
+  "conflicts": [],
+  "emits": [],
+  "listens": {},
+  "permissions": [],
+  "routes": [
+    {"method": "GET", "path": "/api/{resourceKey}/export"}
+  ],
+  "navigation": [],
+  "migrations": [],
+  "log_only": false
+}
