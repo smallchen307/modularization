@@ -18,7 +18,8 @@ class UpsertSeoRequest extends FormRequest
             'title'            => ['required', 'string', 'max:180'],
             'description'      => ['nullable', 'string', 'max:500'],
             'og_image_file_id' => ['nullable', 'integer'],
-            'canonical_url'    => ['nullable', 'url'],
+            // Restrict canonical_url to http/https to avoid ftp:// / data: / file://
+            'canonical_url'    => ['nullable', 'url:http,https'],
             'locale'           => ['nullable', 'string', 'min:2', 'max:10'],
         ];
     }

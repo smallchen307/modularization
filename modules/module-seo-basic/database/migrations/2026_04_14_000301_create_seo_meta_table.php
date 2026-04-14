@@ -11,14 +11,16 @@ return new class extends Migration
         Schema::create('seo_meta', function (Blueprint $table) {
             $table->id();
             $table->string('route_key');
-            $table->string('locale', 10)->nullable();
+            // Sentinel 'default' represents the unlocalized fallback so
+            // unique(route_key, locale) is reliable across engines that
+            // allow multiple NULLs in a unique key.
+            $table->string('locale', 10)->default('default');
             $table->string('title', 180);
             $table->string('description', 500)->nullable();
             $table->unsignedBigInteger('og_image_file_id')->nullable();
             $table->string('canonical_url', 2048)->nullable();
             $table->timestamps();
 
-            // Unique per (route_key, locale) — null locale means default/no locale
             $table->unique(['route_key', 'locale']);
         });
     }

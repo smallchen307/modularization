@@ -20,6 +20,9 @@ use Illuminate\Database\Eloquent\Model;
  */
 class SeoMeta extends Model
 {
+    /** Sentinel locale value used when no locale is specified. */
+    public const DEFAULT_LOCALE = 'default';
+
     protected $table = 'seo_meta';
 
     protected $fillable = [
@@ -42,6 +45,6 @@ class SeoMeta extends Model
     public function scopeByRouteKey(Builder $query, string $key, ?string $locale = null): Builder
     {
         return $query->where('route_key', $key)
-                     ->where('locale', $locale);
+                     ->where('locale', $locale ?? self::DEFAULT_LOCALE);
     }
 }

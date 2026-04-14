@@ -44,7 +44,7 @@ class SeoModuleTest extends TestCase
     {
         SeoMeta::create([
             'route_key'   => 'home',
-            'locale'      => null,
+            'locale'      => 'default',
             'title'       => 'Home Title',
             'description' => 'Home description',
         ]);
@@ -110,7 +110,7 @@ class SeoModuleTest extends TestCase
         $response = $this->putJson('/api/seo/about', [
             'title'       => 'About Us',
             'description' => 'Learn about us.',
-            'locale'      => null,
+            'locale'      => 'default',
         ]);
 
         $response->assertOk();
@@ -175,7 +175,7 @@ class SeoModuleTest extends TestCase
 
     public function test_get_with_locale_returns_locale_specific_record(): void
     {
-        SeoMeta::create(['route_key' => 'home', 'locale' => null,    'title' => 'Home EN']);
+        SeoMeta::create(['route_key' => 'home', 'locale' => 'default',    'title' => 'Home EN']);
         SeoMeta::create(['route_key' => 'home', 'locale' => 'zh-TW', 'title' => 'Home 中文']);
 
         $response = $this->getJson('/api/seo/home?locale=zh-TW');

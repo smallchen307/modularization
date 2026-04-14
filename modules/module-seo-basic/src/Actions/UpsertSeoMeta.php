@@ -13,7 +13,7 @@ class UpsertSeoMeta
      */
     public function handle(string $routeKey, array $data): SeoMeta
     {
-        $locale = $data['locale'] ?? null;
+        $locale = $data['locale'] ?? SeoMeta::DEFAULT_LOCALE;
 
         /** @var SeoMeta|null $existing */
         $existing = SeoMeta::byRouteKey($routeKey, $locale)->first();
