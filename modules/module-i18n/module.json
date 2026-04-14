@@ -1,0 +1,29 @@
+{
+  "code": "module-i18n",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth"],
+  "optional": [],
+  "conflicts": [],
+  "emits": ["translation.updated", "translation.deleted"],
+  "listens": {},
+  "permissions": ["translations:view", "translations:manage"],
+  "routes": [
+    {"method": "GET",    "path": "/api/translations"},
+    {"method": "POST",   "path": "/admin/translations"},
+    {"method": "PUT",    "path": "/admin/translations/{id}"},
+    {"method": "DELETE", "path": "/admin/translations/{id}"}
+  ],
+  "navigation": [
+    {
+      "scope": "admin",
+      "label": "翻譯管理",
+      "path": "/admin/translations",
+      "permission": "translations:manage"
+    }
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_000501_create_translations_table.php"
+  ],
+  "log_only": false
+}

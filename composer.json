@@ -34,7 +34,8 @@
             "Modules\\File\\": "modules/module-file-upload/src/",
             "Modules\\Export\\": "modules/module-export-csv/src/",
             "Modules\\Seo\\": "modules/module-seo-basic/src/",
-            "Modules\\Tracking\\": "modules/module-tracking-slots/src/"
+            "Modules\\Tracking\\": "modules/module-tracking-slots/src/",
+            "Modules\\I18n\\": "modules/module-i18n/src/"
         }
     },
     "autoload-dev": {
@@ -46,7 +47,8 @@
             "Modules\\File\\Tests\\": "modules/module-file-upload/tests/",
             "Modules\\Export\\Tests\\": "modules/module-export-csv/tests/",
             "Modules\\Seo\\Tests\\": "modules/module-seo-basic/tests/",
-            "Modules\\Tracking\\Tests\\": "modules/module-tracking-slots/tests/"
+            "Modules\\Tracking\\Tests\\": "modules/module-tracking-slots/tests/",
+            "Modules\\I18n\\Tests\\": "modules/module-i18n/tests/"
         }
     },
     "scripts": {

@@ -9,5 +9,6 @@ return [
     Modules\Export\ExportServiceProvider::class,
     Modules\Seo\SeoServiceProvider::class,
     Modules\Tracking\TrackingServiceProvider::class,
+    Modules\I18n\I18nServiceProvider::class,
     Modules\Crud\CrudServiceProvider::class,
 ];
