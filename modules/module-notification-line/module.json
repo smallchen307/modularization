@@ -1,0 +1,27 @@
+{
+  "code": "module-notification-line",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth", "module-settings"],
+  "optional": ["module-form"],
+  "conflicts": [],
+  "emits": ["line.sent", "line.failed"],
+  "listens": {},
+  "permissions": ["line:view", "line:send", "line:manage"],
+  "routes": [
+    {"method": "POST", "path": "/admin/line/test"},
+    {"method": "GET",  "path": "/admin/line/messages"}
+  ],
+  "navigation": [
+    {
+      "scope": "admin",
+      "label": "LINE 訊息",
+      "path": "/admin/line/messages",
+      "permission": "line:view"
+    }
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_001101_create_line_messages_table.php"
+  ],
+  "log_only": false
+}
