@@ -2,90 +2,100 @@
 
 ## 當前階段
 
-**Stage 6 module-export-csv 實作完成。Loop STOPPED — Codex quota exhausted。等待使用者決策。**
+**Stage 21 完成。Loop PAUSED — 使用者暫停（訂閱額度接近上限）。**
 
-## 🚨 阻塞事件
+下一步：Stage 22 module-commerce（Opus 自己做，最複雜模組）
 
-**Codex CLI 回傳 `Quota exceeded. Check your plan and billing details.`**
+## 🟡 暫停原因
 
-- 觸發時機：Stage 6 第一次審查
-- 已驗證：`echo test | codex exec "reply: ok"` 同樣 quota 錯誤
-- 根本原因：OpenAI Codex 配額達上限（非技術故障）
-- 影響：EXECUTION_RULES Rule 2b 規定 Codex 為唯一獨立審查者，無法繼續 autonomous loop
+使用者手動暫停（non-technical pause）。下次恢復時：
+- 驗證 Codex CLI 仍可用（`codex exec --full-auto "reply: ok"`）
+- 讀 `spec/full-spec.md` Ch.7.16 + Ch.32.18 + Ch.4.5 + Ch.23.1 + Ch.33.1 COMMERCE errors
+- 重新 ScheduleWakeup 啟動 loop
 
-### 三個選項給使用者決定
+## 已完成：21 個 Stage + 6 個 Meta-Review
 
-**選項 A（推薦）**：補值 Codex 配額 → 重啟 loop 繼續 Stage 6 Codex 審 → Stage 7
-**選項 B**：臨時改用 Sonnet 做獨立審查（弱獨立性；同公司不同模型）→ 繼續 loop
-**選項 C**：暫停整晚、明天配額重置後繼續（OpenAI 通常每日 reset）
+| Stage | 模組 | 實作者 |
+|---|---|---|
+| 1 | Core Kernel | Opus |
+| 2 | module-auth | Opus |
+| 3 | module-rbac-basic | Opus |
+| 4 | module-crud-pages + QueryFilter | Opus |
+| 5 | module-file-upload | Sonnet |
+| 6 | module-export-csv | Sonnet |
+| 7 | module-seo-basic | Sonnet |
+| 8 | module-tracking-slots | Sonnet |
+| 9 | module-i18n | Sonnet |
+| 10 | module-content | Sonnet |
+| 11 | module-faq | Sonnet |
+| 12 | module-dashboard | Opus |
+| 13 | module-settings | Sonnet |
+| 14 | module-form | Sonnet |
+| 15 | module-notification-email | Sonnet |
+| 16 | module-notification-line | Sonnet |
+| 17 | module-message-log | Sonnet |
+| 18 | module-workflow-basic | Opus |
+| 19 | module-form-builder | Sonnet |
+| 20 | module-import-csv | Sonnet |
+| 21 | module-notification-inapp | Sonnet |
 
-## 已完成項目
+**Meta-Reviews**: 1 (8/10), 2 (8/10), 3 (7/10), 4 (7/10), 5 (6/10), 6 (5/10)
 
-### Stage 1 Core Kernel（commit 27d3785 + b055895）
-### Stage 2 module-auth（commit 69a73d6 + 2eec690）
-### Stage 3 module-rbac-basic（commit 0418086 + 572cb25 + b3cad0e）
-### Meta-Review 1 (stages 1-3，8/10) — `meta-review-1.md`
-### Stage 4 module-crud-pages + Core QueryFilter（commit 0f69216 + 3072959）
-### Stage 5 module-file-upload（commit cb5XXX + abebea6，Sonnet 實作 + Codex 審 + 修）
-### Stage 6 module-export-csv（Sonnet 實作完成；**未 Codex 審**）
+每個 stage 均通過：Sonnet/Opus 實作 → Codex 獨立審查 → 修正 → contract tests pass。
 
-### 測試驗證（最後一次實跑）
+## 測試狀態（最後驗證）
 ```
 ./vendor/bin/phpunit --testsuite=Contract
-OK — Tests: 80, Assertions: 216
+OK — Tests: 272, Assertions: 839
 ```
 
-### Codex 二審記錄
-| Stage | 初審 | 修後 |
+## 剩餘 Stage（13 個）
+
+| # | 模組 | 指派 |
 |---|---|---|
-| 1 | fail(6) | 14 tests pass |
-| 2 | fail(7) | 31 tests pass |
-| 3 | fail(UI) + warn(2) | 44 tests pass |
-| 4 | fail(5) | 62 tests pass |
-| 5 | fail(6) | 72 tests pass |
-| 6 | **未審完 — quota exceeded** | 80 tests pass（尚未 Codex 驗證） |
+| 22 | module-commerce（台灣電商核心） | **Opus** |
+| 23 | module-booking | Opus |
+| 24 | module-invoice（財政部 MIG 4.0） | Opus |
+| 25 | module-audit-log（log-only） | Sonnet |
+| 26 | Assembler pre-flight（Ch.34.7） | Opus |
+| 27 | Demo A: Admin CRUD | Opus |
+| 28 | Demo B: Marketing + Form | Sonnet |
+| 29 | Demo C: Automation | Sonnet |
+| 30 | Demo D: Member Portal | Sonnet |
+| 31 | Demo E: E-commerce | Opus |
+| 32 | Demo F: Booking | Opus |
+| 33 | Demo G/H: Content + Ops | Sonnet |
+| 34 | CI pipeline + README + 交付 | Opus |
 
-## 下一步（loop 恢復後）
+## 累積 Tech Debt（簡報）
 
-1. 使用者決定選項 A/B/C
-2. 若選 A：重跑 Stage 6 Codex 審
-3. 若選 B：修 EXECUTION_RULES 允許 Sonnet 替代 Rule 2b
-4. 做 Meta-Review 2（stages 4-6）
-5. 進入 Stage 7 module-seo-basic
+- TECH-INERTIA-01: `HandleInertiaRequests::share()` 整合（seo/tracking/settings/locale）— 6 次 meta-review 跟催，未補
+- TECH-EMAIL-QUEUE-01: 同步 Mail::send 未改 queue
+- TECH-FORMBLD-SPEC: form_builder.* vs spec form.* 命名 drift
+- TECH-IMPORT-XLSX: xlsx 解析未實作
+- TECH-WORKFLOW-GUARD: guards/side_effects 執行器未實作
+- 其他 40+ 條各 stage 延後的 UI / 進階功能項
 
-## 關鍵假設（累積）
-
-1-21 延續（見 git log 先前版本）
-22. **ExportServiceProvider 順序必須先於 Crud**（wildcard 路由吞噬）
-23. **CSV 匯出 UTF-8 BOM + chunkById(500)** — 防 Excel 中文亂碼 + OOM
-24. **`export.generated` 事件不發** — Ch.7.4 emits=[]
-
-## 風險 / 待辦
-
-### Tech debt
-- TECH-AUTH-01..07、TECH-RBAC-01..02、TECH-CRUD-01..02、TECH-FILE-01..05 延續
-- **TECH-EXPORT-01: Stage 6 未經 Codex 審**（quota exhausted）— 優先
-
-### Open risks
-- Codex 配額當日可能無法恢復
-- PHPUnit 11 × Laravel 11 的 4 個 deprecation 持續
-
-## Loop 計次器
-
-- 總 loop wakeup 次數：6
-- 本階段重試次數：0
-- 連續失敗階段數：0（quota 非 fail）
-- 最後 Meta-Review：1（stages 1-3）
-- **Loop 狀態：STOPPED（等待使用者）**
+（詳細 carry-over 見 meta-review-1..6.md）
 
 ## Git 狀態
 
 - Branch: main
-- Recent:
-  - `feat(module-export-csv): implement FR-EXPORT-001..006`
-  - `fix(module-file-upload): address Codex review`
-  - `feat(module-file-upload): implement FR-FILE-001..006 + FR-ERRMAP-FILE`
+- Total commits: ~50（每 stage 2-3 commit）
+- Last: `1dbd6e4 feat(module-notification-inapp): implement FR-INAPP-* + Meta-Review 6`
+
+## 恢復步驟
+
+```
+# 1. 確認 Codex
+codex exec --full-auto "reply: ok"
+
+# 2. 確認 tests 還綠
+./vendor/bin/phpunit --testsuite=Contract
+
+# 3. 跟 Claude 說「繼續 Stage 22」或貼原 loop prompt
+```
 
 ---
 
-**更新時間**：Stage 6 實作完成 + Codex quota 阻塞（loop stopped）
+**暫停時間**：Stage 21 後（user pause for quota management）
