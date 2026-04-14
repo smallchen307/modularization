@@ -3,6 +3,7 @@
 namespace Modules\Email\Listeners;
 
 use App\Core\EventEnvelope;
+use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use Modules\Email\Services\EmailDispatcher;
 
@@ -15,17 +16,29 @@ class UserPasswordResetListener
     public function __invoke(EventEnvelope $envelope): void
     {
         $payload = $envelope->payload;
+        $userId = $payload['user_id'] ?? null;
 
-        $email = $payload['email'] ?? null;
-
-        if ($email === null) {
-            Log::warning('UserPasswordResetListener: missing email in payload.');
+        if ($userId === null) {
             return;
         }
 
-        $this->dispatcher->sendByTemplate('password_reset', $email, [
-            'user_id' => (string) ($payload['user_id'] ?? ''),
-            'email'   => $email,
-        ]);
+        // Look up email server-side to keep the producer payload minimal.
+        $user = User::find($userId);
+        if (! $user || ! $user->email) {
+            return;
+        }
+
+        try {
+            $this->dispatcher->sendByTemplate('password_reset', $user->email, [
+                'user_id' => (string) $user->id,
+                'email' => $user->email,
+                'name' => (string) $user->name,
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('UserPasswordResetListener: dispatch failed', [
+                'user_id' => $userId,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 }

@@ -23,9 +23,13 @@ class UserRegisteredListener
             return;
         }
 
-        $this->dispatcher->sendByTemplate('welcome', $email, [
-            'user_id' => (string) ($payload['user_id'] ?? ''),
-            'email'   => $email,
-        ]);
+        try {
+            $this->dispatcher->sendByTemplate('welcome', $email, [
+                'user_id' => (string) ($payload['user_id'] ?? ''),
+                'email'   => $email,
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('UserRegisteredListener: dispatch failed', ['error' => $e->getMessage()]);
+        }
     }
 }

@@ -24,6 +24,8 @@ class EmailDispatcher
      */
     public function sendByTemplate(string $slug, string $to, array $vars): EmailLog
     {
+        $this->assertSafeRecipient($to);
+
         $template = EmailTemplate::where('slug', $slug)->where('is_active', true)->first();
 
         if ($template === null) {
@@ -34,7 +36,7 @@ class EmailDispatcher
             );
         }
 
-        $renderedSubject = $this->renderer->render($template->subject, $vars);
+        $renderedSubject = $this->stripCrlf($this->renderer->render($template->subject, $vars));
         $renderedBody    = $this->renderer->render($template->body_html, $vars);
 
         $log = EmailLog::create([
@@ -80,6 +82,8 @@ class EmailDispatcher
      */
     public function sendRaw(string $to, string $subject, string $body): EmailLog
     {
+        $this->assertSafeRecipient($to);
+        $subject = $this->stripCrlf($subject);
         $log = EmailLog::create([
             'template_slug'      => null,
             'to'                 => $to,
@@ -114,5 +118,25 @@ class EmailDispatcher
         }
 
         return $log->fresh();
+    }
+
+    /**
+     * Reject malformed addresses and CRLF payloads that could splice extra
+     * SMTP headers (X-Bcc, additional Reply-To etc) into the outgoing mail.
+     */
+    private function assertSafeRecipient(string $to): void
+    {
+        if (! filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            throw new DomainException(ErrorCodes::VALIDATION_FAILED, "Invalid email recipient: {$to}", 422);
+        }
+
+        if (preg_match('/[\r\n]/', $to)) {
+            throw new DomainException(ErrorCodes::VALIDATION_FAILED, 'Recipient contains CRLF', 422);
+        }
+    }
+
+    private function stripCrlf(string $value): string
+    {
+        return preg_replace('/[\r\n]+/', ' ', $value);
     }
 }

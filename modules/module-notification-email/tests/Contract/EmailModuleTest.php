@@ -170,10 +170,20 @@ class EmailModuleTest extends TestCase
 
         $this->makeTemplate('form_submitted', 'New submission: {{form_slug}}', '<p>Submitted</p>');
 
-        EventBus::emit('form.submitted', [
-            'slug'          => 'contact',
-            'submission_id' => 99,
+        // Listener fetches notify_emails from the Form record (per Codex
+        // review hardening) instead of trusting the event payload.
+        $form = \Modules\Form\Models\Form::create([
+            'slug' => 'contact',
+            'name' => 'Contact',
+            'schema' => [['name' => 'email', 'type' => 'email']],
             'notify_emails' => ['admin1@example.com', 'admin2@example.com'],
+            'is_active' => true,
+        ]);
+
+        EventBus::emit('form.submitted', [
+            'form_id' => $form->id,
+            'slug' => $form->slug,
+            'submission_id' => 99,
         ]);
 
         $this->assertDatabaseHas('email_logs', [
