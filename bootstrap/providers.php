@@ -15,5 +15,6 @@ return [
     Modules\Dashboard\DashboardServiceProvider::class,
     Modules\Settings\SettingsServiceProvider::class,
     Modules\Form\FormServiceProvider::class,
+    Modules\Email\EmailServiceProvider::class,
     Modules\Crud\CrudServiceProvider::class,
 ];

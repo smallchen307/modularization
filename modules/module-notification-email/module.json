@@ -1,0 +1,42 @@
+{
+  "code": "module-notification-email",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth"],
+  "optional": ["module-form"],
+  "conflicts": [],
+  "emits": ["email.sent", "email.failed"],
+  "listens": {
+    "user.registered":     ["email.sent"],
+    "user.password_reset": ["email.sent"],
+    "form.submitted":      ["email.sent"]
+  },
+  "permissions": ["email:view", "email:send", "email:manage"],
+  "routes": [
+    {"method": "GET",    "path": "/admin/email/templates"},
+    {"method": "GET",    "path": "/admin/email/templates/{id}"},
+    {"method": "POST",   "path": "/admin/email/templates"},
+    {"method": "PUT",    "path": "/admin/email/templates/{id}"},
+    {"method": "DELETE", "path": "/admin/email/templates/{id}"},
+    {"method": "GET",    "path": "/admin/email/logs"},
+    {"method": "POST",   "path": "/admin/email/test"}
+  ],
+  "navigation": [
+    {
+      "scope": "admin",
+      "label": "郵件模板",
+      "path": "/admin/email/templates",
+      "permission": "email:manage"
+    },
+    {
+      "scope": "admin",
+      "label": "郵件記錄",
+      "path": "/admin/email/logs",
+      "permission": "email:view"
+    }
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_001001_create_email_tables.php"
+  ],
+  "log_only": false
+}
