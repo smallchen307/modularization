@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\MessageLog\Listeners\EmailFailedListener;
 use Modules\MessageLog\Listeners\EmailSentListener;
+use Modules\MessageLog\Listeners\InappSentListener;
 use Modules\MessageLog\Listeners\LineFailedListener;
 use Modules\MessageLog\Listeners\LineSentListener;
 
@@ -42,6 +43,9 @@ class MessageLogServiceProvider extends ServiceProvider
         });
         EventBus::listen('line.failed', function ($envelope) {
             app(LineFailedListener::class)($envelope);
+        });
+        EventBus::listen('notification_inapp.sent', function ($envelope) {
+            app(InappSentListener::class)($envelope);
         });
     }
 }

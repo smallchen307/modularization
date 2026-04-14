@@ -3,14 +3,15 @@
   "version": "0.1.0",
   "requires_core_version": ">=1.0.0",
   "depends": ["module-auth"],
-  "optional": ["module-notification-email", "module-notification-line"],
+  "optional": ["module-notification-email", "module-notification-line", "module-notification-inapp"],
   "conflicts": [],
   "emits": ["message_log.retried"],
   "listens": {
     "email.sent":  [],
     "email.failed": [],
     "line.sent":   [],
-    "line.failed": []
+    "line.failed": [],
+    "notification_inapp.sent": []
   },
   "permissions": ["messages:view", "messages:retry"],
   "routes": [

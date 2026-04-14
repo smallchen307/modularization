@@ -29,11 +29,9 @@ class RetryMessage
             );
         }
 
-        $originalId = null;
-
-        match ($log->channel) {
-            'email' => $originalId = $this->retryEmail($log),
-            'line'  => $originalId = $this->retryLine($log),
+        $originalId = match ($log->channel) {
+            'email' => $this->retryEmail($log),
+            'line' => $this->retryLine($log),
             default => throw new DomainException(
                 ErrorCodes::VALIDATION_FAILED,
                 "Retry not supported for channel [{$log->channel}].",
@@ -41,14 +39,25 @@ class RetryMessage
             ),
         };
 
+        // Only mark retried when the dispatcher actually accepted the resend.
+        // Skipping silently (no template_key, dispatcher missing) must not
+        // pretend the message was sent again.
+        if ($originalId === null) {
+            throw new DomainException(
+                ErrorCodes::CONFLICT,
+                "MessageLog [{$log->id}] cannot be retried: source dispatcher unavailable or template missing.",
+                409,
+            );
+        }
+
         $log->increment('retry_count');
         $log->update(['status' => 'retried']);
         $log->refresh();
 
         EventBus::emit('message_log.retried', [
-            'log_id'      => $log->id,
-            'original_id' => $originalId,
-            'channel'     => $log->channel,
+            'log_id' => $log->id,
+            'new_dispatch_id' => $originalId,
+            'channel' => $log->channel,
         ]);
 
         return $log;
