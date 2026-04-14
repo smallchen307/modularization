@@ -2,47 +2,34 @@
 
 ## 當前階段
 
-**Stage 6 module-export-csv 完成。下一步 Stage 7**
+**Stage 6 module-export-csv 實作完成。Loop STOPPED — Codex quota exhausted。等待使用者決策。**
+
+## 🚨 阻塞事件
+
+**Codex CLI 回傳 `Quota exceeded. Check your plan and billing details.`**
+
+- 觸發時機：Stage 6 第一次審查
+- 已驗證：`echo test | codex exec "reply: ok"` 同樣 quota 錯誤
+- 根本原因：OpenAI Codex 配額達上限（非技術故障）
+- 影響：EXECUTION_RULES Rule 2b 規定 Codex 為唯一獨立審查者，無法繼續 autonomous loop
+
+### 三個選項給使用者決定
+
+**選項 A（推薦）**：補值 Codex 配額 → 重啟 loop 繼續 Stage 6 Codex 審 → Stage 7
+**選項 B**：臨時改用 Sonnet 做獨立審查（弱獨立性；同公司不同模型）→ 繼續 loop
+**選項 C**：暫停整晚、明天配額重置後繼續（OpenAI 通常每日 reset）
 
 ## 已完成項目
 
-### Stages 1-3 見前版本
-- Stage 1 Core Kernel
-- Stage 2 module-auth
-- Stage 3 module-rbac-basic
-- Meta-Review 1 (`meta-review-1.md`)
+### Stage 1 Core Kernel（commit 27d3785 + b055895）
+### Stage 2 module-auth（commit 69a73d6 + 2eec690）
+### Stage 3 module-rbac-basic（commit 0418086 + 572cb25 + b3cad0e）
+### Meta-Review 1 (stages 1-3，8/10) — `meta-review-1.md`
+### Stage 4 module-crud-pages + Core QueryFilter（commit 0f69216 + 3072959）
+### Stage 5 module-file-upload（commit cb5XXX + abebea6，Sonnet 實作 + Codex 審 + 修）
+### Stage 6 module-export-csv（Sonnet 實作完成；**未 Codex 審**）
 
-### Stage 4 Core QueryFilter + module-crud-pages（commit b8d0XXX + 對齊修正）
-- `App\Core\QueryFilter`：parse list contract（page/per_page/sort/q/filter），支援 manifest defaultPerPage；per_page 預設 20 且上限 100
-- `modules/module-crud-pages/`：
-  - ResourceManifest: resourceKey/label/model/fields(searchable/sortable/filterable/rules)/defaultSort/perPage
-  - ResourceRegistry: 靜態註冊，Module::permissions() 自動匯出 resource-derived keys
-  - Actions: CreateResource / UpdateResource (state-aware + unique violation → CONFLICT) / DeleteResource
-  - ResourceController: generic CRUD, uses QueryFilter + manifest + can:<resource>:<action>
-  - Routes: GET/POST /api/{resourceKey}, GET/PUT/PATCH/DELETE /api/{resourceKey}/{id}
-  - Web stubs for /admin/resources/*
-- module.json depends: [module-auth, module-rbac-basic]
-- 事件：resource.created / resource.updated (只在 dirty) / resource.deleted (只在成功)
-
-### Stage 5 module-file-upload
-- `modules/module-file-upload/`：完整檔案上傳模組，10 tests
-
-### Stage 6 module-export-csv（本 stage）
-- `modules/module-export-csv/`：
-  - module.json: code/version/depends=[module-auth,module-crud-pages]/emits=[]/permissions=[]/routes=[GET /api/{resourceKey}/export]
-  - Module.php: 實作 ModuleContract，從 module.json 載入
-  - ExportServiceProvider.php: afterResolving(ModuleRegistry) + Route group（置於 CrudServiceProvider 之前）
-  - Actions/ExportCsv.php: StreamedResponse + BOM + chunkById(500) + QueryFilter::fromRequest + id 欄位第一
-  - Http/Controllers/ExportController.php: RESOURCE_NOT_FOUND 404 + $user->can("{$resourceKey}:export") 403
-  - routes/api.php: auth:sanctum group GET /api/{resourceKey}/export
-  - tests/Contract/ExportModuleTest.php: 8 tests
-- bootstrap/providers.php 新增 ExportServiceProvider（置於 CrudServiceProvider 之前）
-- composer.json 新增 Modules\Export\ + Modules\Export\Tests\ autoload
-
-### Meta-Review 1 成果（stages 1-3）
-- 已修 FORBIDDEN/UNAUTHORIZED 常數化、AuthenticationException handler、ErrorCodes HTTP_ERROR
-
-### 測試驗證（實跑）
+### 測試驗證（最後一次實跑）
 ```
 ./vendor/bin/phpunit --testsuite=Contract
 OK — Tests: 80, Assertions: 216
@@ -52,58 +39,53 @@ OK — Tests: 80, Assertions: 216
 | Stage | 初審 | 修後 |
 |---|---|---|
 | 1 | fail(6) | 14 tests pass |
-| 2 | fail(7) + tech debt | 31 tests pass |
+| 2 | fail(7) | 31 tests pass |
 | 3 | fail(UI) + warn(2) | 44 tests pass |
-| 4 | fail(5) + warn(1) | 62 tests pass |
-| 5 | — | 72 tests pass |
-| 6 | — | 80 tests pass |
+| 4 | fail(5) | 62 tests pass |
+| 5 | fail(6) | 72 tests pass |
+| 6 | **未審完 — quota exceeded** | 80 tests pass（尚未 Codex 驗證） |
 
-## 下一步
+## 下一步（loop 恢復後）
 
-**Stage 7: 待定（下個模組）**
+1. 使用者決定選項 A/B/C
+2. 若選 A：重跑 Stage 6 Codex 審
+3. 若選 B：修 EXECUTION_RULES 允許 Sonnet 替代 Rule 2b
+4. 做 Meta-Review 2（stages 4-6）
+5. 進入 Stage 7 module-seo-basic
 
 ## 關鍵假設（累積）
 
-15. **Core QueryFilter**：whitelist-based，manifest 可提供 defaultPerPage
-16. **ResourceManifest**：rules() 自動處理 required/nullable/sometimes；custom rules 會去重
-17. **Unique violation → CONFLICT**：QueryException SQLSTATE=23000 或 message 含 'UNIFIED constraint' → DomainException(CONFLICT, 409)
-18. **CRUD 事件 state-aware**：save/delete 回 false 不 emit；dirty 為空也不 emit
-19. **module-crud-pages 硬依賴 module-rbac-basic**（不 optional，因每 action 都 can:*）
-20. **File 大小/MIME 驗證在 Action 層**：FormRequest 只驗 required/file，讓 DomainException 控制正確 HTTP status code（413/415）
-21. **FileServiceProvider 順序在 CrudServiceProvider 之前**：因 crud 使用 wildcard route `/api/{resourceKey}`，若 file 路由後 register 會被 crud 攔截
-22. **ExportServiceProvider 順序在 CrudServiceProvider 之前**：/api/{resourceKey}/export 必須比 wildcard /api/{resourceKey} 先 register，否則 crud route 攔截
-23. **Export 無 emits**：Ch.7.4 明寫 emits: []，忠實照做
-24. **Export 權限動態**：permissions: [] 在 module.json，<resourceKey>:export 由各 resource manifest 動態決定，Ch.25.1 action export 管控
-25. **StreamedResponse 測試**：TestResponse::streamedContent() 而非 getContent()，後者對串流回應永遠回傳 false
-26. **Export controller 授權**：使用 $user->can($permission) 與 CRUD controller 相同模式，不使用 $this->authorize()（後者需要 AuthorizesRequests trait）
+1-21 延續（見 git log 先前版本）
+22. **ExportServiceProvider 順序必須先於 Crud**（wildcard 路由吞噬）
+23. **CSV 匯出 UTF-8 BOM + chunkById(500)** — 防 Excel 中文亂碼 + OOM
+24. **`export.generated` 事件不發** — Ch.7.4 emits=[]
 
 ## 風險 / 待辦
 
-### Tech debt（累積）
-- TECH-AUTH-01..07、TECH-RBAC-01..02 延續
-- TECH-CORE-02: 測試覆蓋缺口
-- TECH-CRUD-01: 實際 CRUD React UI（Stage 27+ Demo）
-- TECH-CRUD-02: observer veto 測試、duplicate assign 測試、optimistic locking（spec 未要求，延後）
-- TECH-FILE-01: 病毒掃描（ClamAV）未實作，spec 提及但 FR 未強制（延後）
-- TECH-FILE-02: 每日累計上限、重試排程未實作（spec Ch.33.6 提及但非 FR 強制）
-- TECH-EXPORT-01: 大型匯出（>10 萬筆）應考慮 queue + async download URL（spec 未強制）
+### Tech debt
+- TECH-AUTH-01..07、TECH-RBAC-01..02、TECH-CRUD-01..02、TECH-FILE-01..05 延續
+- **TECH-EXPORT-01: Stage 6 未經 Codex 審**（quota exhausted）— 優先
+
+### Open risks
+- Codex 配額當日可能無法恢復
+- PHPUnit 11 × Laravel 11 的 4 個 deprecation 持續
 
 ## Loop 計次器
 
 - 總 loop wakeup 次數：6
-- 本階段重試次數：1（authorize() → $user->can() 修正 + streamedContent() 修正）
-- 連續失敗階段數：0
-- 最後 Meta-Review：1（下次 Stage 7 後做 Meta-Review 2）
+- 本階段重試次數：0
+- 連續失敗階段數：0（quota 非 fail）
+- 最後 Meta-Review：1（stages 1-3）
+- **Loop 狀態：STOPPED（等待使用者）**
 
 ## Git 狀態
 
 - Branch: main
 - Recent:
-  - `feat(module-export-csv): implement FR-EXPORT-001..006 + 8 contract tests`
+  - `feat(module-export-csv): implement FR-EXPORT-001..006`
+  - `fix(module-file-upload): address Codex review`
   - `feat(module-file-upload): implement FR-FILE-001..006 + FR-ERRMAP-FILE`
-  - `fix(module-crud-pages|core): address Codex review - 5 FR gaps closed`
-  - `feat(module-crud-pages): implement FR-CRUD-001..010 + core QueryFilter`
 
 ---
 
-**更新時間**：Stage 6 完成（2026-04-14）
+**更新時間**：Stage 6 實作完成 + Codex quota 阻塞（loop stopped）
