@@ -8,14 +8,21 @@ use Modules\Rbac\Models\Role;
 
 class AssignRole
 {
-    public function handle(User $user, Role $role): void
+    /** @return bool true when a new pivot row was inserted; false if the role was already assigned. */
+    public function handle(User $user, Role $role): bool
     {
-        $user->roles()->syncWithoutDetaching([$role->id]);
+        $result = $user->roles()->syncWithoutDetaching([$role->id]);
 
-        EventBus::emit('user.role_assigned', [
-            'user_id' => $user->id,
-            'role_id' => $role->id,
-            'role_slug' => $role->slug,
-        ]);
+        $attached = ! empty($result['attached']);
+
+        if ($attached) {
+            EventBus::emit('user.role_assigned', [
+                'user_id' => $user->id,
+                'role_id' => $role->id,
+                'role_slug' => $role->slug,
+            ]);
+        }
+
+        return $attached;
     }
 }

@@ -38,7 +38,7 @@ class RoleController extends Controller
             'slug' => ['required', 'string', 'max:60', 'unique:roles,slug', 'regex:/^[a-z][a-z0-9_-]*$/'],
             'description' => ['nullable', 'string', 'max:255'],
             'permissions' => ['array'],
-            'permissions.*' => ['string', 'regex:/^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$/'],
+            'permissions.*' => ['string', 'regex:/^(\*|[a-z][a-z0-9_]*:[a-z][a-z0-9_]*)$/'],
         ]);
 
         if ($validator->fails()) {
@@ -58,7 +58,7 @@ class RoleController extends Controller
             'name' => ['sometimes', 'string', 'max:120'],
             'description' => ['sometimes', 'nullable', 'string', 'max:255'],
             'permissions' => ['sometimes', 'array'],
-            'permissions.*' => ['string', 'regex:/^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$/'],
+            'permissions.*' => ['string', 'regex:/^(\*|[a-z][a-z0-9_]*:[a-z][a-z0-9_]*)$/'],
         ]);
 
         if ($validator->fails()) {

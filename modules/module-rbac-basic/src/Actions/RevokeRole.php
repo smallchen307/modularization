@@ -8,14 +8,21 @@ use Modules\Rbac\Models\Role;
 
 class RevokeRole
 {
-    public function handle(User $user, Role $role): void
+    /** @return bool true when a pivot row was removed; false if the role was not assigned. */
+    public function handle(User $user, Role $role): bool
     {
-        $user->roles()->detach($role->id);
+        $removed = $user->roles()->detach($role->id);
 
-        EventBus::emit('user.role_revoked', [
-            'user_id' => $user->id,
-            'role_id' => $role->id,
-            'role_slug' => $role->slug,
-        ]);
+        if ($removed > 0) {
+            EventBus::emit('user.role_revoked', [
+                'user_id' => $user->id,
+                'role_id' => $role->id,
+                'role_slug' => $role->slug,
+            ]);
+
+            return true;
+        }
+
+        return false;
     }
 }
