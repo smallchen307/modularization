@@ -96,17 +96,23 @@ class LineDispatcher
         // Phase 2: emit events in a separate guarded block so a misbehaving
         // listener cannot mutate the persisted delivery status.
         try {
+            // 500-char preview lets module-message-log populate body_preview
+            // without re-fetching upstream state.
+            $preview = mb_substr($message, 0, 500);
+
             if ($finalStatus === 'sent') {
                 EventBus::emit('line.sent', [
                     'message_id' => $record->id,
                     'recipient_line_id' => $lineId,
                     'recipient_user_id' => $userId,
+                    'message' => $preview,
                 ]);
             } else {
                 EventBus::emit('line.failed', [
                     'message_id' => $record->id,
                     'recipient_line_id' => $lineId,
                     'recipient_user_id' => $userId,
+                    'message' => $preview,
                     'http_status' => $httpStatus,
                     'error_code' => $errorSummary,
                 ]);
