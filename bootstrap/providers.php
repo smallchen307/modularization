@@ -24,5 +24,6 @@ return [
     Modules\Inapp\InappServiceProvider::class,
     Modules\Commerce\CommerceServiceProvider::class,
     Modules\Booking\BookingServiceProvider::class,
+    Modules\Invoice\InvoiceServiceProvider::class,
     Modules\Crud\CrudServiceProvider::class,
 ];

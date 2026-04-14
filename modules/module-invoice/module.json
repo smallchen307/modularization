@@ -1,0 +1,35 @@
+{
+  "code": "module-invoice",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth", "module-commerce"],
+  "optional": ["module-notification-email"],
+  "conflicts": [],
+  "emits": [
+    "invoice.issued",
+    "invoice.voided",
+    "invoice.allowance_created",
+    "invoice.issue_failed"
+  ],
+  "listens": {
+    "order.paid": ["invoice.issued", "invoice.issue_failed"]
+  },
+  "permissions": [
+    "invoices:view",
+    "invoices:void",
+    "invoices:allowance"
+  ],
+  "routes": [
+    {"method": "GET",  "path": "/admin/invoices"},
+    {"method": "GET",  "path": "/admin/invoices/{id}"},
+    {"method": "POST", "path": "/api/invoices/{id}/void"},
+    {"method": "POST", "path": "/api/invoices/{id}/allowance"}
+  ],
+  "navigation": [
+    {"scope": "admin", "label": "電子發票", "path": "/admin/invoices", "permission": "invoices:view"}
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_001901_create_invoice_tables.php"
+  ],
+  "log_only": false
+}
