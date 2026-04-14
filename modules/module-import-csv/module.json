@@ -1,0 +1,28 @@
+{
+  "code": "module-import-csv",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth", "module-crud-pages"],
+  "optional": [],
+  "conflicts": [],
+  "emits": ["import.completed", "import.failed"],
+  "listens": {},
+  "permissions": ["imports:view", "imports:create"],
+  "routes": [
+    {"method": "POST", "path": "/admin/{resourceKey}/import/preview"},
+    {"method": "POST", "path": "/admin/{resourceKey}/import/confirm"},
+    {"method": "GET",  "path": "/admin/imports/{jobId}"}
+  ],
+  "navigation": [
+    {
+      "scope": "admin",
+      "label": "匯入歷史",
+      "path": "/admin/imports",
+      "permission": "imports:view"
+    }
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_001501_create_import_jobs_table.php"
+  ],
+  "log_only": false
+}

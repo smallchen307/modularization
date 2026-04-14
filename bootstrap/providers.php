@@ -20,5 +20,6 @@ return [
     Modules\MessageLog\MessageLogServiceProvider::class,
     Modules\Workflow\WorkflowServiceProvider::class,
     Modules\FormBuilder\FormBuilderServiceProvider::class,
+    Modules\Import\ImportServiceProvider::class,
     Modules\Crud\CrudServiceProvider::class,
 ];
