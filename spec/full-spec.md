@@ -1736,9 +1736,10 @@ module-registry/
         "transitions": {
           "draft": ["pending_payment"],
           "pending_payment": ["paid", "cancelled"],
-          "paid": ["processing", "refunded"],
+          "paid": ["processing", "refunded", "cancelled"],
           "processing": ["shipped", "refunded"],
-          "shipped": ["completed", "refunded"]
+          "shipped": ["completed", "refunded"],
+          "completed": ["refunded"]
         }
       }
     },
@@ -2341,7 +2342,7 @@ scripts/
 - FR-COMMERCE-002：後台必須提供商品管理、規格管理與訂單管理介面（來源：Ch.7.16）
 - FR-COMMERCE-003：Commerce API 必須支援商品 CRUD，且商品需支援 variants、價格與庫存（來源：Ch.7.16）
 - FR-COMMERCE-004：Commerce API 必須提供 `POST /api/cart` 與 `POST /api/checkout`（來源：Ch.7.16）
-- FR-COMMERCE-005：Commerce 模組必須接收綠界、藍新、LINE Pay 的金流 webhook（來源：Ch.7.16）
+- FR-COMMERCE-005：Commerce 模組必須接收綠界、藍新、LINE Pay 的金流 webhook；處理流程必須（1）驗證簽章，失敗回傳 `WEBHOOK_SIGNATURE_INVALID`；（2）支援 idempotent，同一 `X-Idempotency-Key` 或 provider 交易 ID 重送不得造成重複扣款或狀態覆寫（來源：Ch.7.16、Ch.29.2、Ch.33.2）
 - FR-COMMERCE-006：訂單必須支援狀態 transition（來源：Ch.7.16）
 - FR-COMMERCE-007：折扣碼模組必須提供 `/api/promo-codes` CRUD，並支援固定折扣、百分比折扣、全單折扣、滿額折（來源：Ch.7.16）
 - FR-COMMERCE-008：折扣碼必須支援使用次數上限、有效期限與每人限用次數限制（來源：Ch.7.16）
