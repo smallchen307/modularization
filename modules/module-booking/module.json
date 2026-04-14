@@ -1,0 +1,45 @@
+{
+  "code": "module-booking",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth", "module-crud-pages", "module-rbac-basic"],
+  "optional": ["module-notification-email", "module-notification-line"],
+  "conflicts": [],
+  "emits": [
+    "booking.created",
+    "booking.confirmed",
+    "booking.cancelled",
+    "booking.completed",
+    "booking.no_show"
+  ],
+  "listens": {},
+  "permissions": [
+    "services:view",
+    "services:manage",
+    "providers:view",
+    "providers:manage",
+    "bookings:view",
+    "bookings:update",
+    "bookings:cancel",
+    "bookings:approve"
+  ],
+  "routes": [
+    {"method": "GET",    "path": "/api/services"},
+    {"method": "GET",    "path": "/api/availability"},
+    {"method": "POST",   "path": "/api/bookings"},
+    {"method": "DELETE", "path": "/api/bookings/{id}"},
+    {"method": "GET",    "path": "/admin/bookings"},
+    {"method": "POST",   "path": "/admin/bookings/{id}/confirm"},
+    {"method": "POST",   "path": "/admin/bookings/{id}/complete"},
+    {"method": "POST",   "path": "/admin/bookings/{id}/no-show"}
+  ],
+  "navigation": [
+    {"scope": "admin", "label": "預約管理", "path": "/admin/bookings", "permission": "bookings:view"},
+    {"scope": "admin", "label": "服務項目", "path": "/admin/services", "permission": "services:manage"},
+    {"scope": "admin", "label": "服務提供者", "path": "/admin/providers", "permission": "providers:manage"}
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_001801_create_booking_tables.php"
+  ],
+  "log_only": false
+}

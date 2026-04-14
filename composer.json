@@ -48,7 +48,8 @@
             "Modules\\FormBuilder\\": "modules/module-form-builder/src/",
             "Modules\\Import\\": "modules/module-import-csv/src/",
             "Modules\\Inapp\\": "modules/module-notification-inapp/src/",
-            "Modules\\Commerce\\": "modules/module-commerce/src/"
+            "Modules\\Commerce\\": "modules/module-commerce/src/",
+            "Modules\\Booking\\": "modules/module-booking/src/"
         }
     },
     "autoload-dev": {
@@ -74,7 +75,8 @@
             "Modules\\FormBuilder\\Tests\\": "modules/module-form-builder/tests/",
             "Modules\\Import\\Tests\\": "modules/module-import-csv/tests/",
             "Modules\\Inapp\\Tests\\": "modules/module-notification-inapp/tests/",
-            "Modules\\Commerce\\Tests\\": "modules/module-commerce/tests/"
+            "Modules\\Commerce\\Tests\\": "modules/module-commerce/tests/",
+            "Modules\\Booking\\Tests\\": "modules/module-booking/tests/"
         }
     },
     "scripts": {

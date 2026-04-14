@@ -23,5 +23,6 @@ return [
     Modules\Import\ImportServiceProvider::class,
     Modules\Inapp\InappServiceProvider::class,
     Modules\Commerce\CommerceServiceProvider::class,
+    Modules\Booking\BookingServiceProvider::class,
     Modules\Crud\CrudServiceProvider::class,
 ];
