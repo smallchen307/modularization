@@ -17,5 +17,6 @@ return [
     Modules\Form\FormServiceProvider::class,
     Modules\Email\EmailServiceProvider::class,
     Modules\Line\LineServiceProvider::class,
+    Modules\MessageLog\MessageLogServiceProvider::class,
     Modules\Crud\CrudServiceProvider::class,
 ];

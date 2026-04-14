@@ -1,0 +1,32 @@
+{
+  "code": "module-message-log",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth"],
+  "optional": ["module-notification-email", "module-notification-line"],
+  "conflicts": [],
+  "emits": ["message_log.retried"],
+  "listens": {
+    "email.sent":  [],
+    "email.failed": [],
+    "line.sent":   [],
+    "line.failed": []
+  },
+  "permissions": ["messages:view", "messages:retry"],
+  "routes": [
+    {"method": "GET",  "path": "/admin/message-log"},
+    {"method": "POST", "path": "/admin/message-log/{id}/retry"}
+  ],
+  "navigation": [
+    {
+      "scope": "admin",
+      "label": "訊息記錄",
+      "path": "/admin/message-log",
+      "permission": "messages:view"
+    }
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_001201_create_message_logs_table.php"
+  ],
+  "log_only": false
+}
