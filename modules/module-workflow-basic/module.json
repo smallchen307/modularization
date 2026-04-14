@@ -1,0 +1,21 @@
+{
+  "code": "module-workflow-basic",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth", "module-rbac-basic"],
+  "optional": ["module-crud-pages", "module-notification-email", "module-notification-line"],
+  "conflicts": [],
+  "emits": ["workflow.transitioned", "resource.status_changed"],
+  "listens": {},
+  "permissions": ["workflows:view", "workflows:manage"],
+  "routes": [
+    {"method": "POST", "path": "/admin/{resourceKey}/{id}/transition"},
+    {"method": "GET",  "path": "/api/{resourceKey}/{id}/transitions"},
+    {"method": "GET",  "path": "/api/{resourceKey}/{id}/transition-history"}
+  ],
+  "navigation": [],
+  "migrations": [
+    "database/migrations/2026_04_14_001301_create_workflow_tables.php"
+  ],
+  "log_only": false
+}

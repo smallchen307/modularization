@@ -18,5 +18,6 @@ return [
     Modules\Email\EmailServiceProvider::class,
     Modules\Line\LineServiceProvider::class,
     Modules\MessageLog\MessageLogServiceProvider::class,
+    Modules\Workflow\WorkflowServiceProvider::class,
     Modules\Crud\CrudServiceProvider::class,
 ];
