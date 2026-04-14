@@ -1,0 +1,43 @@
+{
+  "code": "module-faq",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth"],
+  "optional": [],
+  "conflicts": [],
+  "emits": ["faq.updated", "faq.deleted", "faq_category.updated", "faq_category.deleted"],
+  "listens": {},
+  "permissions": ["faqs:view", "faqs:manage", "faq_categories:view", "faq_categories:manage"],
+  "routes": [
+    {"method": "GET",    "path": "/api/faqs"},
+    {"method": "GET",    "path": "/api/faq-categories"},
+    {"method": "GET",    "path": "/admin/faqs"},
+    {"method": "GET",    "path": "/admin/faqs/{id}"},
+    {"method": "POST",   "path": "/admin/faqs"},
+    {"method": "PUT",    "path": "/admin/faqs/{id}"},
+    {"method": "DELETE", "path": "/admin/faqs/{id}"},
+    {"method": "GET",    "path": "/admin/faq-categories"},
+    {"method": "GET",    "path": "/admin/faq-categories/{id}"},
+    {"method": "POST",   "path": "/admin/faq-categories"},
+    {"method": "PUT",    "path": "/admin/faq-categories/{id}"},
+    {"method": "DELETE", "path": "/admin/faq-categories/{id}"}
+  ],
+  "navigation": [
+    {
+      "scope": "admin",
+      "label": "常見問題",
+      "path": "/admin/faqs",
+      "permission": "faqs:manage"
+    },
+    {
+      "scope": "admin",
+      "label": "FAQ 分類",
+      "path": "/admin/faq-categories",
+      "permission": "faq_categories:manage"
+    }
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_000701_create_faqs_tables.php"
+  ],
+  "log_only": false
+}

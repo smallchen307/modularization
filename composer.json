@@ -36,7 +36,8 @@
             "Modules\\Seo\\": "modules/module-seo-basic/src/",
             "Modules\\Tracking\\": "modules/module-tracking-slots/src/",
             "Modules\\I18n\\": "modules/module-i18n/src/",
-            "Modules\\Content\\": "modules/module-content/src/"
+            "Modules\\Content\\": "modules/module-content/src/",
+            "Modules\\Faq\\": "modules/module-faq/src/"
         }
     },
     "autoload-dev": {
@@ -50,7 +51,8 @@
             "Modules\\Seo\\Tests\\": "modules/module-seo-basic/tests/",
             "Modules\\Tracking\\Tests\\": "modules/module-tracking-slots/tests/",
             "Modules\\I18n\\Tests\\": "modules/module-i18n/tests/",
-            "Modules\\Content\\Tests\\": "modules/module-content/tests/"
+            "Modules\\Content\\Tests\\": "modules/module-content/tests/",
+            "Modules\\Faq\\Tests\\": "modules/module-faq/tests/"
         }
     },
     "scripts": {

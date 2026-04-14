@@ -11,5 +11,6 @@ return [
     Modules\Tracking\TrackingServiceProvider::class,
     Modules\I18n\I18nServiceProvider::class,
     Modules\Content\ContentServiceProvider::class,
+    Modules\Faq\FaqServiceProvider::class,
     Modules\Crud\CrudServiceProvider::class,
 ];
