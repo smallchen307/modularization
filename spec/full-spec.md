@@ -1443,9 +1443,12 @@ Agent 在輸出 Step 6 施工順序時，必須額外輸出：
 
 - `draft -> pending_payment`
 - `pending_payment -> paid | cancelled`
-- `paid -> processing | refunded`
+- `paid -> processing | refunded | cancelled`（`paid -> cancelled` 條件：尚未進入 processing 且已全額退款）
 - `processing -> shipped | refunded`
 - `shipped -> completed | refunded`
+- `completed -> refunded`（條件：保固/鑑賞期內，需人工核可）
+
+終態（terminal states，進入後不可再轉移）：`completed`、`cancelled`、`refunded`
 
 ### 23.2 預約（Booking）狀態
 
@@ -1462,6 +1465,8 @@ Agent 在輸出 Step 6 施工順序時，必須額外輸出：
 - `confirmed -> checked_in | cancelled | no_show`
 - `checked_in -> completed`
 
+終態：`completed`、`cancelled`、`no_show`
+
 ### 23.3 發票（Invoice）狀態
 
 - `pending_issue`
@@ -1473,6 +1478,8 @@ Agent 在輸出 Step 6 施工順序時，必須額外輸出：
 
 - `pending_issue -> issued`
 - `issued -> voided | allowance_created`
+
+終態：`voided`、`allowance_created`（作廢與折讓後不可再轉移）
 
 ### 23.4 工作流（Workflow）狀態
 
@@ -2186,6 +2193,11 @@ scripts/
 - FR-AUTH-008：後台必須提供 `/admin/settings/oauth` 以啟用或停用 provider 並設定 client ID/secret（來源：Ch.7.1）
 - FR-AUTH-009：Social Login 遇到同 email 帳號時必須自動合併，且會員中心必須可解除綁定（來源：Ch.7.1）
 - FR-AUTH-010：模組必須支援後台登入後進入 `/admin/*`、前台完成註冊登入與密碼重設流程，並建立 `users`、`social_accounts`、`password_reset_tokens` 資料表與發出 `user.registered`、`user.logged_in`、`user.password_reset`、`user.profile_updated` 事件（來源：Ch.7.1）
+- FR-AUTH-011：密碼儲存必須使用業界標準雜湊演算法（bcrypt / argon2 / scrypt 擇一），禁止明文或可逆加密；密碼長度必須 ≥ 8 字元且需包含英數混合（來源：Ch.27.1）
+- FR-AUTH-012：登入、註冊、忘記密碼等端點必須套用 rate limit（預設 5 次/分鐘/IP），超限回傳 `RATE_LIMITED`；連續失敗 10 次必須鎖帳號並回傳 `ACCOUNT_LOCKED`（來源：Ch.27.1、Ch.33.1）
+- FR-AUTH-013：模組必須提供 `GET /api/users/:id/export-personal-data` 供會員匯出個資；必須提供 `DELETE /api/users/:id/personal-data` 供會員申請個資刪除（anonymize 或 hard delete 二擇一，案內固定）（來源：Ch.27.5、Ch.29.1）
+- FR-AUTH-014：個資刪除與匯出 API 必須要求密碼二次驗證通過後才能執行，並在 audit log 留下紀錄（來源：Ch.29.1）
+- FR-AUTH-015：Token 過期必須回傳 `TOKEN_EXPIRED`；token 類型由 core kernel 決定（session / opaque token / JWT 三擇一，不綁定技術棧）（來源：Ch.33.1）
 
 ### 32.4 module-crud-pages（Ch.7.2）
 - FR-CRUD-001：後台 CRUD 模組必須提供 `GET /admin/resources/:resourceKey` 列表頁（來源：Ch.7.2）
@@ -2361,6 +2373,11 @@ scripts/
 - FR-INVOICE-007：系統必須提供 `POST /api/invoices/:id/allowance` 折讓 API（來源：Ch.7.18）
 - FR-INVOICE-008：模組必須監聽 `order.paid` 並發出 `invoice.issued`、`invoice.voided`、`invoice.allowance_created` 事件（來源：Ch.7.18）
 - FR-INVOICE-009：模組必須建立 `invoices` 與 `invoice_allowances` 資料表，保存發票號碼、載具資訊、統編、捐贈碼、provider response 與發票狀態（來源：Ch.7.18）
+- FR-INVOICE-010：發票串接必須符合財政部電子發票整合服務平台（MIG 4.0）規範，並由綠界/藍新/ezPay 等 provider 代送（來源：Ch.29.2）
+- FR-INVOICE-011：統一編號輸入必須通過 checksum 驗證，驗證失敗回傳 `UNIFORM_NUMBER_INVALID`（來源：Ch.29.2、Ch.33.1）
+- FR-INVOICE-012：發票作廢僅能在開立當月且 7 天內執行；超過期限必須改走折讓（allowance）流程（來源：Ch.29.2）
+- FR-INVOICE-013：開立失敗必須排程補開（每 10 分鐘一次、最多 144 次 = 24 小時），累計失敗後進 DLQ 並通知管理員（來源：Ch.33.3）
+- FR-INVOICE-014：模組必須拋出 `INVOICE_ISSUE_FAILED`、`UNIFORM_NUMBER_INVALID`、`INVOICE_ALREADY_ISSUED` 三個業務錯誤碼（來源：Ch.33.1）
 
 ### 32.21 module-import-csv（Ch.7.19）
 - FR-IMPORT-001：ListPage 必須提供 Import 按鈕（來源：Ch.7.19）
@@ -2420,6 +2437,52 @@ scripts/
 - FR-FAQ-006：DoD 必須可驗證後台新增 FAQ 並排序後，前台 Accordion 依序顯示且可平滑展開/收合（來源：Ch.7.24）
 - FR-FAQ-007：模組必須建立 `faqs` 與 `faq_categories` 資料表，保存分類、問答內容、啟用狀態與排序（來源：Ch.7.24）
 
+### 32.27 業務錯誤碼映射（Ch.33.1 反向索引）
+
+每個模組必須能拋出下列錯誤碼。施工時須與 Ch.33.1 的定義一致，並在契約測試中驗證。
+
+- FR-ERRMAP-COMMERCE：module-commerce 必須能拋出 `OUT_OF_STOCK`、`INSUFFICIENT_STOCK`、`STOCK_RESERVED_EXPIRED`、`PAYMENT_DECLINED`、`PAYMENT_PENDING`、`REFUND_IN_PROGRESS`、`WEBHOOK_SIGNATURE_INVALID`、`IDEMPOTENCY_KEY_REUSED`（來源：Ch.33.1）
+- FR-ERRMAP-BOOKING：module-booking 必須能拋出 `TIME_SLOT_UNAVAILABLE`、`BOOKING_CONFLICT`、`BOOKING_WINDOW_CLOSED`（來源：Ch.33.1）
+- FR-ERRMAP-INVOICE：module-invoice 必須能拋出 `INVOICE_ISSUE_FAILED`、`UNIFORM_NUMBER_INVALID`、`INVOICE_ALREADY_ISSUED`（來源：Ch.33.1）
+- FR-ERRMAP-FILE：module-file-upload 必須能拋出 `FILE_TOO_LARGE`、`FILE_TYPE_NOT_ALLOWED`、`VIRUS_DETECTED`、`FILE_UPLOAD_ERROR`（來源：Ch.33.1、Ch.33.6）
+- FR-ERRMAP-AUTH：module-auth 必須能拋出 `TOKEN_EXPIRED`、`RATE_LIMITED`、`ACCOUNT_LOCKED`（來源：Ch.33.1）
+- FR-ERRMAP-CRUD：module-crud-pages 必須能拋出 `RESOURCE_NOT_FOUND`、`CONFLICT`、`VALIDATION_FAILED`（來源：Ch.33.1）
+- FR-ERRMAP-ALL：所有模組在處理 webhook / 外部 callback 時必須支援 `X-Idempotency-Key` header 並拋出 `IDEMPOTENCY_KEY_REUSED`；資料驗證失敗時必須拋出 `VALIDATION_FAILED` 並附帶 `error.fields[]`（來源：Ch.33.1、Ch.33.2）
+
+### 32.28 FR Scope 縮寫對照表
+
+| FR Scope | 對應模組 / 章節 |
+|---|---|
+| REST | Ch.4 REST Contract |
+| ADAPTER | Ch.5 Adapter 規格 |
+| AUTH | module-auth（Ch.7.1） |
+| CRUD | module-crud-pages（Ch.7.2） |
+| FILE | module-file-upload（Ch.7.3） |
+| EXPORT | module-export-csv（Ch.7.4） |
+| FORM | module-form（Ch.7.5） |
+| EMAIL | module-notification-email（Ch.7.6） |
+| MSGLOG | module-message-log（Ch.7.7） |
+| LINE | module-notification-line（Ch.7.8） |
+| WORKFLOW | module-workflow-basic（Ch.7.9） |
+| FORMBLD | module-form-builder（Ch.7.10） |
+| RBAC | module-rbac-basic（Ch.7.11） |
+| SEO | module-seo-basic（Ch.7.12） |
+| TRACK | module-tracking-slots（Ch.7.13） |
+| I18N | module-i18n（Ch.7.14） |
+| CONTENT | module-content（Ch.7.15） |
+| COMMERCE | module-commerce（Ch.7.16） |
+| BOOKING | module-booking（Ch.7.17） |
+| INVOICE | module-invoice（Ch.7.18） |
+| IMPORT | module-import-csv（Ch.7.19） |
+| DASH | module-dashboard（Ch.7.20） |
+| SETTINGS | module-settings（Ch.7.21） |
+| AUDIT | module-audit-log（Ch.7.22） |
+| INAPP | module-notification-inapp（Ch.7.23） |
+| FAQ | module-faq（Ch.7.24） |
+| ERRMAP | Ch.32.27 錯誤碼映射 |
+
+新增模組時必須在此表補登 scope 縮寫，且需全大寫、不超過 8 字元。
+
 ---
 
 ## 33. 邊界案例與錯誤契約領域碼
@@ -2454,13 +2517,13 @@ scripts/
 | `FILE_TYPE_NOT_ALLOWED` | 415 | 上傳不在白名單內的 MIME Type | module-file-upload | 提示不支援此格式，列出允許格式 |
 | `VIRUS_DETECTED` | 403 | 檔案掃描偵測到病毒或惡意指令 | module-file-upload | 立即刪除暫存檔，寫入安全性紀錄 |
 | **認證相關** | | | | |
-| `TOKEN_EXPIRED` | 401 | JWT 或 Session 過期 | module-auth | 引導至登入頁或執行 Silent Refresh |
+| `TOKEN_EXPIRED` | 401 | 認證 token（session / opaque token / JWT 任一）已過期 | module-auth | 引導至登入頁或執行 refresh |
 | `RATE_LIMITED` | 429 | 短時間內請求過於頻繁 | core-kernel | 提示「請稍候再試」，顯示冷卻時間 |
 | `ACCOUNT_LOCKED` | 403 | 密碼錯誤多次導致帳號暫時封鎖 | module-auth | 提示已鎖定，告知解鎖時間或引導重設 |
 | **資料相關** | | | | |
 | `VALIDATION_FAILED` | 422 | 欄位格式、長度或業務邏輯驗證失敗 | core-kernel | 依 `errors` 物件在欄位下方顯示提示 |
-| `RESOURCE_NOT_FOUND` | 404 | ID 正確但資料已刪除或不存在 | module-crud | 提示資料已不存在，導回列表頁 |
-| `CONFLICT` | 409 | 資料版本衝突（樂觀鎖）或唯一值重複| module-crud | 提示資料已被他人更新，建議重新讀取 |
+| `RESOURCE_NOT_FOUND` | 404 | ID 正確但資料已刪除或不存在 | module-crud-pages | 提示資料已不存在，導回列表頁 |
+| `CONFLICT` | 409 | 資料版本衝突（樂觀鎖）或唯一值重複| module-crud-pages | 提示資料已被他人更新，建議重新讀取 |
 | `IDEMPOTENCY_KEY_REUSED` | 409 | 同一 Idempotency Key 帶入不同內容 | core-kernel | 提示金鑰已使用，請更換 Key 重試 |
 
 ---
@@ -2534,9 +2597,9 @@ scripts/
 
 ### 33.6 檔案上傳邊界
 
-*   **限制標準**：
-    *   **單檔上限**：50MB。
-    *   **每日累計上限**：單一 User/IP 每日累計上傳不得超過 500MB。
+*   **限制標準**（以 Ch.27.3 為準）：
+    *   **單檔上限**：預設 10MB；圖片/影片專案可在 `module.json` 中覆蓋（需明確聲明新上限）。
+    *   **每日累計上限**：預設不限制；若啟用，建議單一 User/IP 每日累計 ≤ 預設單檔上限 × 50。
 *   **安全檢查**：
     *   **MIME Type 白名單**：僅允許 `image/*`, `application/pdf`, `video/mp4`, `text/csv`, `application/vnd.openxmlformats-officedocument.*`。
     *   **病毒掃描**：整合 ClamAV 或同等服務，掃描失敗之檔案禁止寫入永久儲存空間（S3/Local Storage）。
