@@ -4,7 +4,10 @@ namespace App\Core;
 
 /**
  * Every assemblable module MUST implement this contract.
- * See spec/full-spec.md Ch.28.4 ModuleRegistration interface.
+ * Mirrors module.json metadata (spec Ch.28.3 + Ch.28.5).
+ *
+ * Modules can either implement methods directly or return data loaded from
+ * their module.json via ModuleRegistry::fromJson().
  */
 interface ModuleContract
 {
@@ -12,19 +15,55 @@ interface ModuleContract
 
     public function version(): string;
 
-    /** @return array<int, string> module codes this depends on */
+    public function requiresCoreVersion(): string;
+
+    /** @return array<int, string> hard dependencies */
     public function dependencies(): array;
+
+    /** @return array<int, string> optional module codes (used if present) */
+    public function optionalDependencies(): array;
+
+    /** @return array<int, string> module codes that must NOT co-exist */
+    public function conflicts(): array;
 
     /** @return array<int, string> event names this module emits */
     public function emits(): array;
 
-    /** @return array<int, string> event names this module listens to */
+    /**
+     * Listener map: event name => list of events this module may emit in response.
+     * Used for event DAG cycle detection (Ch.34.1).
+     *
+     * @return array<string, array<int, string>>
+     */
     public function listens(): array;
 
-    /** @return array<int, string> RBAC permissions in `resource:action` format (Ch.25) */
+    /**
+     * Permissions in `resource:action` format.
+     * Write actions (create/update/delete/manage) must be unique across modules;
+     * read actions (view/export/list) may be shared.
+     *
+     * @return array<int, string>
+     */
     public function permissions(): array;
 
-    public function register(ModuleRegistry $registry): void;
+    /** @return array<int, array{method:string, path:string}> */
+    public function routes(): array;
+
+    /** @return array<int, string> absolute paths to migration files */
+    public function migrations(): array;
+
+    /**
+     * Navigation items (admin sidebar + member portal).
+     *
+     * @return array<int, array{scope:string, label:string, path:string, permission?:string}>
+     */
+    public function navigation(): array;
+
+    /**
+     * True if this module is log-only (listens but never emits).
+     * Ch.34.1 enforces this for audit-log and message-log.
+     */
+    public function isLogOnly(): bool;
 
     public function boot(): void;
 }

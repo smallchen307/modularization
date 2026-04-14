@@ -12,7 +12,6 @@ class DomainException extends \RuntimeException
         public readonly string $errorCode,
         string $message,
         public readonly int $httpStatus = 400,
-        public readonly ?array $fields = null,
     ) {
         parent::__construct($message);
     }

@@ -4,6 +4,7 @@ namespace App\Core;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Str;
 
 /**
  * REST Contract response helpers per spec Ch.4.
@@ -30,23 +31,34 @@ class ApiResponse
         ]);
     }
 
-    /** FR-REST-002: error response with code, message, optional fields */
-    public static function error(string $code, string $message, int $status = 400, ?array $fields = null): JsonResponse
+    /** Ch.4.2 general error: { code, message, request_id } */
+    public static function error(string $code, string $message, int $status = 400): JsonResponse
     {
-        $body = [
+        return response()->json([
             'code' => $code,
             'message' => $message,
-        ];
+            'request_id' => self::requestId(),
+        ], $status);
+    }
 
-        if ($fields !== null) {
-            $body['fields'] = $fields;
-        }
-
-        return response()->json($body, $status);
+    /** Ch.4.2 validation error: { code, message, errors: { field: [msg] }, request_id } — HTTP 422 */
+    public static function validationError(array $fieldErrors, string $message = '驗證失敗'): JsonResponse
+    {
+        return response()->json([
+            'code' => 'VALIDATION_FAILED',
+            'message' => $message,
+            'errors' => $fieldErrors,
+            'request_id' => self::requestId(),
+        ], 422);
     }
 
     public static function ok(array $data = []): JsonResponse
     {
         return response()->json($data);
+    }
+
+    private static function requestId(): string
+    {
+        return request()?->header('X-Request-Id') ?? (string) Str::uuid();
     }
 }

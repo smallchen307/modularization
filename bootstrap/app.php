@@ -5,7 +5,10 @@ use App\Core\DomainException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -22,13 +25,41 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (DomainException $e, $request) {
             if ($request->expectsJson() || $request->is('api/*')) {
-                return ApiResponse::error($e->errorCode, $e->getMessage(), $e->httpStatus, $e->fields);
+                return ApiResponse::error($e->errorCode, $e->getMessage(), $e->httpStatus);
             }
         });
 
         $exceptions->render(function (ValidationException $e, $request) {
             if ($request->expectsJson() || $request->is('api/*')) {
-                return ApiResponse::error('VALIDATION_FAILED', '驗證失敗', 422, $e->errors());
+                return ApiResponse::validationError($e->errors(), $e->getMessage());
+            }
+        });
+
+        $exceptions->render(function (ThrottleRequestsException $e, $request) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return ApiResponse::error('RATE_LIMITED', 'Too many requests', 429);
+            }
+        });
+
+        $exceptions->render(function (NotFoundHttpException $e, $request) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return ApiResponse::error('RESOURCE_NOT_FOUND', '資源不存在', 404);
+            }
+        });
+
+        $exceptions->render(function (HttpExceptionInterface $e, $request) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                $status = $e->getStatusCode();
+                $code = match ($status) {
+                    401 => 'UNAUTHORIZED',
+                    403 => 'FORBIDDEN',
+                    409 => 'CONFLICT',
+                    422 => 'VALIDATION_FAILED',
+                    429 => 'RATE_LIMITED',
+                    default => 'HTTP_ERROR',
+                };
+
+                return ApiResponse::error($code, $e->getMessage() ?: 'Error', $status);
             }
         });
     })->create();
