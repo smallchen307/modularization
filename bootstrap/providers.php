@@ -13,5 +13,6 @@ return [
     Modules\Content\ContentServiceProvider::class,
     Modules\Faq\FaqServiceProvider::class,
     Modules\Dashboard\DashboardServiceProvider::class,
+    Modules\Settings\SettingsServiceProvider::class,
     Modules\Crud\CrudServiceProvider::class,
 ];

@@ -1,0 +1,29 @@
+{
+  "code": "module-settings",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth"],
+  "optional": [],
+  "conflicts": [],
+  "emits": ["settings.updated"],
+  "listens": {},
+  "permissions": ["settings:view", "settings:update"],
+  "routes": [
+    {"method": "GET",    "path": "/api/settings"},
+    {"method": "GET",    "path": "/admin/settings"},
+    {"method": "PUT",    "path": "/admin/settings"},
+    {"method": "DELETE", "path": "/admin/settings/{key}"}
+  ],
+  "navigation": [
+    {
+      "scope": "admin",
+      "label": "系統設定",
+      "path": "/admin/settings",
+      "permission": "settings:view"
+    }
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_000801_create_settings_table.php"
+  ],
+  "log_only": false
+}
