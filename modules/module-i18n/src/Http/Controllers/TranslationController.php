@@ -3,8 +3,6 @@
 namespace Modules\I18n\Http\Controllers;
 
 use App\Core\ApiResponse;
-use App\Core\DomainException;
-use App\Core\ErrorCodes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -12,36 +10,48 @@ use Modules\I18n\Actions\DeleteTranslation;
 use Modules\I18n\Actions\UpsertTranslation;
 use Modules\I18n\Http\Requests\TranslationRequest;
 use Modules\I18n\Models\Translation;
+use Modules\I18n\Services\LocaleResolver;
 
 class TranslationController extends Controller
 {
+    public function __construct(private readonly LocaleResolver $resolver) {}
+
     /**
-     * Public endpoint — returns translations for a given locale and namespace.
-     * Falls back to DEFAULT_LOCALE when an unsupported locale is requested.
+     * Ch.33.5 fallback: walk the chain (e.g. zh-TW -> zh-CN -> en) and coalesce
+     * by key so a missing translation in the requested locale falls back to the
+     * next available language; missing keys finally surface as the key itself.
      */
     public function publicList(Request $request): JsonResponse
     {
         $requested = $request->query('locale', Translation::DEFAULT_LOCALE);
-        $locale    = in_array($requested, Translation::SUPPORTED_LOCALES, true)
+        $chain = $this->resolver->resolve($requested);
+        $resolvedLocale = in_array($requested, Translation::SUPPORTED_LOCALES, true)
             ? $requested
             : Translation::DEFAULT_LOCALE;
 
         $namespace = $request->query('namespace', 'common');
 
-        $items = Translation::where('locale', $locale)
+        $rows = Translation::query()
             ->where('namespace', $namespace)
-            ->whereNull('translatable_type')
-            ->whereNull('translatable_id')
+            ->where('translatable_type', UpsertTranslation::GLOBAL_TYPE)
+            ->where('translatable_id', UpsertTranslation::GLOBAL_ID)
+            ->whereIn('locale', $chain)
             ->orderBy('key')
             ->get();
 
-        $payload = $items->map(fn (Translation $t) => [
-            'key'   => $t->key,
-            'value' => $t->value,
-        ])->values()->all();
+        $byKey = [];
+        foreach ($chain as $locale) {
+            foreach ($rows->where('locale', $locale) as $t) {
+                if (! isset($byKey[$t->key])) {
+                    $byKey[$t->key] = ['key' => $t->key, 'value' => $t->value, 'locale' => $t->locale];
+                }
+            }
+        }
 
-        $base           = ApiResponse::list($payload)->getData(true);
-        $base['locale'] = $locale;
+        $payload = array_values($byKey);
+        $base = ApiResponse::list($payload)->getData(true);
+        $base['locale'] = $resolvedLocale;
+        $base['fallback_chain'] = $chain;
 
         return response()->json($base);
     }
@@ -70,13 +80,13 @@ class TranslationController extends Controller
     private function format(Translation $t): array
     {
         return [
-            'id'                => $t->id,
+            'id' => $t->id,
             'translatable_type' => $t->translatable_type,
-            'translatable_id'   => $t->translatable_id,
-            'locale'            => $t->locale,
-            'namespace'         => $t->namespace,
-            'key'               => $t->key,
-            'value'             => $t->value,
+            'translatable_id' => $t->translatable_id,
+            'locale' => $t->locale,
+            'namespace' => $t->namespace,
+            'key' => $t->key,
+            'value' => $t->value,
         ];
     }
 }

@@ -23,7 +23,9 @@ class I18nServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(dirname(__DIR__).'/database/migrations');
+        $this->loadJsonTranslationsFrom(dirname(__DIR__).'/lang');
 
-        Route::middleware('api')->group(dirname(__DIR__).'/src/routes/api.php');
+        Route::middleware(['api', \Modules\I18n\Http\Middleware\SetLocale::class])
+            ->group(dirname(__DIR__).'/src/routes/api.php');
     }
 }

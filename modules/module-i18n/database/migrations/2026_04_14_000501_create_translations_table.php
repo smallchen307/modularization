@@ -10,9 +10,10 @@ return new class extends Migration
     {
         Schema::create('translations', function (Blueprint $table) {
             $table->id();
-            // Nullable — when set, the row belongs to a specific model instance (FR-I18N-008).
-            $table->string('translatable_type')->nullable();
-            $table->unsignedBigInteger('translatable_id')->nullable();
+            // Sentinel '_global' + 0 represents "not bound to a specific model" so
+            // the composite unique index reliably blocks duplicate global keys.
+            $table->string('translatable_type')->default('_global');
+            $table->unsignedBigInteger('translatable_id')->default(0);
             $table->string('locale', 10);
             // Namespace groups related keys (e.g. 'common', 'auth', 'checkout').
             $table->string('namespace', 100)->default('common');

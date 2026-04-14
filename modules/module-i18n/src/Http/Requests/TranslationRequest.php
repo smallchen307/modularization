@@ -21,7 +21,9 @@ class TranslationRequest extends FormRequest
             'locale'            => ['required', 'string', 'in:'.implode(',', Translation::SUPPORTED_LOCALES)],
             'namespace'         => ['string', 'max:100'],
             'key'               => ['required', 'string', 'max:255'],
-            'value'             => ['required', 'string'],
+            // Plain text only — reject HTML/JS to prevent stored XSS when
+            // consumers render translations via v-html / dangerouslySetInnerHTML.
+            'value'             => ['required', 'string', 'not_regex:/<\\s*(script|iframe|object|embed|link|meta|style|svg|img|a|on\\w+=)[^>]*/i'],
         ];
     }
 }
