@@ -21,5 +21,6 @@ return [
     Modules\Workflow\WorkflowServiceProvider::class,
     Modules\FormBuilder\FormBuilderServiceProvider::class,
     Modules\Import\ImportServiceProvider::class,
+    Modules\Inapp\InappServiceProvider::class,
     Modules\Crud\CrudServiceProvider::class,
 ];

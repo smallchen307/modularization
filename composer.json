@@ -46,7 +46,8 @@
             "Modules\\MessageLog\\": "modules/module-message-log/src/",
             "Modules\\Workflow\\": "modules/module-workflow-basic/src/",
             "Modules\\FormBuilder\\": "modules/module-form-builder/src/",
-            "Modules\\Import\\": "modules/module-import-csv/src/"
+            "Modules\\Import\\": "modules/module-import-csv/src/",
+            "Modules\\Inapp\\": "modules/module-notification-inapp/src/"
         }
     },
     "autoload-dev": {
@@ -70,7 +71,8 @@
             "Modules\\MessageLog\\Tests\\": "modules/module-message-log/tests/",
             "Modules\\Workflow\\Tests\\": "modules/module-workflow-basic/tests/",
             "Modules\\FormBuilder\\Tests\\": "modules/module-form-builder/tests/",
-            "Modules\\Import\\Tests\\": "modules/module-import-csv/tests/"
+            "Modules\\Import\\Tests\\": "modules/module-import-csv/tests/",
+            "Modules\\Inapp\\Tests\\": "modules/module-notification-inapp/tests/"
         }
     },
     "scripts": {

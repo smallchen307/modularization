@@ -1,0 +1,26 @@
+{
+  "code": "module-notification-inapp",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth"],
+  "optional": ["module-form"],
+  "conflicts": [],
+  "emits": ["notification_inapp.sent"],
+  "listens": {
+    "form.submitted": [],
+    "resource.created": []
+  },
+  "permissions": ["notifications:send"],
+  "routes": [
+    {"method": "GET",  "path": "/api/notifications"},
+    {"method": "PUT",  "path": "/api/notifications/read-all"},
+    {"method": "GET",  "path": "/api/notifications/unread-count"},
+    {"method": "PUT",  "path": "/api/notifications/{id}/read"},
+    {"method": "POST", "path": "/admin/notifications"}
+  ],
+  "navigation": [],
+  "migrations": [
+    "database/migrations/2026_04_14_001601_create_notifications_table.php"
+  ],
+  "log_only": false
+}
