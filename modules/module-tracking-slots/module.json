@@ -1,0 +1,31 @@
+{
+  "code": "module-tracking-slots",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth"],
+  "optional": [],
+  "conflicts": [],
+  "emits": ["tracking_slot.updated", "tracking_slot.deleted"],
+  "listens": {},
+  "permissions": ["tracking:view", "tracking:manage"],
+  "routes": [
+    {"method": "GET",    "path": "/api/tracking-slots"},
+    {"method": "GET",    "path": "/admin/tracking-slots"},
+    {"method": "POST",   "path": "/admin/tracking-slots"},
+    {"method": "GET",    "path": "/admin/tracking-slots/{id}"},
+    {"method": "PUT",    "path": "/admin/tracking-slots/{id}"},
+    {"method": "DELETE", "path": "/admin/tracking-slots/{id}"}
+  ],
+  "navigation": [
+    {
+      "scope": "admin",
+      "label": "追蹤碼",
+      "path": "/admin/settings/tracking",
+      "permission": "tracking:manage"
+    }
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_000401_create_tracking_slots_table.php"
+  ],
+  "log_only": false
+}
