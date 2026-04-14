@@ -14,5 +14,6 @@ return [
     Modules\Faq\FaqServiceProvider::class,
     Modules\Dashboard\DashboardServiceProvider::class,
     Modules\Settings\SettingsServiceProvider::class,
+    Modules\Form\FormServiceProvider::class,
     Modules\Crud\CrudServiceProvider::class,
 ];

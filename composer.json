@@ -39,7 +39,8 @@
             "Modules\\Content\\": "modules/module-content/src/",
             "Modules\\Faq\\": "modules/module-faq/src/",
             "Modules\\Dashboard\\": "modules/module-dashboard/src/",
-            "Modules\\Settings\\": "modules/module-settings/src/"
+            "Modules\\Settings\\": "modules/module-settings/src/",
+            "Modules\\Form\\": "modules/module-form/src/"
         }
     },
     "autoload-dev": {
@@ -56,7 +57,8 @@
             "Modules\\Content\\Tests\\": "modules/module-content/tests/",
             "Modules\\Faq\\Tests\\": "modules/module-faq/tests/",
             "Modules\\Dashboard\\Tests\\": "modules/module-dashboard/tests/",
-            "Modules\\Settings\\Tests\\": "modules/module-settings/tests/"
+            "Modules\\Settings\\Tests\\": "modules/module-settings/tests/",
+            "Modules\\Form\\Tests\\": "modules/module-form/tests/"
         }
     },
     "scripts": {

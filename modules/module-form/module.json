@@ -1,0 +1,31 @@
+{
+  "code": "module-form",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth"],
+  "optional": ["module-notification-email"],
+  "conflicts": [],
+  "emits": ["form.submitted", "form.created", "form.updated", "form.deleted"],
+  "listens": {},
+  "permissions": ["forms:view", "forms:manage"],
+  "routes": [
+    {"method": "POST",   "path": "/forms/{slug}/submit"},
+    {"method": "GET",    "path": "/admin/forms"},
+    {"method": "POST",   "path": "/admin/forms"},
+    {"method": "PUT",    "path": "/admin/forms/{slug}"},
+    {"method": "DELETE", "path": "/admin/forms/{slug}"},
+    {"method": "GET",    "path": "/admin/forms/{slug}/submissions"}
+  ],
+  "navigation": [
+    {
+      "scope": "admin",
+      "label": "表單",
+      "path": "/admin/forms",
+      "permission": "forms:view"
+    }
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_000901_create_forms_tables.php"
+  ],
+  "log_only": false
+}
