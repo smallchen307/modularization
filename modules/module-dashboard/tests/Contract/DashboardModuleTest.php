@@ -41,9 +41,15 @@ class DashboardModuleTest extends TestCase
         $this->getJson('/api/dashboard/stats')->assertStatus(401);
     }
 
-    public function test_api_stats_returns_empty_when_no_cards_and_no_perms(): void
+    public function test_api_stats_requires_dashboard_view_permission(): void
     {
         Sanctum::actingAs(User::factory()->create());
+        $this->getJson('/api/dashboard/stats')->assertStatus(403);
+    }
+
+    public function test_api_stats_returns_empty_when_no_cards_and_no_perms(): void
+    {
+        Sanctum::actingAs($this->userWithPermissions(['dashboard:view']));
         $response = $this->getJson('/api/dashboard/stats');
         $response->assertOk();
         $response->assertJson(['items' => []]);
@@ -53,7 +59,7 @@ class DashboardModuleTest extends TestCase
     {
         DashboardRegistry::registerCard('visitors', '訪客', fn () => 42);
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs($this->userWithPermissions(["dashboard:view"]));
         $response = $this->getJson('/api/dashboard/stats');
         $response->assertOk();
         $response->assertJsonPath('items.0.key', 'visitors');
@@ -64,7 +70,7 @@ class DashboardModuleTest extends TestCase
     {
         DashboardRegistry::registerCard('revenue', '營收', fn () => 999, permission: 'billing:view');
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs($this->userWithPermissions(["dashboard:view"]));
         $response = $this->getJson('/api/dashboard/stats');
         $response->assertOk();
         $response->assertExactJson(['items' => []]);
@@ -74,7 +80,7 @@ class DashboardModuleTest extends TestCase
     {
         DashboardRegistry::registerCard('revenue', '營收', fn () => 999, permission: 'billing:view');
 
-        Sanctum::actingAs($this->userWithPermissions(['billing:view']));
+        Sanctum::actingAs($this->userWithPermissions(['dashboard:view', 'billing:view']));
         $response = $this->getJson('/api/dashboard/stats');
         $response->assertOk();
         $response->assertJsonPath('items.0.key', 'revenue');
@@ -88,14 +94,14 @@ class DashboardModuleTest extends TestCase
             return ++$count;
         });
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs($this->userWithPermissions(["dashboard:view"]));
         $this->getJson('/api/dashboard/stats')->assertJsonPath('items.0.value', 1);
         $this->getJson('/api/dashboard/stats')->assertJsonPath('items.0.value', 2);
     }
 
     public function test_chart_404_when_not_registered(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs($this->userWithPermissions(["dashboard:view"]));
         $response = $this->getJson('/api/dashboard/charts/missing');
         $response->assertStatus(404);
         $response->assertJsonPath('code', 'RESOURCE_NOT_FOUND');
@@ -104,11 +110,12 @@ class DashboardModuleTest extends TestCase
     public function test_chart_403_when_permission_missing(): void
     {
         DashboardRegistry::registerChart('signups', '註冊', 'line', fn () => ['labels' => [], 'data' => []], permission: 'users:view');
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs($this->userWithPermissions(["dashboard:view"]));
 
+        // Unified 404 to avoid chart-key enumeration oracle
         $response = $this->getJson('/api/dashboard/charts/signups');
-        $response->assertStatus(403);
-        $response->assertJsonPath('code', 'FORBIDDEN');
+        $response->assertStatus(404);
+        $response->assertJsonPath('code', 'RESOURCE_NOT_FOUND');
     }
 
     public function test_chart_returns_payload_when_authorised(): void
@@ -120,7 +127,7 @@ class DashboardModuleTest extends TestCase
             fn () => ['labels' => ['Mon', 'Tue'], 'data' => [3, 5]],
         );
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs($this->userWithPermissions(["dashboard:view"]));
         $response = $this->getJson('/api/dashboard/charts/signups');
         $response->assertOk();
         $response->assertJsonPath('type', 'bar');
@@ -136,7 +143,7 @@ class DashboardModuleTest extends TestCase
 
     public function test_chart_route_slug_rejects_bad_keys(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs($this->userWithPermissions(["dashboard:view"]));
         // Uppercase key should not match the route regex -> 404
         $this->getJson('/api/dashboard/charts/BAD_KEY')->assertStatus(404);
     }

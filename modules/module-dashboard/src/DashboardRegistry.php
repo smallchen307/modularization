@@ -27,6 +27,7 @@ class DashboardRegistry
         ?string $group = null,
         ?string $format = null,
     ): void {
+        self::assertValidKey($key);
         self::$cards[$key] = [
             'key' => $key,
             'label' => $label,
@@ -51,6 +52,7 @@ class DashboardRegistry
             throw new \InvalidArgumentException("Chart type must be line|bar|pie; got {$type}");
         }
 
+        self::assertValidKey($key);
         self::$charts[$key] = [
             'key' => $key,
             'label' => $label,
@@ -86,5 +88,13 @@ class DashboardRegistry
     {
         self::$cards = [];
         self::$charts = [];
+    }
+
+    /** Slug rule mirrors the chart route regex so registry/URL contracts match. */
+    private static function assertValidKey(string $key): void
+    {
+        if (! preg_match('/^[a-z][a-z0-9_-]*$/', $key)) {
+            throw new \InvalidArgumentException("Dashboard key must match /^[a-z][a-z0-9_-]*$/; got '{$key}'");
+        }
     }
 }
