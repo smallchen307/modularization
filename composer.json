@@ -37,7 +37,8 @@
             "Modules\\Tracking\\": "modules/module-tracking-slots/src/",
             "Modules\\I18n\\": "modules/module-i18n/src/",
             "Modules\\Content\\": "modules/module-content/src/",
-            "Modules\\Faq\\": "modules/module-faq/src/"
+            "Modules\\Faq\\": "modules/module-faq/src/",
+            "Modules\\Dashboard\\": "modules/module-dashboard/src/"
         }
     },
     "autoload-dev": {
@@ -52,7 +53,8 @@
             "Modules\\Tracking\\Tests\\": "modules/module-tracking-slots/tests/",
             "Modules\\I18n\\Tests\\": "modules/module-i18n/tests/",
             "Modules\\Content\\Tests\\": "modules/module-content/tests/",
-            "Modules\\Faq\\Tests\\": "modules/module-faq/tests/"
+            "Modules\\Faq\\Tests\\": "modules/module-faq/tests/",
+            "Modules\\Dashboard\\Tests\\": "modules/module-dashboard/tests/"
         }
     },
     "scripts": {

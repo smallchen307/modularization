@@ -1,0 +1,20 @@
+{
+  "code": "module-dashboard",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth"],
+  "optional": ["module-rbac-basic"],
+  "conflicts": [],
+  "emits": [],
+  "listens": {},
+  "permissions": ["dashboard:view"],
+  "routes": [
+    {"method": "GET", "path": "/api/dashboard/stats"},
+    {"method": "GET", "path": "/api/dashboard/charts/{chartKey}"}
+  ],
+  "navigation": [
+    {"scope": "admin", "label": "儀表板", "path": "/admin", "permission": "dashboard:view"}
+  ],
+  "migrations": [],
+  "log_only": false
+}

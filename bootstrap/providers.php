@@ -12,5 +12,6 @@ return [
     Modules\I18n\I18nServiceProvider::class,
     Modules\Content\ContentServiceProvider::class,
     Modules\Faq\FaqServiceProvider::class,
+    Modules\Dashboard\DashboardServiceProvider::class,
     Modules\Crud\CrudServiceProvider::class,
 ];
