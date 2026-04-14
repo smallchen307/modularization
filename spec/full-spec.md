@@ -2136,3 +2136,759 @@ scripts/
     - 完整的 smoke tests
 6. 模組間通訊只允許 events + contracts + config 擴展點，不得直接 import 其他模組
 7. 若需求超出本文件：Agent 必須先標記「超出規格邊界」，不得自行腦補新增複雜流程
+
+---
+
+
+---
+
+## 32. Functional Requirement 索引（AI 可引用編號）
+
+### 32.1 REST Contract（Ch.4）
+- FR-REST-001：List request 必須使用 `GET /api/:resourceKey?page=&per_page=&sort=&q=&filter[field]=value` 介面格式（來源：Ch.4.1）
+- FR-REST-002：List response 必須回傳 `items`、`page`、`per_page`、`total` 四個欄位（來源：Ch.4.1）
+- FR-REST-003：Validation error 必須使用 HTTP `422`，且 payload 含 `errors.{field}[]`（來源：Ch.4.2）
+- FR-REST-004：General error 必須使用 HTTP `4xx/5xx`，且 payload 含 `code`、`message`、`request_id`（來源：Ch.4.2）
+- FR-REST-005：Auth contract 必須提供 `POST /auth/login`（來源：Ch.4.3）
+- FR-REST-006：Auth contract 必須提供 `POST /auth/logout`（來源：Ch.4.3）
+- FR-REST-007：Auth contract 必須提供 `GET /auth/me`（來源：Ch.4.3）
+- FR-REST-008：File contract 必須提供 `POST /files`，並回傳 `id`、`url`、`mime`、`size`、`original_name`、`meta`（來源：Ch.4.4）
+- FR-REST-009：Cart contract 必須提供 `GET /api/cart`，並回傳購物車 `items`、`total`、`discount`、`shipping_fee`（來源：Ch.4.5）
+- FR-REST-010：Cart contract 必須提供 `POST /api/cart`，接受 `product_id`、`variant_id?`、`qty`，並回傳更新後 cart（來源：Ch.4.5）
+- FR-REST-011：Cart contract 必須提供 `DELETE /api/cart/:itemId`，並回傳更新後 cart（來源：Ch.4.5）
+- FR-REST-012：Checkout contract 必須提供 `POST /api/checkout`，接受 `shipping_info`、`promo_code?`、`invoice_type?`、`carrier_id?`，並回傳 `order_id`、`payment_url`（來源：Ch.4.5）
+- FR-REST-013：Payment contract 必須提供 `POST /api/payments/callback` 供金流 webhook 回呼（來源：Ch.4.5）
+- FR-REST-014：Booking contract 必須提供 `GET /api/services`，並回傳含 `id`、`name`、`duration`、`price`、`provider_ids` 的 `items` 與 `total`（來源：Ch.4.6）
+- FR-REST-015：Booking contract 必須提供 `GET /api/availability`，並回傳 `slots[{ start, end, available }]`（來源：Ch.4.6）
+- FR-REST-016：Booking contract 必須提供 `POST /api/bookings`，接受 `service_id`、`provider_id?`、`slot_start`、`slot_end`、`contact_info`，並回傳 `booking_id`、`status`（來源：Ch.4.6）
+- FR-REST-017：Booking contract 必須提供 `DELETE /api/bookings/:id`，且取消行為需符合取消政策（來源：Ch.4.6）
+- FR-REST-018：Settings contract 必須提供 `GET /api/settings`，並回傳 key-value settings object（來源：Ch.4.7）
+- FR-REST-019：Settings contract 必須提供 `PUT /api/settings`，接受 key-value body 並回傳更新後 settings object（來源：Ch.4.7）
+
+### 32.2 Adapter（Ch.5）
+- FR-ADAPTER-001：Adapter 只可負責 `payload mapping`，不得改寫模組對外契約（來源：Ch.5.1）
+- FR-ADAPTER-002：Adapter 只可負責 `error mapping`，尤其欄位驗證錯誤格式轉換（來源：Ch.5.1）
+- FR-ADAPTER-003：Adapter 只可負責 `auth handling`，包含 token、cookie、header、refresh 處理（來源：Ch.5.1）
+- FR-ADAPTER-004：A 路線整合時，模組輸出契約不得因外部 API 差異而降級（來源：Ch.5.2）
+- FR-ADAPTER-005：若客戶 API 不提供 `total`，adapter 必須用 response header 或額外 count endpoint 補齊（來源：Ch.5.2）
+- FR-ADAPTER-006：Adapter 任務清單必須明列 token/cookie 來源、refresh 策略與必要 headers（來源：Ch.5.3）
+- FR-ADAPTER-007：Adapter 任務清單必須明列分頁模式、`total` 來源與 validation/general error 形狀（來源：Ch.5.3）
+- FR-ADAPTER-008：Adapter 任務清單必須明列欄位命名規則、`id`/時間格式與外部狀態對內部狀態字典（來源：Ch.5.3）
+
+### 32.3 module-auth（Ch.7.1）
+- FR-AUTH-001：系統必須提供後台登入頁 `GET /admin/login`（來源：Ch.7.1）
+- FR-AUTH-002：系統必須提供前台會員登入、註冊、忘記密碼、重設密碼頁（來源：Ch.7.1）
+- FR-AUTH-003：系統必須提供會員中心首頁、個人資料編輯頁與修改密碼頁（來源：Ch.7.1）
+- FR-AUTH-004：Auth API 必須提供 `login`、`register`、`logout`、`me` 四個端點（來源：Ch.7.1）
+- FR-AUTH-005：Auth API 必須提供 `forgot-password`、`reset-password`、`profile`、`password` 四個端點（來源：Ch.7.1）
+- FR-AUTH-006：Social Login 必須支援 `Google`、`Facebook`、`LINE Login` 三種 provider（來源：Ch.7.1）
+- FR-AUTH-007：OAuth 流程必須提供 `GET /auth/redirect/{provider}` 與 `GET /auth/callback/{provider}`（來源：Ch.7.1）
+- FR-AUTH-008：後台必須提供 `/admin/settings/oauth` 以啟用或停用 provider 並設定 client ID/secret（來源：Ch.7.1）
+- FR-AUTH-009：Social Login 遇到同 email 帳號時必須自動合併，且會員中心必須可解除綁定（來源：Ch.7.1）
+- FR-AUTH-010：模組必須支援後台登入後進入 `/admin/*`、前台完成註冊登入與密碼重設流程，並建立 `users`、`social_accounts`、`password_reset_tokens` 資料表與發出 `user.registered`、`user.logged_in`、`user.password_reset`、`user.profile_updated` 事件（來源：Ch.7.1）
+
+### 32.4 module-crud-pages（Ch.7.2）
+- FR-CRUD-001：後台 CRUD 模組必須提供 `GET /admin/resources/:resourceKey` 列表頁（來源：Ch.7.2）
+- FR-CRUD-002：後台 CRUD 模組必須提供 `GET /admin/resources/:resourceKey/new` 新增頁（來源：Ch.7.2）
+- FR-CRUD-003：後台 CRUD 模組必須提供 `GET /admin/resources/:resourceKey/:id` 詳情頁（來源：Ch.7.2）
+- FR-CRUD-004：後台 CRUD 模組必須提供 `GET /admin/resources/:resourceKey/:id/edit` 編輯頁（來源：Ch.7.2）
+- FR-CRUD-005：每個 `resourceKey` 必須提供 list、detail、create、update、delete 五種 REST API（來源：Ch.7.2）
+- FR-CRUD-006：CRUD 的 list API 必須遵守含 `total` 的統一 List contract（來源：Ch.7.2）
+- FR-CRUD-007：新增一份 resource manifest 後，系統必須能生成大多數 CRUD 頁面與行為（來源：Ch.7.2）
+- FR-CRUD-008：resource manifest 必須定義 `resourceKey`、`label`、`fields`、`defaultSort`、`perPage`（來源：Ch.7.2）
+- FR-CRUD-009：resource manifest 必須為該資源自動產生 `view/create/update/delete` 權限點（來源：Ch.7.2）
+- FR-CRUD-010：模組必須發出 `resource.created`、`resource.updated`、`resource.deleted` 事件，且事件需附帶 `resource_type` 與 `resource_id`（來源：Ch.7.2）
+
+### 32.5 module-file-upload（Ch.7.3）
+- FR-FILE-001：模組必須提供 `POST /files` multipart 上傳 API（來源：Ch.7.3）
+- FR-FILE-002：檔案上傳成功後必須回傳標準 file object（來源：Ch.7.3）
+- FR-FILE-003：表單使用檔案欄位時，系統必須可上傳並保存檔案關聯（來源：Ch.7.3）
+- FR-FILE-004：模組必須透過 core kernel 的 storage interface 實作，不得綁定單一 storage vendor（來源：Ch.7.3）
+- FR-FILE-005：模組必須發出 `file.uploaded` 事件（來源：Ch.7.3）
+- FR-FILE-006：模組必須發出 `file.deleted` 事件，並建立 `files` 資料表保存原始檔名、路徑、URL、MIME、大小與 meta（來源：Ch.7.3）
+
+### 32.6 module-export-csv（Ch.7.4）
+- FR-EXPORT-001：ListPage 必須提供 Export 按鈕（來源：Ch.7.4）
+- FR-EXPORT-002：模組必須提供 `GET /admin/:resourceKey/export` 匯出 API（來源：Ch.7.4）
+- FR-EXPORT-003：CSV 匯出結果必須尊重目前列表的 `filter`（來源：Ch.7.4）
+- FR-EXPORT-004：CSV 匯出結果必須尊重目前列表的 `sort`（來源：Ch.7.4）
+- FR-EXPORT-005：CSV 匯出結果必須尊重目前列表的 `q` 搜尋條件（來源：Ch.7.4）
+- FR-EXPORT-006：模組必須能直接查詢資源表完成 CSV 下載，且不依賴額外匯出資料表（來源：Ch.7.4）
+
+### 32.7 module-form（Ch.7.5）
+- FR-FORM-001：固定表單模組必須提供 `POST /forms/:formKey/submit` 送出 API（來源：Ch.7.5）
+- FR-FORM-002：後台可選功能必須支援 `GET /admin/forms/:formKey/submissions` 查看投稿紀錄（來源：Ch.7.5）
+- FR-FORM-003：表單送出後資料必須可成功寫入系統（來源：Ch.7.5）
+- FR-FORM-004：啟用 email 通知時，表單送出後必須可觸發寄信（來源：Ch.7.5）
+- FR-FORM-005：模組必須可在無登入情境下記錄 `submitted_by` 為 nullable（來源：Ch.7.5）
+- FR-FORM-006：模組必須發出 `form.submitted` 事件（來源：Ch.7.5）
+- FR-FORM-007：模組必須建立 `form_submissions` 資料表，保存 `form_key`、`data`、`ip`、`user_agent`、`submitted_by`、`created_at`（來源：Ch.7.5）
+
+### 32.8 module-notification-email（Ch.7.6）
+- FR-EMAIL-001：Email 模組必須支援透過 SMTP 或 API 發送 email（來源：Ch.7.6）
+- FR-EMAIL-002：Email 模組必須支援信件模板（來源：Ch.7.6）
+- FR-EMAIL-003：Email 模組必須支援佇列發送（來源：Ch.7.6）
+- FR-EMAIL-004：Email 模組必須支援失敗追蹤（來源：Ch.7.6）
+- FR-EMAIL-005：模組必須提供 `POST /api/emails/send` 內部呼叫 API（來源：Ch.7.6）
+- FR-EMAIL-006：模組必須可由 env 設定 SMTP 連線參數或 API key（來源：Ch.7.6）
+- FR-EMAIL-007：每封信必須帶有 `template_key`（來源：Ch.7.6）
+- FR-EMAIL-008：信件模板必須放在 `templates/email/{template_key}.html`，且支援變數替換（來源：Ch.7.6）
+
+### 32.9 module-message-log（Ch.7.7）
+- FR-MSGLOG-001：後台必須提供 `GET /admin/message-log` 訊息紀錄頁（來源：Ch.7.7）
+- FR-MSGLOG-002：系統必須提供 `GET /admin/message-log` 查詢 API（來源：Ch.7.7）
+- FR-MSGLOG-003：系統必須提供 `POST /admin/message-log/:id/retry` 重送 API（來源：Ch.7.7）
+- FR-MSGLOG-004：模組必須監聽 `email.sent`、`email.failed`、`line.sent`、`line.failed`、`notification_inapp.sent`（來源：Ch.7.7）
+- FR-MSGLOG-005：手動重送後必須發出 `message_log.retried` 事件（來源：Ch.7.7）
+- FR-MSGLOG-006：模組必須記錄 `channel`、`recipient`、`subject`、`body_preview`、`template_key`、`status`、`error_message`、`retry_count`（來源：Ch.7.7）
+- FR-MSGLOG-007：模組必須建立 `message_logs` 資料表，並保存 `related_type`、`related_id`、`sent_at`、`created_at` 以追溯來源（來源：Ch.7.7）
+
+### 32.10 module-notification-line（Ch.7.8）
+- FR-LINE-001：LINE 通知模組必須可透過 LINE Messaging API 發送 push message（來源：Ch.7.8）
+- FR-LINE-002：模組必須可由 env 設定 LINE Channel Access Token 與 Channel Secret（來源：Ch.7.8）
+- FR-LINE-003：模組必須提供 `POST /api/line/send` 內部呼叫 API（來源：Ch.7.8）
+- FR-LINE-004：LINE 發送成功與失敗結果都必須可被追蹤或重送（來源：Ch.7.8）
+- FR-LINE-005：模組必須發出 `line.sent` 事件（來源：Ch.7.8）
+- FR-LINE-006：模組必須發出 `line.failed` 事件（來源：Ch.7.8）
+- FR-LINE-007：LINE 使用者綁定資訊必須透過 `users.line_user_id` 由 Auth/OAuth 流程寫入（來源：Ch.7.8）
+
+### 32.11 module-workflow-basic（Ch.7.9）
+- FR-WORKFLOW-001：任何啟用 workflow 的資源詳情頁都必須顯示 `Workflow Timeline` 區塊（來源：Ch.7.9）
+- FR-WORKFLOW-002：每個可執行 transition 都必須在前端顯示為按鈕或 actions menu item（來源：Ch.7.9）
+- FR-WORKFLOW-003：當 transition 設定 `requires_confirm=true` 時，前端必須先顯示 confirm dialog（來源：Ch.7.9）
+- FR-WORKFLOW-004：當 transition 設定 `requires_comment=true` 時，使用者必須先輸入 comment 才能送出（來源：Ch.7.9）
+- FR-WORKFLOW-005：模組必須提供 `POST /admin/:resourceKey/:id/transition` 以執行狀態轉換（來源：Ch.7.9）
+- FR-WORKFLOW-006：模組必須提供 `GET /api/:resourceKey/:id/transitions` 回傳可用 transition 清單與權限需求（來源：Ch.7.9）
+- FR-WORKFLOW-007：模組必須提供 `GET /api/:resourceKey/:id/transition-history` 回傳狀態轉換歷史（來源：Ch.7.9）
+- FR-WORKFLOW-008：resource manifest 啟用 workflow 時，必須定義 `enabled`、`state_field`、`initial_state`、`transitions`（來源：Ch.7.9）
+- FR-WORKFLOW-009：每個 transition 定義必須可宣告 `permission`、`requires_confirm`、`requires_comment`、`guards`、`side_effects`（來源：Ch.7.9）
+- FR-WORKFLOW-010：非法 transition 與 guard 失敗都必須回 HTTP `409`，沒權限必須回 HTTP `403`，缺少 comment 必須回 HTTP `422`（來源：Ch.7.9）
+- FR-WORKFLOW-011：transition 成功後必須依序寫入 transition history、更新 resource 狀態、再發出事件，且 side effects 不得直接寫死在 controller（來源：Ch.7.9）
+
+### 32.12 module-form-builder（Ch.7.10）
+- FR-FORMBLD-001：後台必須提供 `GET /admin/forms` 表單管理頁（來源：Ch.7.10）
+- FR-FORMBLD-002：後台必須提供 `GET /admin/forms/:formKey/submissions` 投稿查看頁（來源：Ch.7.10）
+- FR-FORMBLD-003：模組必須提供 `/admin/forms` 的 CRUD API（來源：Ch.7.10）
+- FR-FORMBLD-004：模組必須持續沿用 `POST /forms/:formKey/submit` 作為公開送出 API（來源：Ch.7.10）
+- FR-FORMBLD-005：新增新表單必須只靠配置完成，不得要求改程式碼（來源：Ch.7.10）
+- FR-FORMBLD-006：模組必須發出 `form.created` 與 `form.updated` 事件（來源：Ch.7.10）
+- FR-FORMBLD-007：模組必須建立 `forms` 資料表，保存 `form_key`、名稱、描述、啟用狀態、redirect URL 與通知收件者（來源：Ch.7.10）
+- FR-FORMBLD-008：模組必須建立 `form_fields` 資料表，保存欄位型別、選項、必填、排序與 validation 規則，並可重用 `form_submissions` 保存送出資料（來源：Ch.7.10）
+
+### 32.13 module-rbac-basic（Ch.7.11）
+- FR-RBAC-001：後台必須提供角色列表頁 `GET /admin/roles`（來源：Ch.7.11）
+- FR-RBAC-002：後台必須提供角色編輯頁 `GET /admin/roles/:id`，且可勾選權限點（來源：Ch.7.11）
+- FR-RBAC-003：使用者編輯頁必須提供「角色」欄位（來源：Ch.7.11）
+- FR-RBAC-004：系統必須提供 `GET /api/roles`、`POST /api/roles`、`PUT /api/roles/:id`、`DELETE /api/roles/:id`（來源：Ch.7.11）
+- FR-RBAC-005：系統必須提供 `GET /api/permissions` 回傳全部可用權限點（來源：Ch.7.11）
+- FR-RBAC-006：權限點格式必須統一為 `resource:action`（來源：Ch.7.11）
+- FR-RBAC-007：權限檢查必須可透過 `can:permission_key` middleware 或自訂 Gate 執行（來源：Ch.7.11）
+- FR-RBAC-008：DoD 必須可驗證「建立角色、勾選權限、指派使用者」後，該使用者只能看到與操作被授權功能（來源：Ch.7.11）
+- FR-RBAC-009：模組必須建立 `roles`、`role_permissions`、`user_roles` 三張資料表，並發出 `role.created`、`role.updated`、`role.deleted`、`user.role_assigned` 事件（來源：Ch.7.11）
+
+### 32.14 module-seo-basic（Ch.7.12）
+- FR-SEO-001：系統必須為每個前台 route 提供 SEO meta 管理，至少含 `title`、`description`、`og:image`、`canonical`（來源：Ch.7.12）
+- FR-SEO-002：後台頁面編輯介面必須出現可展開的 SEO 區塊（來源：Ch.7.12）
+- FR-SEO-003：模組必須提供 `GET /api/seo/:routeKey`（來源：Ch.7.12）
+- FR-SEO-004：模組必須提供 `PUT /api/seo/:routeKey`（來源：Ch.7.12）
+- FR-SEO-005：前端必須提供 `<SeoHead />` component 自動注入 meta tags（來源：Ch.7.12）
+- FR-SEO-006：後台更新 SEO 設定後，前台 `<head>` 必須正確輸出 meta tags 與 og tags（來源：Ch.7.12）
+- FR-SEO-007：模組必須建立 `seo_meta` 資料表，並支援以 `locale` 欄位存放多語 SEO 版本（來源：Ch.7.12）
+
+### 32.15 module-tracking-slots（Ch.7.13）
+- FR-TRACK-001：系統必須允許客戶在不改程式碼的前提下新增或修改追蹤碼（來源：Ch.7.13）
+- FR-TRACK-002：後台必須提供 `GET /admin/settings/tracking` 以新增、編輯、刪除追蹤碼片段（來源：Ch.7.13）
+- FR-TRACK-003：追蹤碼插入位置必須支援 `head-top`、`head-bottom`、`body-top`、`body-bottom` 四種 slot（來源：Ch.7.13）
+- FR-TRACK-004：前端 layout 必須內建四個 tracking slot（來源：Ch.7.13）
+- FR-TRACK-005：tracking code 必須透過全域 shared data 注入前端（來源：Ch.7.13）
+- FR-TRACK-006：貼入 GA4 measurement ID 後，前台 `<head>` 必須能出現對應 `gtag` script（來源：Ch.7.13）
+- FR-TRACK-007：模組必須建立 `tracking_slots` 資料表，保存名稱、slot、程式碼、啟用狀態與排序（來源：Ch.7.13）
+
+### 32.16 module-i18n（Ch.7.14）
+- FR-I18N-001：模組必須支援前後台多語系，v0 至少支援繁中與英文（來源：Ch.7.14）
+- FR-I18N-002：前端語系檔必須存放於 `lang/{locale}/*.json`（來源：Ch.7.14）
+- FR-I18N-003：後端必須使用框架原生 i18n 機制搭配 JSON 語系檔（來源：Ch.7.14）
+- FR-I18N-004：語系切換必須支援 URL prefix 模式（例如 `/en/about`）（來源：Ch.7.14）
+- FR-I18N-005：後台語系切換建議必須支援 cookie 或 session 模式（來源：Ch.7.14）
+- FR-I18N-006：資料層可選擇以 JSON 多語欄位儲存同一欄位的多語內容（來源：Ch.7.14）
+- FR-I18N-007：切換語系後，前台與後台 UI 文字都必須同步切換（來源：Ch.7.14）
+- FR-I18N-008：模組若採 DB 層多語，必須提供 `translations` 資料表以保存 `translatable_type`、`translatable_id`、`locale`、`field`、`value`（來源：Ch.7.14）
+
+### 32.17 module-content（Ch.7.15）
+- FR-CONTENT-001：後台必須提供 `GET /admin/posts` 與 `GET /admin/categories` 內容管理頁（來源：Ch.7.15）
+- FR-CONTENT-002：模組必須提供 posts 與 categories 的 CRUD API（來源：Ch.7.15）
+- FR-CONTENT-003：文章內容必須支援 `draft`/`published` 等發布狀態（來源：Ch.7.15）
+- FR-CONTENT-004：文章內容必須支援 `published_at` 發布時間控制（來源：Ch.7.15）
+- FR-CONTENT-005：文章編輯器必須支援 Rich Text Editor（來源：Ch.7.15）
+- FR-CONTENT-006：DoD 必須可驗證後台新增圖文文章後，前台可查看列表頁與內容頁（來源：Ch.7.15）
+- FR-CONTENT-007：模組必須發出 `post.published` 與 `post.unpublished` 事件（來源：Ch.7.15）
+- FR-CONTENT-008：模組必須建立 `posts` 與 `categories` 資料表，支援 slug、封面圖、巢狀分類、精選與排序（來源：Ch.7.15）
+
+### 32.18 module-commerce（Ch.7.16）
+- FR-COMMERCE-001：前台必須提供商品列表、商品內頁、購物車、結帳頁與訂單查詢頁（來源：Ch.7.16）
+- FR-COMMERCE-002：後台必須提供商品管理、規格管理與訂單管理介面（來源：Ch.7.16）
+- FR-COMMERCE-003：Commerce API 必須支援商品 CRUD，且商品需支援 variants、價格與庫存（來源：Ch.7.16）
+- FR-COMMERCE-004：Commerce API 必須提供 `POST /api/cart` 與 `POST /api/checkout`（來源：Ch.7.16）
+- FR-COMMERCE-005：Commerce 模組必須接收綠界、藍新、LINE Pay 的金流 webhook（來源：Ch.7.16）
+- FR-COMMERCE-006：訂單必須支援狀態 transition（來源：Ch.7.16）
+- FR-COMMERCE-007：折扣碼模組必須提供 `/api/promo-codes` CRUD，並支援固定折扣、百分比折扣、全單折扣、滿額折（來源：Ch.7.16）
+- FR-COMMERCE-008：折扣碼必須支援使用次數上限、有效期限與每人限用次數限制（來源：Ch.7.16）
+- FR-COMMERCE-009：物流運費必須支援固定運費與滿額免運（來源：Ch.7.16）
+- FR-COMMERCE-010：若啟用超商取貨，系統必須可串接綠界超商地圖 API（來源：Ch.7.16）
+- FR-COMMERCE-011：v0 不得實作溫層分流與離島加價計算（來源：Ch.7.16）
+- FR-COMMERCE-012：DoD 必須可驗證從選規格、加入購物車、填寫地址、套用折扣碼、測試金流付款到後台出貨的完整流程，並建立商品、購物車、訂單、折扣碼與 payment logs 資料表及發出 `order.*`、`payment.*` 事件（來源：Ch.7.16）
+
+### 32.19 module-booking（Ch.7.17）
+- FR-BOOKING-001：前台必須提供服務與時段選擇的日曆 UI 與預約資料填寫頁（來源：Ch.7.17）
+- FR-BOOKING-002：後台必須提供服務項目管理與預約/時段管理介面（來源：Ch.7.17）
+- FR-BOOKING-003：Booking API 必須提供 `GET /api/services`、`GET /api/availability`、`POST /api/bookings`（來源：Ch.7.17）
+- FR-BOOKING-004：可用時段計算必須支援服務時長與前後 buffer 設定（來源：Ch.7.17）
+- FR-BOOKING-005：同一服務提供者的重疊時段必須自動排除（來源：Ch.7.17）
+- FR-BOOKING-006：系統必須可設定每時段最大接單數（來源：Ch.7.17）
+- FR-BOOKING-007：後台必須可管理多位服務提供者，且每位可設定營業時間、休假日與可提供服務（來源：Ch.7.17）
+- FR-BOOKING-008：前台必須可選擇指定服務提供者，且此欄位為可選（來源：Ch.7.17）
+- FR-BOOKING-009：系統必須可設定取消政策，並允許會員在符合政策時取消或改期（來源：Ch.7.17）
+- FR-BOOKING-010：DoD 必須可驗證後台設定服務、提供者與營業時間後，前台能成功預約可用時段且避免重複預約（來源：Ch.7.17）
+- FR-BOOKING-011：模組必須建立 `services`、`providers`、`provider_services`、`provider_schedules`、`provider_holidays`、`bookings`、`booking_policies` 資料表，並發出 `booking.created`、`booking.confirmed`、`booking.cancelled`、`booking.completed`、`booking.no_show` 事件（來源：Ch.7.17）
+
+### 32.20 module-invoice（Ch.7.18）
+- FR-INVOICE-001：系統必須支援台灣電子發票自動開立（來源：Ch.7.18）
+- FR-INVOICE-002：電子發票串接必須支援綠界或藍新電子發票 API（來源：Ch.7.18）
+- FR-INVOICE-003：後台必須提供 `GET /admin/invoices` 以查詢、作廢與折讓發票（來源：Ch.7.18）
+- FR-INVOICE-004：前台結帳時必須可選擇個人載具、手機條碼、統一編號與捐贈四種發票資訊模式（來源：Ch.7.18）
+- FR-INVOICE-005：付款成功後系統必須自動開立電子發票（來源：Ch.7.18）
+- FR-INVOICE-006：系統必須提供 `POST /api/invoices/:id/void` 作廢 API（來源：Ch.7.18）
+- FR-INVOICE-007：系統必須提供 `POST /api/invoices/:id/allowance` 折讓 API（來源：Ch.7.18）
+- FR-INVOICE-008：模組必須監聽 `order.paid` 並發出 `invoice.issued`、`invoice.voided`、`invoice.allowance_created` 事件（來源：Ch.7.18）
+- FR-INVOICE-009：模組必須建立 `invoices` 與 `invoice_allowances` 資料表，保存發票號碼、載具資訊、統編、捐贈碼、provider response 與發票狀態（來源：Ch.7.18）
+
+### 32.21 module-import-csv（Ch.7.19）
+- FR-IMPORT-001：ListPage 必須提供 Import 按鈕（來源：Ch.7.19）
+- FR-IMPORT-002：系統必須提供 `POST /admin/:resourceKey/import/preview` 以回傳欄位 mapping 預覽與錯誤提示（來源：Ch.7.19）
+- FR-IMPORT-003：系統必須提供 `POST /admin/:resourceKey/import/confirm` 以執行正式匯入（來源：Ch.7.19）
+- FR-IMPORT-004：匯入格式必須支援 `CSV` 與 `Excel (.xlsx)`（來源：Ch.7.19）
+- FR-IMPORT-005：匯入驗證必須逐行執行（來源：Ch.7.19）
+- FR-IMPORT-006：匯入結果必須回傳失敗行與失敗原因，且成功行仍可正常寫入（來源：Ch.7.19）
+- FR-IMPORT-007：DoD 必須可驗證上傳、預覽、確認匯入後資料出現在列表，且錯誤行有明確提示（來源：Ch.7.19）
+- FR-IMPORT-008：模組必須建立 `import_jobs` 資料表，保存總筆數、成功數、錯誤數、錯誤明細與匯入操作者，並發出 `import.completed`、`import.failed` 事件（來源：Ch.7.19）
+
+### 32.22 module-dashboard（Ch.7.20）
+- FR-DASH-001：後台首頁必須為 `GET /admin` 儀表板（來源：Ch.7.20）
+- FR-DASH-002：儀表板必須支援 Stat Card 元件（來源：Ch.7.20）
+- FR-DASH-003：儀表板必須支援 Chart 元件，且圖表型態至少含折線圖、長條圖、圓餅圖（來源：Ch.7.20）
+- FR-DASH-004：儀表板必須支援 Recent Activity 列表（來源：Ch.7.20）
+- FR-DASH-005：每個交付包必須可在配置檔定義要顯示的卡片與圖表（來源：Ch.7.20）
+- FR-DASH-006：模組必須提供 `GET /api/dashboard/stats` 與 `GET /api/dashboard/charts/:chartKey`（來源：Ch.7.20）
+- FR-DASH-007：登入後台後，系統必須能正確顯示卡片與圖表數據，且 dashboard 不建立獨立資料表、只聚合其他模組 API（來源：Ch.7.20）
+
+### 32.23 module-settings（Ch.7.21）
+- FR-SETTINGS-001：後台必須提供 `GET /admin/settings`，且 UI 至少分為一般、外觀、社群、金流、通知五個頁籤（來源：Ch.7.21）
+- FR-SETTINGS-002：模組必須提供 `GET /api/settings` 取得所有設定（來源：Ch.7.21）
+- FR-SETTINGS-003：模組必須提供 `PUT /api/settings` 批次更新設定（來源：Ch.7.21）
+- FR-SETTINGS-004：預設設定項必須包含網站名稱、副標題、Logo、Favicon 與聯絡資訊（來源：Ch.7.21）
+- FR-SETTINGS-005：預設設定項必須包含 Facebook、Instagram、LINE、YouTube 連結（來源：Ch.7.21）
+- FR-SETTINGS-006：預設設定項必須包含主色與可選的深色模式開關（來源：Ch.7.21）
+- FR-SETTINGS-007：前台所有頁面必須可透過全域 shared data 直接取得 site name、logo 與 social links（來源：Ch.7.21）
+- FR-SETTINGS-008：後台修改網站名稱與 Logo 後，前台必須立即反映，且模組需建立 `settings` 資料表並發出 `settings.updated` 事件（來源：Ch.7.21）
+
+### 32.24 module-audit-log（Ch.7.22）
+- FR-AUDIT-001：後台必須提供 `GET /admin/audit-log`，且可依使用者、資源、動作、時間範圍篩選（來源：Ch.7.22）
+- FR-AUDIT-002：模組必須提供 `GET /api/audit-log`（來源：Ch.7.22）
+- FR-AUDIT-003：所有 CRUD 操作都必須透過 ORM 生命週期勾子自動留下 audit log（來源：Ch.7.22）
+- FR-AUDIT-004：audit log 必須記錄 `who`、`action`、`resource_type`、`resource_id`、`changes`、`ip`、`timestamp`（來源：Ch.7.22）
+- FR-AUDIT-005：後台編輯任何資料後，audit log 必須自動出現一筆紀錄（來源：Ch.7.22）
+- FR-AUDIT-006：audit log 紀錄必須可查看 before/after 的差異（來源：Ch.7.22）
+- FR-AUDIT-007：模組必須監聽 `resource.created`、`resource.updated`、`resource.deleted` 與所有模組狀態變更事件（來源：Ch.7.22）
+- FR-AUDIT-008：模組必須建立 `audit_logs` 資料表，保存 `user_agent` 與 `transition` 類 action 在內的完整操作資訊（來源：Ch.7.22）
+
+### 32.25 module-notification-inapp（Ch.7.23）
+- FR-INAPP-001：後台與前台都必須提供右上角鈴鐺 icon、未讀 badge 與下拉通知列表（來源：Ch.7.23）
+- FR-INAPP-002：模組必須提供 `GET /api/notifications`，且支援未讀/已讀篩選（來源：Ch.7.23）
+- FR-INAPP-003：模組必須提供 `PUT /api/notifications/:id/read` 標記單筆已讀（來源：Ch.7.23）
+- FR-INAPP-004：模組必須提供 `PUT /api/notifications/read-all` 一鍵全部已讀（來源：Ch.7.23）
+- FR-INAPP-005：其他模組必須可透過內部 event dispatch 產生站內通知（來源：Ch.7.23）
+- FR-INAPP-006：DoD 必須可驗證事件觸發後 badge 增加、點開可見通知、標記已讀後 badge 歸零（來源：Ch.7.23）
+- FR-INAPP-007：模組必須發出 `notification_inapp.sent` 事件，並監聽 `order.paid`、`booking.created`、`form.submitted`、`resource.created` 等事件（來源：Ch.7.23）
+- FR-INAPP-008：模組必須建立 `notifications` 資料表，保存通知類型、標題、內容、連結、已讀狀態與關聯資源（來源：Ch.7.23）
+
+### 32.26 module-faq（Ch.7.24）
+- FR-FAQ-001：FAQ 模組必須支援分類與排序管理（來源：Ch.7.24）
+- FR-FAQ-002：後台必須提供 `GET /admin/faqs` 與 `GET /admin/faq-categories`（來源：Ch.7.24）
+- FR-FAQ-003：前台必須提供 `GET /faq`，或可將 `<FaqAccordion />` 內嵌到首頁或活動頁（來源：Ch.7.24）
+- FR-FAQ-004：模組必須提供 `GET /api/faqs`，且依分類與 `sort` 回傳前台 FAQ（來源：Ch.7.24）
+- FR-FAQ-005：後台必須提供 `/admin/api/faqs` CRUD（來源：Ch.7.24）
+- FR-FAQ-006：DoD 必須可驗證後台新增 FAQ 並排序後，前台 Accordion 依序顯示且可平滑展開/收合（來源：Ch.7.24）
+- FR-FAQ-007：模組必須建立 `faqs` 與 `faq_categories` 資料表，保存分類、問答內容、啟用狀態與排序（來源：Ch.7.24）
+
+---
+
+## 33. 邊界案例與錯誤契約領域碼
+
+本章定義全域邊界行為與業務錯誤碼（Domain Error Codes），作為 Ch.4.2 Error Contract 的補充，確保模組間錯誤處理的一致性。
+
+### 33.1 業務錯誤碼表（Domain Error Codes）
+
+當發生業務邏輯阻擋時，API 必須回傳 HTTP 4xx/409/422，並在 Response Body 的 `code` 欄位填入以下常數。
+
+| error.code 常數名 | HTTP 狀態 | 觸發情境 | 拋出模組 | 客戶端建議處理 |
+| :--- | :--- | :--- | :--- | :--- |
+| **庫存相關** | | | | |
+| `OUT_OF_STOCK` | 409 | 結帳或加入購物車時商品已無庫存 | module-commerce | 提示已售罄，引導回列表或推薦商品 |
+| `INSUFFICIENT_STOCK` | 409 | 購買數量大於剩餘庫存 | module-commerce | 提示庫存不足，顯示當前最大可用數 |
+| `STOCK_RESERVED_EXPIRED` | 410 | 預留庫存（如結帳中）超時釋放 | module-commerce | 提示時效已過，重新將商品加入購物車 |
+| **預約相關** | | | | |
+| `TIME_SLOT_UNAVAILABLE` | 409 | 時段已被他人預約（防衝堂） | module-booking | 重新讀取可用時段表，請使用者重選 |
+| `BOOKING_CONFLICT` | 409 | 同一使用者在同時間已有其他預約 | module-booking | 提示行程重疊，顯示衝突的預約資訊 |
+| `BOOKING_WINDOW_CLOSED` | 403 | 超過允許預約的時間（如需 24h 前） | module-booking | 提示預約已截止，顯示最早可預約時間 |
+| **支付相關** | | | | |
+| `PAYMENT_DECLINED` | 402 | 銀行/金流端拒絕交易 | module-commerce | 提示交易失敗，建議更換支付方式 |
+| `PAYMENT_PENDING` | 202 | 支付處理中（如超商代碼已產生） | module-commerce | 顯示繳費資訊，引導至等待支付頁 |
+| `REFUND_IN_PROGRESS` | 409 | 重複發起退款或退款正在處理中 | module-commerce | 提示處理中，請勿重複操作 |
+| `WEBHOOK_SIGNATURE_INVALID`| 401 | 金流回傳 Webhook 簽章驗證失敗 | module-commerce | 寫入 security log，回傳非 200 給金流端 |
+| **發票相關** | | | | |
+| `INVOICE_ISSUE_FAILED` | 502 | 財政部/加值中心 API 回傳失敗 | module-invoice | 進入背景重試流，提示用戶稍後寄送 |
+| `UNIFORM_NUMBER_INVALID` | 422 | 統一編號檢查碼（八碼）邏輯錯誤 | module-invoice | 提示統編格式錯誤，請重新輸入 |
+| `INVOICE_ALREADY_ISSUED` | 409 | 該訂單已開過發票，禁止重複開立 | module-invoice | 顯示既有發票資訊，禁止再次發起請求 |
+| **檔案相關** | | | | |
+| `FILE_TOO_LARGE` | 413 | 單檔超過 50MB 或每日配額已滿 | module-file-upload | 提示檔案過大，顯示當前限制 |
+| `FILE_TYPE_NOT_ALLOWED` | 415 | 上傳不在白名單內的 MIME Type | module-file-upload | 提示不支援此格式，列出允許格式 |
+| `VIRUS_DETECTED` | 403 | 檔案掃描偵測到病毒或惡意指令 | module-file-upload | 立即刪除暫存檔，寫入安全性紀錄 |
+| **認證相關** | | | | |
+| `TOKEN_EXPIRED` | 401 | JWT 或 Session 過期 | module-auth | 引導至登入頁或執行 Silent Refresh |
+| `RATE_LIMITED` | 429 | 短時間內請求過於頻繁 | core-kernel | 提示「請稍候再試」，顯示冷卻時間 |
+| `ACCOUNT_LOCKED` | 403 | 密碼錯誤多次導致帳號暫時封鎖 | module-auth | 提示已鎖定，告知解鎖時間或引導重設 |
+| **資料相關** | | | | |
+| `VALIDATION_FAILED` | 422 | 欄位格式、長度或業務邏輯驗證失敗 | core-kernel | 依 `errors` 物件在欄位下方顯示提示 |
+| `RESOURCE_NOT_FOUND` | 404 | ID 正確但資料已刪除或不存在 | module-crud | 提示資料已不存在，導回列表頁 |
+| `CONFLICT` | 409 | 資料版本衝突（樂觀鎖）或唯一值重複| module-crud | 提示資料已被他人更新，建議重新讀取 |
+| `IDEMPOTENCY_KEY_REUSED` | 409 | 同一 Idempotency Key 帶入不同內容 | core-kernel | 提示金鑰已使用，請更換 Key 重試 |
+
+---
+
+### 33.2 併發與 Webhook 處理規則
+
+*   **Webhook 冪等性（Idempotency）**：
+    *   模組接收 Webhook（如金流回呼、發票通知）必須使用 `X-Idempotency-Key` 或以「外部交易序號」作為唯一索引。
+    *   若處理完成，重複收到相同通知應直接回傳 HTTP 200，不執行重複業務邏輯。
+*   **金流 Webhook 安全性**：
+    *   簽章驗證（CheckValue/CheckMac）失敗時，必須回傳非 200 狀態（如 400），且嚴禁更新訂單狀態。
+    *   必須記錄 Raw Payload 於 `payment_logs` 備查。
+*   **併發防護策略**：
+    *   **庫存超賣**：執行扣項時必須使用 DB 層 `UPDATE products SET stock = stock - N WHERE id = ? AND stock >= N`（不可先 SELECT 再 UPDATE）。
+    *   **預約搶時段**：`bookings` 表必須建立 `(provider_id, slot_start, slot_end)` 的 UNIQUE CONSTRAINT，併發衝突時由 DB 拋出錯誤並轉換為 `BOOKING_CONFLICT` 報給客戶端。
+    *   **樂觀鎖**：敏感資源（如錢包餘額、流程狀態）建議增加 `version` 欄位，更新時帶上舊版本號。
+
+---
+
+### 33.3 重試與 DLQ（Dead Letter Queue）
+
+針對非同步 Side Effects（事件監聽器）與外部 API 對接，實施統一重試策略。
+
+*   **標準事件重試**：
+    *   發生非預期錯誤（如 DB Timeout, 第三方網路異常）時，預設重試 3 次。
+    *   **指數退避間隔**：第 1 次失敗等 1s、第 2 次等 5s、第 3 次等 25s。
+    *   **DLQ（Dead Letter Queue）**：3 次重試均失敗後，將原始 Event Payload 與 Error Log 寫入 `dead_letter_events` 表，狀態標記為 `failed` 並發送系統監控通知。
+*   **通知類別（Email / LINE）**：
+    *   獨立佇列處理，重試 5 次，最後失敗標記於 `message_logs.status = 'failed'`，不阻塞後續業務。
+*   **財政部發票 API 失敗處理**：
+    *   若因財政部端維護導致開立失敗，系統自動轉入「排程補開」模式。
+    *   **補開策略**：每 10 分鐘執行一次，最多重試 144 次（涵蓋 24 小時），若持續失敗則於翌日凌晨列入管理員異常清單，改採手動上傳。
+
+---
+
+### 33.4 狀態機邊界（對 Ch.23 的補強）
+
+定義狀態轉移的前置檢查與阻擋規則，補充 `module-workflow-basic` 判斷邏輯。
+
+#### 33.4.1 訂單邊界規則
+| 從狀態 | 到狀態 | 觸發角色 | 前置條件 | 阻擋條件 |
+| :--- | :--- | :--- | :--- | :--- |
+| `paid` | `cancelled` | 管理員/系統 | 全額退款成功 | 貨物已進入 `shipped` 狀態 |
+| `shipped` | `cancelled` | (禁止) | - | **禁止轉換**。已出貨僅能走 `completed` 或 `refunded` 流程 |
+| `paid` | `refunded` | 管理員 | 填寫退款金額且金額 ≤ 訂單總額 | 該訂單發票尚未作廢（若有發票） |
+
+#### 33.4.2 退款與發票衝突
+*   **部分退款**：允許多次部分退款，直到「已退款總額 = 訂單總額」。
+*   **發票開立時機**：退款流程中，禁止執行 `invoice.issue`；必須先完成退款/作廢發票流程，方可針對餘額重新開立。
+
+#### 33.4.3 預約自動轉移
+*   **過期自動轉移**：系統每小時檢查 `bookings`，若當前時間 > `slot_end` 且狀態仍為 `confirmed`，自動變更為 `completed`（或依配置變更為 `no_show`）。
+*   **No-Show 判定**：預設由管理員於後台點擊觸發，若觸發則發送 Line/Email 通知使用者並記錄違規次數。
+
+---
+
+### 33.5 Locale Fallback（對 Ch.21 的補強）
+
+定義 `module-i18n` 在翻譯缺失時的遞補邏輯。
+
+*   **UI 字串遞補順序**：
+    1. 請求語言（如 `zh-TW`）
+    2. 專案預設語言（如 `zh-CN`）
+    3. 保底語言（`en`）
+    4. 原始翻譯 Key（如 `auth.login_failed`）
+*   **SEO Meta 邊界行為**：
+    *   若某語系缺譯 SEO Meta（Title/Description），**不輸出**該 Tag 或僅輸出網站全域設定，**禁止**從其他語言 fallback（避免 Google 搜尋結果出現語言混雜）。
+*   **多語欄位儲存**：若 JSON 欄位中某語系為 null，讀取時自動遞補至專案預設語系之內容。
+
+---
+
+### 33.6 檔案上傳邊界
+
+*   **限制標準**：
+    *   **單檔上限**：50MB。
+    *   **每日累計上限**：單一 User/IP 每日累計上傳不得超過 500MB。
+*   **安全檢查**：
+    *   **MIME Type 白名單**：僅允許 `image/*`, `application/pdf`, `video/mp4`, `text/csv`, `application/vnd.openxmlformats-officedocument.*`。
+    *   **病毒掃描**：整合 ClamAV 或同等服務，掃描失敗之檔案禁止寫入永久儲存空間（S3/Local Storage）。
+*   **上傳失敗處理**：
+    *   **CDN/儲存服務失敗**：若 S3 寫入失敗，檔案留存於 `storage/temp` 並由排程於 5 分鐘後重試上傳，重試 3 次失敗後回傳 `FILE_UPLOAD_ERROR`。
+
+---
+
+## 34. 組裝防呆（Assembly Guards）
+
+本章定義 Assembler 在組裝模組前必須執行的自動化檢查規則。所有規則都必須能被 pre-flight 程式化檢驗，任一失敗則 assembler 拒絕組裝並輸出具體錯誤清單。
+
+### 34.1 事件循環檢測
+
+模組間透過事件解耦（Ch.24），但若監聽鏈形成循環，將導致無限 emit → 系統崩潰。以下規則強制防止事件循環。
+
+#### 34.1.1 事件深度限制（Event Depth Limit）
+
+- 每個事件物件必須攜帶 `event.depth` 欄位，預設值 `0`
+- 每次 emit 新事件時，`depth` 自動 +1
+- 當 `event.depth > 5` 時，event dispatcher 必須拒絕發射並拋出 `EVENT_DEPTH_EXCEEDED` 錯誤
+- 紀錄類模組（`module-audit-log`、`module-message-log`）的事件監聽器**禁止 emit 新事件**，只允許寫入資料庫或 queue job
+
+#### 34.1.2 事件 DAG（Directed Acyclic Graph）驗證
+
+- Assembler 在 pre-flight 階段必須從所有模組的 `module.json` 中提取事件依賴圖：
+  - 從 `provides.events.listens` 建構「模組 A 監聽事件 X」
+  - 從 `provides.events.emits` 建構「模組 B 發射事件 Y」
+  - 若模組 A 監聽 X 後在其 listener 邏輯中 emit Y，則建立有向邊 `X → Y`
+- 對完整事件圖執行拓撲排序或環檢測演算法（如 DFS + 三色標記法）
+- **若檢測到環，assembler 拒絕組裝並列出環路徑**，格式：
+  ```
+  EVENT CYCLE DETECTED:
+    module-a (listens: order.paid → emits: invoice.pending)
+    → module-b (listens: invoice.pending → emits: notification.sent)
+    → module-a (listens: notification.sent → emits: order.paid)
+  ```
+
+#### 34.1.3 Pre-flight 雙向循環檢查
+
+- 檢測模組 A 監聽 X → emit Y，模組 B 監聽 Y → emit X 的雙向循環
+- 檢查演算法：
+  1. 建立事件映射表：`event → [modules that emit]`、`event → [modules that listen]`
+  2. 對每對模組 (A, B)，檢查是否存在 `A listens X, A emits Y, B listens Y, B emits X`
+  3. 若存在，報錯並阻止組裝
+- 例外：若兩個模組的 `module.json` 都明確聲明 `events.safe_loop: true` 且提供 idempotent 保證，可降級為警告（仍允許組裝，但 CI 記錄警告）
+
+#### 34.1.4 紀錄類模組強制規範
+
+- `module-audit-log`、`module-message-log` 及任何定位為「只紀錄不觸發業務邏輯」的模組：
+  - `module.json` 中 `provides.events.emits` 必須為空陣列 `[]`
+  - Pre-flight 若發現此類模組聲明 emit 事件，直接報錯：
+    ```
+    VIOLATION: module-audit-log declares emits ["audit.created"] — log-only modules must not emit events.
+    ```
+
+### 34.2 狀態機轉移守門
+
+對 Ch.23 狀態機的每一條轉移，必須補上「阻擋條件 + 授權角色」，由 Assembler 在 pre-flight 生成轉移守門表，運行時由 workflow engine 強制執行。
+
+#### 34.2.1 訂單狀態機（Order State Machine）守門
+
+| 從狀態 | 到狀態 | 觸發角色 | 前置條件 | 阻擋條件 |
+|---|---|---|---|---|
+| `draft` | `pending_payment` | `member` / `admin` | 購物車有商品、收件資料完整 | — |
+| `pending_payment` | `paid` | system (payment callback) | 金流驗簽通過、金額相符 | — |
+| `pending_payment` | `cancelled` | `member` / `admin` | — | — |
+| `paid` | `processing` | `admin` | 發票已開立（若有啟用 module-invoice） | — |
+| `paid` | `refunded` | `admin` | 未出貨 OR 客戶退貨確認 | — |
+| `processing` | `shipped` | `admin` | 庫存已扣、物流單號已填寫 | — |
+| `processing` | `refunded` | `admin` | 未出貨 OR 客戶退貨確認 | — |
+| `shipped` | `completed` | `admin` / system (自動) | 物流簽收確認 | — |
+| `shipped` | `refunded` | `admin` | 客戶退貨確認、退貨地址已提供 | — |
+| `shipped` | `cancelled` | — | — | ❌ **禁止**（已出貨不可取消、需走 refund 流程） |
+| `completed` | `refunded` | `admin` | 保固期內、客戶退貨確認 | — |
+| `cancelled` | — | — | — | ❌ **終態**（不可再轉移） |
+| `refunded` | — | — | — | ❌ **終態**（不可再轉移） |
+
+#### 34.2.2 預約狀態機（Booking State Machine）守門
+
+| 從狀態 | 到狀態 | 觸發角色 | 前置條件 | 阻擋條件 |
+|---|---|---|---|---|
+| `pending` | `confirmed` | `admin` / system (自動確認) | 時段仍可用、服務提供者可用 | — |
+| `pending` | `cancelled` | `member` / `admin` | 未超過取消期限（依 service 設定） | 超過取消期限 → ❌ 禁止 |
+| `confirmed` | `checked_in` | `admin` | 預約時間已到或已過 | — |
+| `confirmed` | `cancelled` | `admin` | — | 已超過取消期限 → ❌ 禁止（需走退款） |
+| `confirmed` | `no_show` | `admin` | 預約時間已過且未到 | — |
+| `checked_in` | `completed` | `admin` / system (自動) | 服務已完成 | — |
+| `cancelled` | — | — | — | ❌ **終態** |
+| `no_show` | — | — | — | ❌ **終態** |
+
+#### 34.2.3 發票狀態機（Invoice State Machine）守門
+
+| 從狀態 | 到狀態 | 觸發角色 | 前置條件 | 阻擋條件 |
+|---|---|---|---|---|
+| `pending_issue` | `issued` | system (自動) | 訂單已付款、發票Provider 連線正常 | — |
+| `issued` | `voided` | `admin` | 開立後 7 天內（財政部規範） | 超過 7 天 → ❌ 禁止（需走折讓） |
+| `issued` | `allowance_created` | `admin` | 折讓金額 ≤ 原始發票金額 | 折讓金額 > 原始金額 → ❌ 禁止 |
+| `voided` | — | — | — | ❌ **終態** |
+| `allowance_created` | — | — | — | ❌ **終態** |
+
+#### 34.2.4 工作流狀態機（Workflow State Machine）守門
+
+- 各案自訂狀態機必須在 resource manifest 中為每條 transition 聲明：
+  - `required_permission`：權限點（如 `orders:cancel`）
+  - `guard_conditions`：前置檢查函式名稱（如 `check_inventory_reserved`）
+  - `block_conditions`：阻擋條件函式名稱（如 `check_already_shipped`）
+- Pre-flight 檢查：manifest 中每一條 transition 都必須有對應的 permission 定義於 `module.json` 的 `provides.permissions`，否則報錯
+
+#### 34.2.5 運行時守門執行
+
+- Workflow engine 在執行 transition 前必須：
+  1. 檢查當前使用者角色是否匹配 `觸發角色`
+  2. 檢查所有 `前置條件` 是否滿足
+  3. 檢查所有 `阻擋條件` 是否觸發（任一觸發則拒絕並回傳 domain error code）
+- 拒絕時回傳格式符合 Ch.4.2 Error Contract：
+  ```json
+  {
+    "code": "TRANSITION_BLOCKED",
+    "message": "訂單已出貨，不可取消。請使用退款流程。",
+    "request_id": "req_xxx",
+    "details": {
+      "from_state": "shipped",
+      "to_state": "cancelled",
+      "blocked_by": "已出貨不可取消、需走 refund"
+    }
+  }
+  ```
+
+### 34.3 Adapter Total 計算規則（對 Ch.5.2 的補強）
+
+分頁情境下 `meta.total` 的定義與實作策略，解決客戶 API 不提供 total 時的降級處理。
+
+#### 34.3.1 Total 的強制定義
+
+- `meta.total` **必須回傳「整體結果集總數」**，不是「本頁筆數」也不是「已載入筆數」
+- 範例：若客戶 API 有 237 筆資料，`per_page=20`，則第 1 頁必須回傳 `total: 237`，不是 `total: 20`
+- 前端 pagination 元件依賴 `total` 計算總頁數，若回傳錯誤將導致 UI 異常
+
+#### 34.3.2 客戶 API 不提供 Total 時的策略
+
+Adapter 必須在 `module.json` 中聲明採用的策略（`total_strategy`），三選一：
+
+**策略 A：Count 端點（`total_strategy: exact`）**
+
+- Adapter 在初始化時先打一次客戶 API 的 `count` 端點（如 `GET /api/customers/count`）取得 total
+- 後續分頁請求直接使用該 total
+- 適用情境：客戶 API 有提供獨立的 count/size endpoint
+- 快取策略：total 可快取 60 秒，避免每次分頁都打 count
+
+**策略 B：累計載入（`total_strategy: exact`）**
+
+- 若客戶 API 無 count 端點，Adapter 必須實作「累計載入直到最後一頁才知道 total」
+- 實作方式：
+  1. 從第 1 頁開始依序請求，直到回傳的 items 數量 < `per_page`（最後一頁）
+  2. 累計所有頁的 items 總數作為 `total`
+  3. 快取該 total，後續分頁直接使用
+- 缺點：首次載入成本高（可能需打 N 次 API）
+- 適用情境：資料量小（< 500 筆）或客戶 API 有上限保護
+
+**策略 C：無限滾動降級（`total_strategy: null_with_has_more`）**
+
+- 若累計成本過高（資料量 > 1000 筆且無 count endpoint），回傳：
+  ```json
+  {
+    "items": [...],
+    "page": 1,
+    "per_page": 20,
+    "total": null,
+    "has_more": true
+  }
+  ```
+- `has_more` 的判定：當本頁回傳的 items 數量 == `per_page` 時設為 `true`，否則 `false`
+- 前端必須切換為「載入更多 / 無限滾動」UI，不可顯示分頁器
+- 適用情境：大資料量、客戶 API 無 count、且不允許策略 B 的高成本
+
+#### 34.3.3 Adapter module.json 聲明格式
+
+```json
+{
+  "name": "adapter-customer-crm",
+  "provides": {
+    "adapter": {
+      "total_strategy": "exact",
+      "count_endpoint": "/api/customers/count",
+      "cache_ttl_seconds": 60
+    }
+  }
+}
+```
+
+或
+
+```json
+{
+  "name": "adapter-legacy-erp",
+  "provides": {
+    "adapter": {
+      "total_strategy": "null_with_has_more"
+    }
+  }
+}
+```
+
+#### 34.3.4 Pre-flight 檢查
+
+- Assembler 必須檢查 `module.json` 中 `provides.adapter.total_strategy` 欄位存在且為合法值（`exact` | `null_with_has_more`）
+- 若聲明為 `exact` 但未提供 `count_endpoint` 且無累計載入實作，報錯
+- 若前端 template 使用分頁器（pagination component），但 adapter 策略為 `null_with_has_more`，報錯並建議更換為 infinite scroll component
+
+### 34.4 依賴解析與安裝順序
+
+#### 34.4.1 模組依賴圖（DAG）與拓撲排序
+
+- Assembler 必須從所有待組裝模組的 `module.json` 提取依賴關係，建構有向圖：
+  - 節點：模組名稱
+  - 邊：`module-a → module-b` 表示 A 依賴 B（`module-a.depends` 包含 `module-b`）
+- 對依賴圖執行拓撲排序，產生安裝順序清單
+- **若檢測到循環依賴，assembler 拒絕組裝並輸出環路徑**：
+  ```
+  CIRCULAR DEPENDENCY DETECTED:
+    module-a → module-b → module-c → module-a
+  ```
+
+#### 34.4.2 Seed 資料初始化順序
+
+- Seed 資料必須按照依賴拓撲順序執行，確保被依賴模組的資料表先就緒
+- 標準順序（參考）：`core-kernel → module-auth → module-rbac-basic → module-crud-pages → module-commerce → module-invoice → ...`
+- 每個模組的 seed script 必須聲明 `seed_order: number`（數字越小越早執行）
+- 若 `seed_order` 與拓撲順序衝突，以拓撲順序為準
+
+#### 34.4.3 版本相容性檢查
+
+- `module.json` 必須聲明 `requires_core_version: ">=1.0.0"`（最低 core kernel 版本）
+- Assembler 在 pre-flight 比較當前 core kernel 版本與所有模組的 `requires_core_version`
+- 若任一模組要求的版本高於當前 core 版本，報錯並列出衝突：
+  ```
+  VERSION INCOMPATIBLE:
+    module-commerce requires core >= 1.2.0, but current core is 1.1.0
+  ```
+- `module.json` 可選聲明 `requires_stack_version`，檢查 Stack Adapter 版本相容性
+
+### 34.5 權限自註冊衝突偵測
+
+模組透過 Ch.25 RBAC + Ch.28.5 自註冊權限，可能產生 `resource:action` 重複定義衝突。
+
+#### 34.5.1 Pre-flight 權限合併檢測
+
+- Assembler 收集所有模組 `module.json` 的 `provides.permissions`，合併為全域權限清單
+- **檢測規則**：
+  1. 同一 `resource:action` 被多個模組聲明 → 進入衝突檢測
+  2. 若衝突的 action 皆為「閱讀」類（`view`、`export`），允許（多個模組可共用讀取權限）
+  3. 若衝突的 action 包含「寫入」類（`create`、`update`、`delete`、`manage`），報錯：
+     ```
+     PERMISSION CONFLICT:
+       "orders:update" declared by both module-commerce and module-order-approval
+       Write permissions must have unique ownership.
+     ```
+
+#### 34.5.2 解決建議
+
+- 當檢測到寫入權限衝突時，assembler 建議以下解法：
+  1. 其中一模組改用 `optional` 依賴，由 `project.config.json` 決定啟用哪個
+  2. 重新命名權限點以區分職責（如 `orders:update_basic` vs `orders:update_approval`）
+  3. 合併模組（若兩者職責高度重疊）
+
+#### 34.5.3 運行時權限註冊
+
+- Stack Adapter 在執行 `registerPermissions()` 時必須再次檢查重複，pre-flight 通過不代表運行時安全（可能有動態註冊的權限）
+- 運行時發現衝突：拋出 `PERMISSION_CONFLICT` 異常並中斷註冊
+
+### 34.6 Migration 衝突偵測
+
+多模組同時 migrate 可能產生資料表或欄位命名衝突。
+
+#### 34.6.1 資料表命名衝突
+
+- Assembler 收集所有模組 `module.json` 的 `provides.migrations`（表名清單）
+- 若多個模組聲明建立相同名稱的表，報錯：
+  ```
+  TABLE NAME CONFLICT:
+    "notifications" table declared by both module-notification-inapp and module-notification-system
+    One module must rename its table (e.g., "inapp_notifications").
+  ```
+- 解決建議：衝突模組之一重新命名表（加上模組前綴，如 `inapp_notifications`）
+
+#### 34.6.2 欄位衝突檢測
+
+- 若多模組擴展同一張表（如都對 `users` 表加欄位），檢測欄位名稱衝突：
+  - 模組 A 加 `users.line_user_id`，模組 B 加 `users.line_user_id` 但型別不同 → 報錯
+  - 模組 A 加 `users.line_user_id`，模組 B 加 `users.line_open_id` → 允許
+- 檢測方式：各模組必須提供 migration schema 描述檔（`migrations/schema.json`），assembler 合併比對
+
+#### 34.6.3 索引重複處理
+
+- 多個模組對同一欄位建立相同型別的索引 → **允許**，assembler 自動合併索引定義
+- 多個模組對同一欄位建立衝突的索引（如一個 unique、一個 non-unique）→ 報錯並建議手審
+- 索引合併規則：
+  - 同欄位、同型別 → 合併為單一索引
+  - 同欄位、不同型別 → 衝突報錯
+
+#### 34.6.4 Pre-flight 執行時機
+
+- Migration 衝突檢測在 pre-flight 的**依賴拓撲排序之後**執行，確保按正確順序檢查 migration
+- 檢測通過後，assembler 輸出合併後的 migration 執行計畫清單（供開發者覆審）
+
+### 34.7 Assembler Pre-flight Checklist（對 Ch.28.9 的強化）
+
+組裝前必須依序執行以下檢查清單，**任一失敗則 assembler 拒絕組裝並輸出具體錯誤清單**。
+
+| # | 檢查項目 | 檢測方法 | 失敗輸出 |
+|---|---|---|---|
+| 1 | `module.json` Schema 驗證 | 對每個模組的 `module.json` 執行 JSON Schema 驗證（Ch.30.1） | `SCHEMA_INVALID: module-xxx missing required field "provides"` |
+| 2 | 依賴拓撲排序（無環） | 建構依賴 DAG → 執行拓撲排序 → 檢測環 | `CIRCULAR DEPENDENCY: module-a → module-b → module-a` |
+| 3 | 事件 DAG 無環 | 從 `emits` / `listens` 建構事件圖 → 環檢測（34.1.2） | `EVENT CYCLE: order.paid → invoice.pending → order.paid` |
+| 4 | 權限無衝突 | 合併所有 `provides.permissions` → 檢測寫入權限重複（34.5） | `PERMISSION CONFLICT: "orders:update" in module-a, module-b` |
+| 5 | Migration 無衝突 | 合併所有 `provides.migrations` → 檢測表名/欄位/索引衝突（34.6） | `TABLE CONFLICT: "notifications" in module-a, module-b` |
+| 6 | REST 路由無重複 | 合併所有 `provides.routes.api` → 檢測 path 重複 | `ROUTE CONFLICT: "/api/v1/orders" registered by module-commerce and module-legacy-orders` |
+| 7 | i18n Key Namespace 無衝突 | 合併所有模組的 i18n key prefix → 檢測重複 | `I18N CONFLICT: namespace "common" used by module-i18n and module-settings` |
+| 8 | 台灣合規模組齊全 | 若 `project.config.json` 地區為 TW 且含 `module-commerce` → 檢查 `module-invoice` 是否存在；若含個資處理 → 檢查 `module-audit-log` 是否存在 | `COMPLIANCE MISSING: module-commerce enabled for TW region but module-invoice not installed` |
+| 9 | 核心版本相容 | 檢查所有模組 `requires_core_version` vs 當前 core 版本（34.4.3） | `VERSION INCOMPATIBLE: module-commerce requires core >= 1.2.0` |
+
+#### 34.7.1 Pre-flight 執行流程
+
+```
+1. 讀取 project.config.json → 取得模組清單
+2. 拉取所有模組的 module.json
+3. 依序執行檢查 1～9
+4. 若全部通過 → 輸出「Pre-flight PASSED」並繼續組裝
+5. 若任一失敗 → 輸出錯誤清單、中斷組裝
+```
+
+#### 34.7.2 錯誤清單格式
+
+```
+PRE-FLIGHT FAILED (3 errors):
+
+[2] CIRCULAR DEPENDENCY:
+    module-order-approval → module-workflow-basic → module-order-approval
+
+[4] PERMISSION CONFLICT:
+    "orders:approve" declared by both module-order-approval and module-workflow-advanced
+
+[8] COMPLIANCE MISSING:
+    module-commerce enabled for TW region but module-invoice not installed
+    (台灣電子發票合規要求：電商專案必須包含 module-invoice)
+
+Resolve these issues and run pre-flight again.
+```
+
+#### 34.7.3 警告項目（不阻止組裝，但記錄）
+
+- 模組使用 `total_strategy: null_with_has_more` 但前端 template 使用 pagination component → 建議更換 UI
+- 模組的 `optional` 依賴未安裝 → 記錄哪些額外功能不會啟用
+- 模組版本與最新版差 > 2 個 minor → 建議更新
