@@ -5,15 +5,10 @@ namespace Modules\Crud;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Describes one CRUD resource (Ch.7.2 manifest):
- *   - resourceKey   → URL slug, e.g. 'customers'
- *   - label         → display name
- *   - modelClass    → Eloquent class
- *   - fields        → [name => FieldSpec]
- *   - defaultSort   → [[field, dir]]
- *   - perPage       → pagination default
+ * Describes one CRUD resource (Ch.7.2 manifest).
  *
- * FR-CRUD-008/009: manifest auto-derives view/create/update/delete permissions.
+ * FR-CRUD-008/009: manifest auto-derives view/create/update/delete permissions
+ * and drives generic CRUD pages + API.
  */
 readonly class ResourceManifest
 {
@@ -72,29 +67,37 @@ readonly class ResourceManifest
     }
 
     /**
-     * Validation rules for create (required) or update (sometimes).
+     * Validation rules.
+     * - create: required fields get 'required', optional fields get 'nullable'.
+     * - update: every field becomes 'sometimes' (optional); when provided,
+     *   non-required fields additionally allow null.
+     * Custom rules supplied in field spec are preserved but de-duplicated
+     * against the required/nullable/sometimes modifiers we manage here.
      *
      * @return array<string, array<int, string>>
      */
     public function rules(bool $forUpdate = false): array
     {
+        $managed = ['required', 'nullable', 'sometimes'];
         $out = [];
+
         foreach ($this->fields as $name => $spec) {
-            $rules = $spec['rules'] ?? [];
+            $custom = array_values(array_diff($spec['rules'] ?? [], $managed));
+            $required = ! empty($spec['required']);
+
             if ($forUpdate) {
-                array_unshift($rules, 'sometimes');
-            } elseif (! empty($spec['required'])) {
-                array_unshift($rules, 'required');
+                $modifier = $required ? ['sometimes', 'required'] : ['sometimes', 'nullable'];
             } else {
-                array_unshift($rules, 'nullable');
+                $modifier = $required ? ['required'] : ['nullable'];
             }
-            $out[$name] = $rules;
+
+            $out[$name] = array_merge($modifier, $custom);
         }
 
         return $out;
     }
 
-    /** FR-CRUD-009: auto-derive RBAC permission keys for this resource. */
+    /** FR-CRUD-009 */
     public function permissionKeys(): array
     {
         return [

@@ -30,10 +30,14 @@ final class QueryFilter
         public array $filters,
     ) {}
 
-    public static function fromRequest(Request $request): self
+    public static function fromRequest(Request $request, int $defaultPerPage = 20): self
     {
         $page = max(1, (int) $request->input('page', 1));
-        $perPage = min(self::MAX_PER_PAGE, max(1, (int) $request->input('per_page', 20)));
+        $requested = $request->input('per_page');
+        $perPage = $requested === null || $requested === ''
+            ? $defaultPerPage
+            : (int) $requested;
+        $perPage = min(self::MAX_PER_PAGE, max(1, $perPage));
 
         $sort = [];
         foreach (array_filter(explode(',', (string) $request->input('sort', ''))) as $token) {

@@ -2,8 +2,11 @@
 
 namespace Modules\Crud\Actions;
 
+use App\Core\DomainException;
+use App\Core\ErrorCodes;
 use App\Core\EventBus;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 use Modules\Crud\ResourceManifest;
 
 class UpdateResource
@@ -18,7 +21,19 @@ class UpdateResource
         }
 
         $changes = array_keys($model->getDirty());
-        $model->save();
+
+        try {
+            $saved = $model->save();
+        } catch (QueryException $e) {
+            if ($e->getCode() === '23000' || str_contains($e->getMessage(), 'UNIQUE constraint')) {
+                throw new DomainException(ErrorCodes::CONFLICT, '資料重複或衝突', 409);
+            }
+            throw $e;
+        }
+
+        if (! $saved) {
+            throw new DomainException(ErrorCodes::HTTP_ERROR, '儲存失敗', 500);
+        }
 
         EventBus::emit('resource.updated', [
             'resource_type' => $manifest->resourceKey,

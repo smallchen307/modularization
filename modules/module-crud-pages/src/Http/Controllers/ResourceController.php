@@ -28,7 +28,7 @@ class ResourceController extends Controller
         $manifest = $this->manifest($resourceKey);
         $this->authorize($request, $manifest, 'view');
 
-        $qf = QueryFilter::fromRequest($request);
+        $qf = QueryFilter::fromRequest($request, defaultPerPage: $manifest->perPage);
         $query = $manifest->model()->newQuery();
 
         $paginator = $qf->apply($query, [
@@ -89,7 +89,11 @@ class ResourceController extends Controller
         $this->authorize($request, $manifest, 'delete');
 
         $model = $manifest->model()->newQuery()->findOrFail($id);
-        $action->handle($manifest, $model);
+        $deleted = $action->handle($manifest, $model);
+
+        if (! $deleted) {
+            throw new DomainException(ErrorCodes::HTTP_ERROR, '刪除失敗', 500);
+        }
 
         return ApiResponse::ok(['status' => 'deleted']);
     }

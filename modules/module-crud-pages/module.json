@@ -2,8 +2,8 @@
   "code": "module-crud-pages",
   "version": "0.1.0",
   "requires_core_version": ">=1.0.0",
-  "depends": ["module-auth"],
-  "optional": ["module-rbac-basic"],
+  "depends": ["module-auth", "module-rbac-basic"],
+  "optional": [],
   "conflicts": [],
   "emits": [
     "resource.created",
@@ -17,6 +17,7 @@
     {"method": "GET",    "path": "/api/{resourceKey}/{id}"},
     {"method": "POST",   "path": "/api/{resourceKey}"},
     {"method": "PUT",    "path": "/api/{resourceKey}/{id}"},
+    {"method": "PATCH",  "path": "/api/{resourceKey}/{id}"},
     {"method": "DELETE", "path": "/api/{resourceKey}/{id}"}
   ],
   "navigation": [],

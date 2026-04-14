@@ -14,7 +14,7 @@ Route::prefix('api')->middleware('auth:sanctum')->group(function () {
         ->where(['resourceKey' => '[a-z][a-z0-9_-]*', 'id' => '[0-9]+']);
     Route::post('{resourceKey}', [ResourceController::class, 'store'])
         ->where('resourceKey', '[a-z][a-z0-9_-]*');
-    Route::put('{resourceKey}/{id}', [ResourceController::class, 'update'])
+    Route::match(['put', 'patch'], '{resourceKey}/{id}', [ResourceController::class, 'update'])
         ->where(['resourceKey' => '[a-z][a-z0-9_-]*', 'id' => '[0-9]+']);
     Route::delete('{resourceKey}/{id}', [ResourceController::class, 'destroy'])
         ->where(['resourceKey' => '[a-z][a-z0-9_-]*', 'id' => '[0-9]+']);

@@ -53,12 +53,12 @@ class CrudModuleTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_module_manifest_declares_resource_events_and_rbac_optional(): void
+    public function test_module_manifest_declares_resource_events_and_rbac_dependency(): void
     {
         $m = new Module;
         $this->assertSame('module-crud-pages', $m->code());
-        $this->assertSame(['module-auth'], $m->dependencies());
-        $this->assertSame(['module-rbac-basic'], $m->optionalDependencies());
+        $this->assertSame(['module-auth', 'module-rbac-basic'], $m->dependencies());
+        $this->assertSame([], $m->optionalDependencies());
         $this->assertContains('resource.created', $m->emits());
     }
 
