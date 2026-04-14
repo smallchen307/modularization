@@ -19,5 +19,6 @@ return [
     Modules\Line\LineServiceProvider::class,
     Modules\MessageLog\MessageLogServiceProvider::class,
     Modules\Workflow\WorkflowServiceProvider::class,
+    Modules\FormBuilder\FormBuilderServiceProvider::class,
     Modules\Crud\CrudServiceProvider::class,
 ];

@@ -1,0 +1,32 @@
+{
+  "code": "module-form-builder",
+  "version": "0.1.0",
+  "requires_core_version": ">=1.0.0",
+  "depends": ["module-auth"],
+  "optional": ["module-form"],
+  "conflicts": [],
+  "emits": ["form_builder.created", "form_builder.updated", "form_builder.deleted"],
+  "listens": {},
+  "permissions": ["form_builder:view", "form_builder:manage"],
+  "routes": [
+    {"method": "GET",    "path": "/api/form-definitions/{form_key}"},
+    {"method": "GET",    "path": "/admin/form-definitions"},
+    {"method": "GET",    "path": "/admin/form-definitions/{id}"},
+    {"method": "POST",   "path": "/admin/form-definitions"},
+    {"method": "PUT",    "path": "/admin/form-definitions/{id}"},
+    {"method": "DELETE", "path": "/admin/form-definitions/{id}"},
+    {"method": "GET",    "path": "/admin/form-definitions/{id}/submissions"}
+  ],
+  "navigation": [
+    {
+      "scope": "admin",
+      "label": "動態表單",
+      "path": "/admin/form-definitions",
+      "permission": "form_builder:manage"
+    }
+  ],
+  "migrations": [
+    "database/migrations/2026_04_14_001401_create_form_definitions_tables.php"
+  ],
+  "log_only": false
+}

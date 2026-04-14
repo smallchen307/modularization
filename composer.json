@@ -44,7 +44,8 @@
             "Modules\\Email\\": "modules/module-notification-email/src/",
             "Modules\\Line\\": "modules/module-notification-line/src/",
             "Modules\\MessageLog\\": "modules/module-message-log/src/",
-            "Modules\\Workflow\\": "modules/module-workflow-basic/src/"
+            "Modules\\Workflow\\": "modules/module-workflow-basic/src/",
+            "Modules\\FormBuilder\\": "modules/module-form-builder/src/"
         }
     },
     "autoload-dev": {
@@ -66,7 +67,8 @@
             "Modules\\Email\\Tests\\": "modules/module-notification-email/tests/",
             "Modules\\Line\\Tests\\": "modules/module-notification-line/tests/",
             "Modules\\MessageLog\\Tests\\": "modules/module-message-log/tests/",
-            "Modules\\Workflow\\Tests\\": "modules/module-workflow-basic/tests/"
+            "Modules\\Workflow\\Tests\\": "modules/module-workflow-basic/tests/",
+            "Modules\\FormBuilder\\Tests\\": "modules/module-form-builder/tests/"
         }
     },
     "scripts": {
