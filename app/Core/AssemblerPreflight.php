@@ -43,6 +43,7 @@ class AssemblerPreflight
 
         $this->runRegistryChecks($registry);
         $this->checkMigrationTableConflicts();
+        $this->checkI18nNamespaceConflicts();
         $this->checkTaiwanCompliance();
 
         return [
@@ -131,7 +132,7 @@ class AssemblerPreflight
             str_contains($msg, 'Permission')                 => [4, 'PERMISSION_CONFLICT'],
             str_contains($msg, 'Route ')                     => [6, 'ROUTE_CONFLICT'],
             str_contains($msg, 'requires core')              => [9, 'VERSION_INCOMPATIBLE'],
-            str_contains($msg, 'conflicts with')             => [2, 'MODULE_CONFLICT'],
+            str_contains($msg, 'conflicts with')             => [0, 'MODULE_CONFLICT'],
             default                                           => [0, 'UNCLASSIFIED'],
         };
     }
@@ -146,7 +147,7 @@ class AssemblerPreflight
                 if (! is_file($full)) {
                     continue;
                 }
-                $contents = file_get_contents($full);
+                $contents = $this->stripPhpComments(file_get_contents($full));
                 if (preg_match_all("/Schema::create\\(\\s*['\"]([a-z0-9_]+)['\"]/i", $contents, $m)) {
                     foreach ($m[1] as $table) {
                         if (isset($owners[$table]) && $owners[$table] !== $code) {
@@ -159,6 +160,46 @@ class AssemblerPreflight
                             $owners[$table] = $code;
                         }
                     }
+                }
+            }
+        }
+    }
+
+    /**
+     * Strip // and /* *&#47; comments so regex scans don't match commented-out
+     * Schema::create calls. Crude — good enough for the migration-conflict check.
+     */
+    private function stripPhpComments(string $code): string
+    {
+        $code = preg_replace('!/\*.*?\*/!s', '', $code) ?? $code;
+        $code = preg_replace('!//[^\n]*!', '', $code) ?? $code;
+
+        return $code;
+    }
+
+    /**
+     * Ch.34.7 item 7: i18n key namespaces across modules must be unique.
+     * Source of truth: optional `i18n_namespace` (string or string[]) in module.json.
+     * Modules that don't declare it are skipped — namespace conflict is only
+     * meaningful for modules that explicitly claim one.
+     */
+    private function checkI18nNamespaceConflicts(): void
+    {
+        $owners = [];
+        foreach ($this->manifests as $code => $manifest) {
+            $ns = $manifest['i18n_namespace'] ?? null;
+            if ($ns === null) {
+                continue;
+            }
+            foreach ((array) $ns as $namespace) {
+                if (isset($owners[$namespace]) && $owners[$namespace] !== $code) {
+                    $this->errors[] = [
+                        'check' => 7,
+                        'code' => 'I18N_CONFLICT',
+                        'message' => "i18n namespace '{$namespace}' claimed by both {$owners[$namespace]} and {$code}",
+                    ];
+                } else {
+                    $owners[$namespace] = $code;
                 }
             }
         }

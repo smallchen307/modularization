@@ -144,6 +144,50 @@ class AssemblerPreflightTest extends TestCase
         $this->assertContains('VERSION_INCOMPATIBLE', array_column($errors, 'code'));
     }
 
+    public function test_check2_circular_dependency_detected(): void
+    {
+        $this->writeMinimal('module-a', ['depends' => ['module-b']]);
+        $this->writeMinimal('module-b', ['depends' => ['module-a']]);
+
+        $errors = $this->preflight('US')->run()['errors'];
+        $this->assertContains('CIRCULAR_DEPENDENCY', array_column($errors, 'code'));
+    }
+
+    public function test_check3_event_cycle_detected(): void
+    {
+        $this->writeMinimal('module-a', [
+            'listens' => ['order.paid' => ['invoice.pending']],
+        ]);
+        $this->writeMinimal('module-b', [
+            'listens' => ['invoice.pending' => ['order.paid']],
+        ]);
+
+        $errors = $this->preflight('US')->run()['errors'];
+        $this->assertContains('EVENT_CYCLE', array_column($errors, 'code'));
+    }
+
+    public function test_check7_i18n_namespace_conflict(): void
+    {
+        $this->writeMinimal('module-a', ['i18n_namespace' => 'common']);
+        $this->writeMinimal('module-b', ['i18n_namespace' => 'common']);
+
+        $errors = $this->preflight('US')->run()['errors'];
+        $this->assertContains('I18N_CONFLICT', array_column($errors, 'code'));
+    }
+
+    public function test_check5_migration_ignores_commented_schema_create(): void
+    {
+        $this->writeMinimal('module-a', ['migrations' => ['database/migrations/a.php']]);
+        $this->writeMinimal('module-b', ['migrations' => ['database/migrations/b.php']]);
+        @mkdir($this->tmpDir.'/module-a/database/migrations', 0777, true);
+        @mkdir($this->tmpDir.'/module-b/database/migrations', 0777, true);
+        file_put_contents($this->tmpDir.'/module-a/database/migrations/a.php', "<?php Schema::create('realtable', fn(\$t) => 1);");
+        file_put_contents($this->tmpDir.'/module-b/database/migrations/b.php', "<?php // Schema::create('realtable', ...);");
+
+        $errors = $this->preflight('US')->run()['errors'];
+        $this->assertNotContains('TABLE_CONFLICT', array_column($errors, 'code'));
+    }
+
     public function test_artisan_command_exit_codes(): void
     {
         $this->writeMinimal('module-a');

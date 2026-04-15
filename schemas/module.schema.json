@@ -99,6 +99,13 @@
     "log_only": {
       "type": "boolean",
       "description": "When true, module may only write to its own tables and MUST NOT emit any events (Ch.34.1.4)."
+    },
+    "i18n_namespace": {
+      "oneOf": [
+        {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"},
+        {"type": "array", "items": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"}, "uniqueItems": true}
+      ],
+      "description": "Top-level i18n key namespace(s) this module claims. Checked for uniqueness in Ch.34.7 #7."
     }
   }
 }
