@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>接案模板庫</title>
     @viteReactRefresh
-    @vite(['resources/js/app.jsx', "resources/js/Pages/{$page['component']}.jsx"])
+    {{-- Single entry — pages are lazy-loaded by app.jsx's resolver,
+         which globs both project Pages/ and modules/*/resources/js/Pages/. --}}
+    @vite('resources/js/app.jsx')
     @inertiaHead
 </head>
 <body>

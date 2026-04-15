@@ -23,5 +23,12 @@ class FaqServiceProvider extends ServiceProvider
 
         Route::middleware(['api'])
             ->group(dirname(__DIR__).'/src/routes/api.php');
+
+        // Public web pages (Inertia). Conditional so test environments without
+        // session/web middleware don't blow up.
+        $webRoutes = dirname(__DIR__).'/src/routes/web.php';
+        if (is_file($webRoutes)) {
+            Route::middleware(['web'])->group($webRoutes);
+        }
     }
 }

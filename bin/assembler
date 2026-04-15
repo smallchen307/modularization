@@ -447,6 +447,23 @@ function build_project(string $target, array $modules, array $catalog): void
             }
         }
     }
+    // Also strip the registry's own SQLite DB and any compiled assets so the
+    // generated project starts empty.
+    foreach (['database/database.sqlite', 'public/build', 'public/hot'] as $artifact) {
+        $full = $target.'/'.$artifact;
+        if (is_file($full)) {
+            @unlink($full);
+        } elseif (is_dir($full)) {
+            $it = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($full, FilesystemIterator::SKIP_DOTS),
+                RecursiveIteratorIterator::CHILD_FIRST,
+            );
+            foreach ($it as $f) {
+                $f->isDir() ? @rmdir($f->getPathname()) : @unlink($f->getPathname());
+            }
+            @rmdir($full);
+        }
+    }
 
     // keep the two top-level files that matter
     if (! is_file($target.'/.env.example')) {
