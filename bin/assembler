@@ -80,6 +80,16 @@ function load_catalog(): array
     return $catalog;
 }
 
+function load_descriptions(): array
+{
+    $path = __DIR__.'/../assembler/module-descriptions.json';
+    if (! is_file($path)) {
+        return [];
+    }
+
+    return json_decode(file_get_contents($path), true) ?? [];
+}
+
 function load_presets(): array
 {
     $presets = [];
@@ -176,11 +186,12 @@ function provider_fqn(string $code, string $namespace): string
 
 function cmd_list(array $catalog): void
 {
+    $desc = load_descriptions();
     out('Available modules ('.count($catalog)."):\n");
     ksort($catalog);
     foreach ($catalog as $code => $m) {
-        $deps = empty($m['depends']) ? '' : '  ← '.implode(', ', $m['depends']);
-        out(sprintf('  %-32s v%-6s%s', $code, $m['version'], $deps));
+        $d = $desc[$code] ?? '';
+        out(sprintf('  %-27s %s', $code, $d));
     }
 }
 
@@ -307,6 +318,7 @@ function interactive_select(array $catalog, array $presets): array
  */
 function checklist_tui(array $catalog): array
 {
+    $descriptions = load_descriptions();
     $items = array_keys($catalog);
     $checked = array_fill_keys($items, false);
     $cursor = 0;
@@ -336,10 +348,13 @@ function checklist_tui(array $catalog): array
             foreach ($items as $i => $code) {
                 $mark = $checked[$code] ? '[x]' : '[ ]';
                 $arrow = ($i === $cursor) ? '›' : ' ';
-                $deps = empty($catalog[$code]['depends']) ? '' : '  → '.implode(', ', $catalog[$code]['depends']);
-                $line = sprintf("%s %s %-30s v%-6s%s", $arrow, $mark, $code, $catalog[$code]['version'], $deps);
+                $desc = $descriptions[$code] ?? '';
+                $line = sprintf('%s %s %-27s %s', $arrow, $mark, $code, $desc);
                 if ($i === $cursor) {
                     $line = "\033[7m{$line}\033[0m";
+                    // Show deps only for the highlighted row (saves horizontal space)
+                    $deps = empty($catalog[$code]['depends']) ? '' : '    deps: '.implode(', ', $catalog[$code]['depends']);
+                    $line .= $deps ? "\n".$deps : '';
                 }
                 fwrite(STDOUT, $line."\n");
             }
