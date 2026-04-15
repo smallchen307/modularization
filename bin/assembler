@@ -10,6 +10,8 @@
  *   ./bin/assembler new <target>                       # interactive
  *   ./bin/assembler new <target> --preset=demo-e
  *   ./bin/assembler new <target> --modules=auth,commerce,invoice
+ *   ./bin/assembler new <target> --preset=demo-e --bootstrap       # 全自動：一路跑到可 php artisan serve
+ *   ./bin/assembler new <target> --bootstrap --admin-email=me@foo.com --admin-password=xxx
  *   ./bin/assembler new <target> --modules=... --no-install --non-interactive
  *   ./bin/assembler list
  *   ./bin/assembler presets
@@ -270,27 +272,74 @@ function cmd_new(array $args, array $catalog, array $presets): void
 
     build_project($target, $ordered, $catalog, $preset);
 
+    $bootstrap = $flags['bootstrap'] ?? false;
+
     if (! ($flags['no-install'] ?? false)) {
-        out("\nRunning composer install in {$target}...");
-        passthru('cd '.escapeshellarg($target).' && composer install --no-interaction 2>&1', $code);
-        if ($code !== 0) {
-            err('composer install failed — you can retry manually.');
-        }
+        out("\n[1/6] composer install...");
+        run_in($target, 'composer install --no-interaction');
     }
 
-    out("\n✅ Project ready at {$target}");
-    out("\nNext steps:");
-    out("  cd {$target}");
-    out('  composer install                         # 若用了 --no-install');
-    out('  npm install && npm run build             # 前端（Vite 8 + Tailwind 4 + React 19）');
-    out('  cp .env.example .env && php artisan key:generate');
-    out('  touch database/database.sqlite && php artisan migrate');
-    out('  php artisan auth:make-admin admin@example.com password   # 建管理員 + 綁所有權限');
-    out('  php artisan assembler:preflight          # 9 項檢查');
-    out('  php artisan serve                        # 開 http://127.0.0.1:8000');
-    out('');
-    out('  登入：  /login   （admin@example.com / password）');
-    out('  儀表板：/_modules（dev 專用，列出每個模組的 routes/tables/pages/entries）');
+    if (! $bootstrap) {
+        out("\n✅ Project ready at {$target}");
+        out("\nNext steps（或改用 --bootstrap 一次全跑完）：");
+        out("  cd {$target}");
+        out('  npm install && npm run build');
+        out('  cp .env.example .env && php artisan key:generate');
+        out('  touch database/database.sqlite && php artisan migrate');
+        out('  php artisan auth:make-admin admin@example.com password');
+        out('  php artisan serve');
+        out('');
+        out('  登入：  /login   （admin@example.com / password）');
+        out('  儀表板：/_modules');
+
+        return;
+    }
+
+    // --bootstrap: run every remaining step so the project is immediately serveable.
+    $adminEmail = $flags['admin-email'] ?? 'admin@example.com';
+    $adminPassword = $flags['admin-password'] ?? 'password';
+
+    out("\n[2/6] npm install...");
+    run_in($target, 'npm install --no-audit --no-fund');
+
+    out("\n[3/6] npm run build...");
+    run_in($target, 'npm run build');
+
+    out("\n[4/6] .env + key:generate...");
+    if (! is_file($target.'/.env')) {
+        copy($target.'/.env.example', $target.'/.env');
+    }
+    run_in($target, 'php artisan key:generate --force');
+
+    out("\n[5/6] migrate (sqlite)...");
+    $sqlite = $target.'/database/database.sqlite';
+    if (! is_file($sqlite)) {
+        touch($sqlite);
+    }
+    run_in($target, 'php artisan migrate --force');
+
+    out("\n[6/6] auth:make-admin {$adminEmail}...");
+    run_in($target, 'php artisan auth:make-admin '.escapeshellarg($adminEmail).' '.escapeshellarg($adminPassword));
+
+    out("\n✅ Bootstrap 完成 — project is ready.");
+    out("\n  cd {$target} && php artisan serve");
+    out("    http://127.0.0.1:8000/          自適應首頁");
+    out("    http://127.0.0.1:8000/login     {$adminEmail} / {$adminPassword}");
+    out("    http://127.0.0.1:8000/_modules  模組檢查儀表板");
+}
+
+/**
+ * Run a shell command inside the target project. Streams output. Aborts the
+ * bootstrap on non-zero exit so the user sees the failure immediately rather
+ * than downstream steps failing confusingly.
+ */
+function run_in(string $dir, string $cmd): void
+{
+    $full = 'cd '.escapeshellarg($dir).' && '.$cmd.' 2>&1';
+    passthru($full, $code);
+    if ($code !== 0) {
+        die_with("命令失敗 (exit={$code}): {$cmd}", $code);
+    }
 }
 
 function interactive_select(array $catalog, array $presets): array
@@ -641,9 +690,11 @@ switch ($command) {
         out('Project Assembler — generate a new Laravel project from selected modules.');
         out('');
         out('Usage:');
-        out('  ./bin/assembler new <target-dir>                       # interactive');
+        out('  ./bin/assembler new <target-dir>                             # interactive');
         out('  ./bin/assembler new <target-dir> --preset=demo-e');
         out('  ./bin/assembler new <target-dir> --modules=a,b,c');
+        out('  ./bin/assembler new <target-dir> --preset=X --bootstrap      # 全自動：npm+migrate+admin');
+        out('  ./bin/assembler new <target-dir> --bootstrap --admin-email=me@foo.com --admin-password=xxx');
         out('  ./bin/assembler new <target-dir> --modules=... --no-install --non-interactive');
         out('  ./bin/assembler list');
         out('  ./bin/assembler presets');
