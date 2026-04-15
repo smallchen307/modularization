@@ -8,7 +8,9 @@
   "emits": ["notification_inapp.sent"],
   "listens": {
     "form.submitted": [],
-    "resource.created": []
+    "resource.created": [],
+    "order.paid": [],
+    "booking.created": []
   },
   "permissions": ["notifications:send"],
   "routes": [

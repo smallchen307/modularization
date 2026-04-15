@@ -6,7 +6,9 @@ use App\Core\EventBus;
 use App\Core\ModuleRegistry;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\Inapp\Listeners\BookingCreatedListener;
 use Modules\Inapp\Listeners\FormSubmittedListener;
+use Modules\Inapp\Listeners\OrderPaidListener;
 use Modules\Inapp\Listeners\ResourceCreatedListener;
 
 class InappServiceProvider extends ServiceProvider
@@ -33,6 +35,14 @@ class InappServiceProvider extends ServiceProvider
 
         EventBus::listen('resource.created', function ($envelope) {
             app(ResourceCreatedListener::class)($envelope);
+        });
+
+        EventBus::listen('order.paid', function ($envelope) {
+            app(OrderPaidListener::class)($envelope);
+        });
+
+        EventBus::listen('booking.created', function ($envelope) {
+            app(BookingCreatedListener::class)($envelope);
         });
     }
 }

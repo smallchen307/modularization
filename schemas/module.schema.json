@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "$id": "https://modularization.local/schemas/module.schema.json",
+  "title": "Module Manifest",
+  "description": "Schema for module.json — the per-module manifest consumed by ModuleRegistry. See spec Ch.28 and Ch.30.1.",
+  "type": "object",
+  "required": ["code", "version", "requires_core_version", "depends", "optional", "conflicts", "emits", "listens", "permissions", "routes", "migrations"],
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^module-[a-z0-9][a-z0-9-]*$",
+      "description": "Unique module code, kebab-case, must start with 'module-'."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$",
+      "description": "SemVer 2.0.0 version."
+    },
+    "requires_core_version": {
+      "type": "string",
+      "description": "SemVer range for the core kernel (e.g. '>=1.0.0')."
+    },
+    "depends": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^module-[a-z0-9][a-z0-9-]*$"},
+      "uniqueItems": true,
+      "description": "Hard dependencies — must be installed before this module."
+    },
+    "optional": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^module-[a-z0-9][a-z0-9-]*$"},
+      "uniqueItems": true,
+      "description": "Optional integrations — enhance behavior if present."
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^module-[a-z0-9][a-z0-9-]*$"},
+      "uniqueItems": true,
+      "description": "Modules that cannot coexist with this one."
+    },
+    "emits": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"},
+      "uniqueItems": true,
+      "description": "Domain events this module emits. Must be [] when log_only=true (Ch.34.1.4)."
+    },
+    "listens": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Event name → list of events this listener may emit (for DAG validation)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "permissions": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[a-z_]+:[a-z_]+(\\.[a-z_]+)?$"},
+      "uniqueItems": true,
+      "description": "Permission keys declared by this module."
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["method", "path"],
+        "additionalProperties": false,
+        "properties": {
+          "method": {"enum": ["GET", "POST", "PUT", "PATCH", "DELETE"]},
+          "path": {"type": "string", "pattern": "^/"}
+        }
+      }
+    },
+    "navigation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["scope", "label", "path"],
+        "additionalProperties": false,
+        "properties": {
+          "scope": {"enum": ["admin", "frontend", "member"]},
+          "label": {"type": "string", "minLength": 1},
+          "path": {"type": "string", "pattern": "^/"},
+          "permission": {"type": "string"},
+          "icon": {"type": "string"},
+          "order": {"type": "integer"}
+        }
+      }
+    },
+    "migrations": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^database/migrations/.+\\.php$"},
+      "uniqueItems": true
+    },
+    "log_only": {
+      "type": "boolean",
+      "description": "When true, module may only write to its own tables and MUST NOT emit any events (Ch.34.1.4)."
+    }
+  }
+}
