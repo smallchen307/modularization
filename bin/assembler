@@ -281,12 +281,16 @@ function cmd_new(array $args, array $catalog, array $presets): void
     out("\n✅ Project ready at {$target}");
     out("\nNext steps:");
     out("  cd {$target}");
-    out('  composer install               # if you used --no-install');
-    out('  npm install && npm run build   # frontend (Vite 8 + Tailwind 4 + React 19)');
+    out('  composer install                         # 若用了 --no-install');
+    out('  npm install && npm run build             # 前端（Vite 8 + Tailwind 4 + React 19）');
     out('  cp .env.example .env && php artisan key:generate');
     out('  touch database/database.sqlite && php artisan migrate');
-    out('  php artisan assembler:preflight   # 9-check verification');
-    out('  php artisan serve');
+    out('  php artisan auth:make-admin admin@example.com password   # 建管理員 + 綁所有權限');
+    out('  php artisan assembler:preflight          # 9 項檢查');
+    out('  php artisan serve                        # 開 http://127.0.0.1:8000');
+    out('');
+    out('  登入：  /login   （admin@example.com / password）');
+    out('  儀表板：/_modules（dev 專用，列出每個模組的 routes/tables/pages/entries）');
 }
 
 function interactive_select(array $catalog, array $presets): array
