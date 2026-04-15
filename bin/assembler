@@ -268,7 +268,7 @@ function cmd_new(array $args, array $catalog, array $presets): void
         die_with('Aborted.', 0);
     }
 
-    build_project($target, $ordered, $catalog);
+    build_project($target, $ordered, $catalog, $preset);
 
     if (! ($flags['no-install'] ?? false)) {
         out("\nRunning composer install in {$target}...");
@@ -428,7 +428,7 @@ function linear_fallback_select(array $catalog): array
 
 // ---------- project builder ----------
 
-function build_project(string $target, array $modules, array $catalog): void
+function build_project(string $target, array $modules, array $catalog, ?string $preset = null): void
 {
     out("\nBuilding project...");
     @mkdir($target, 0777, true);
@@ -573,6 +573,7 @@ function build_project(string $target, array $modules, array $catalog): void
     // 7. Write a manifest of what was assembled
     $manifest = [
         'generated_at' => date('c'),
+        'preset' => $preset,
         'modules' => $modules,
         'core_version' => '1.0.0',
     ];
