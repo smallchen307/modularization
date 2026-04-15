@@ -9,23 +9,30 @@ export default function Login() {
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
+  // Session-based login: hits POST /login (not /api/auth/login) so a real
+  // web session cookie is set. Sanctum's stateful-API middleware then lets
+  // auth()->check() succeed on admin routes that only require auth:sanctum.
+  // The XSRF-TOKEN cookie is set by GET /sanctum/csrf-cookie; axios reads it
+  // and returns it as the X-XSRF-TOKEN header automatically.
+  axios.defaults.withCredentials = true;
+  axios.defaults.withXSRFToken = true;
+
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
     setErrors({});
     setMsg(null);
     try {
-      const { data } = await axios.post('/api/auth/login', form);
-      setMsg('登入成功');
-      if (data?.token) {
-        localStorage.setItem('auth_token', data.token);
-        // In a real app: route to /dashboard or whatever member home is.
-        // We keep the redirect optional so this page works in any assembled stack.
-      }
+      await axios.get('/sanctum/csrf-cookie');
+      await axios.post('/login', form);
+      setMsg('登入成功，載入後台...');
+      // Send admin users into the admin area; fall back to the home router.
+      const next = new URLSearchParams(location.search).get('next');
+      window.location.href = next || '/_modules';
     } catch (err) {
       const status = err.response?.status;
       if (status === 422) setErrors(err.response.data?.errors || {});
-      else if (status === 401) setMsg('帳號或密碼錯誤');
+      else if (status === 419) setMsg('CSRF token 失效，請重新整理頁面再試。');
       else setMsg('登入失敗：' + (err.response?.data?.message || err.message));
     } finally {
       setBusy(false);

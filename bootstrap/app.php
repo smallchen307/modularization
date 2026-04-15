@@ -22,6 +22,17 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             \App\Http\Middleware\HandleInertiaRequests::class,
         ]);
+
+        // Sanctum SPA auth: when the request comes from a stateful domain
+        // (localhost / APP_URL / config/sanctum.php list), the `api` group
+        // gets EncryptCookies + StartSession + VerifyCsrf so `auth:sanctum`
+        // can resolve the user via the web session instead of requiring an
+        // Authorization bearer token.
+        //
+        // Without this line /admin/* routes (mounted via api group inside
+        // each module's service provider) have no session → session login
+        // never works → user is forever bounced back to /login.
+        $middleware->statefulApi();
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (DomainException $e, $request) {
