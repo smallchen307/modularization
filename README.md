@@ -1,66 +1,80 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Modularization — 台灣接案模板庫
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+![CI](https://github.com/smallchen307/modularization/workflows/CI/badge.svg)
 
-## About Laravel
+模組化接案骨架，Laravel 11 + Inertia 2 + React 18 + MySQL 8，含 25 個模組與 8 個 Demo。依 `spec/full-spec.md`（34 章 / 238 FRs）實作。
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 架構亮點
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **模組化**：25 個獨立模組在 `modules/module-*/`，每個含 `module.json` manifest（PSR-4 `Modules\<Name>\`）
+- **Assembler pre-flight**：`php artisan assembler:preflight` 一次跑完 Ch.34.7 九項檢查（schema / 依賴環 / 事件環 / 權限 / migration / 路由 / i18n / 台灣合規 / core 版本）
+- **台灣合規**：MIG 4.0 電子發票、財政部 VAT checksum、7 天作廢期限、個資稽核（audit-log 強制 log-only）
+- **事件驅動**：EventBus with depth=5 cascade guard，log-only 模組禁止 emit
+- **8 Demo 全綠**：Admin CRUD / 行銷表單 / 自動化 / 會員 / 電商 / 預約 / 內容 / Ops
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 快速開始
 
-## Learning Laravel
+```bash
+composer install && npm install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+composer run dev
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 固定指令集（Ch.17.2）
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+| 任務 | 指令 |
+|---|---|
+| 安裝依賴 | `composer install && npm install` |
+| 準備環境 | `cp .env.example .env && php artisan key:generate && php artisan migrate` |
+| Pre-flight 檢查 | `php artisan assembler:preflight` |
+| Contract tests | `./vendor/bin/phpunit --testsuite=Contract` |
+| Demo E2E | `./vendor/bin/phpunit --testsuite=E2E` |
+| Lint/Format | `./vendor/bin/pint` |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 模組清單（25 個）
 
-## Laravel Sponsors
+**核心骨架**（Stage 1-4）：core kernel · module-auth · module-rbac-basic · module-crud-pages
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+**獨立模組**（Stage 5-11）：file-upload · export-csv · seo-basic · tracking-slots · i18n · content · faq
 
-### Premium Partners
+**業務模組**（Stage 12-21）：dashboard · settings · form · notification-email · notification-line · message-log · workflow-basic · form-builder · import-csv · notification-inapp
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+**高複雜度模組**（Stage 22-25）：commerce · booking · invoice · audit-log
 
-## Contributing
+## Demo（8 個）
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| # | Demo | 模組組合 | DoD |
+|---|---|---|---|
+| A | Admin CRUD | auth + rbac + crud-pages + file-upload + export-csv | 登入 → CRUD → 上傳 → 匯出 |
+| B | Marketing Form | form + settings + seo + tracking + email | 瀏覽 → 送出 → 後台改設定即時反映 |
+| C | Automation | form-builder + email + line + message-log + workflow | 配置 → 提交 → 通知追蹤 |
+| D | Member Portal | auth + crud-pages + file-upload | 註冊 → 登入 → 改個資/密碼 |
+| E | E-commerce | commerce + auth + crud-pages + invoice | 加購 → 結帳 → 付款 → 自動開發票 |
+| F | Booking | booking + auth + email | 選時段 → 下個人無法再選 |
+| G | Content | content + seo + settings | 發布 → 前台可讀 → 下架即隱藏 |
+| H | Admin Ops | audit-log + message-log | 管理員可查紀錄；無權限被擋 |
 
-## Code of Conduct
+## CI 閘門
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+`main` push / PR 觸發 4 job 串行：
 
-## Security Vulnerabilities
+1. `validate-manifests` — assembler pre-flight（9 項檢查）
+2. `lint` — Pint dry-run
+3. `contract-tests` — 346 contract tests
+4. `e2e-demos` — 12 E2E tests
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+任一失敗即 block PR。
 
-## License
+## Tech Debt
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+見 `PROJECT_STATE.md`：`HandleInertiaRequests::share()` 未整合 / Mail::send 未改 queue / LINE HMAC placeholder / preflight source-scan 深化等。
+
+## 文件
+
+- `spec/full-spec.md` — 238 FR 完整規格書
+- `PROJECT_STATE.md` — 交付狀態快照
+- `meta-review-*.md` — 7 次階段回顧報告
+- `schemas/module.schema.json` — module.json JSON Schema draft-07

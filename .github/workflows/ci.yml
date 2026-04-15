@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-manifests:
+    name: Validate module.json (Ch.30.1 + Ch.34.7 pre-flight)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run Assembler pre-flight (all 9 Ch.34.7 checks)
+        run: php artisan assembler:preflight --json
+
+  lint:
+    name: Lint & Format (Pint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run Pint (dry-run, fails on drift)
+        run: ./vendor/bin/pint --test
+
+  contract-tests:
+    name: Contract tests (spec Ch.12)
+    runs-on: ubuntu-latest
+    needs: [validate-manifests]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: sqlite3, pdo_sqlite
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Copy env
+        run: cp .env.example .env && php artisan key:generate
+
+      - name: Run contract tests
+        run: ./vendor/bin/phpunit --testsuite=Contract
+
+  e2e-demos:
+    name: Demo E2E (Ch.14 — 8 demos)
+    runs-on: ubuntu-latest
+    needs: [contract-tests]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: sqlite3, pdo_sqlite
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Copy env
+        run: cp .env.example .env && php artisan key:generate
+
+      - name: Run E2E suite
+        run: ./vendor/bin/phpunit --testsuite=E2E
+
+      - name: Upload test artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failure-logs
+          path: |
+            storage/logs
+            storage/framework/testing
+          retention-days: 7

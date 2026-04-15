@@ -2,24 +2,15 @@
 
 ## 當前階段
 
-**Stage 25 Codex 修復完成。Loop PAUSED — 使用者暫停（訂閱額度接近上限）。**
+**✅ ALL 34 STAGES COMPLETE — 交付完成**
 
-下一步（恢復後）：
-1. Meta-Review 7 carry-over：
-   - notification-inapp 補 `order.paid` / `booking.created` listens
-   - 建立 `schemas/module.schema.json`（module.json JSON Schema）
-2. Stage 26（Opus）：Assembler pre-flight CLI — `php artisan assembler:preflight`，9 項 Ch.34.7 檢查 + structured JSON + exit codes + tests
+- 25 個模組 + Assembler CLI + 8 個 Demo + CI pipeline + README
+- 346 contract tests + 12 E2E tests = **358 / 358 passing**
+- Pre-flight clean on 24 installed modules
 
-## 🟡 暫停原因
+## 完成時間線（34 Stages + 7 Meta-Reviews）
 
-使用者手動暫停（額度管理）。恢復時：
-- `codex exec --full-auto "reply: ok"` 驗 Codex 可用
-- `./vendor/bin/phpunit --testsuite=Contract` 驗全綠
-- 貼原 loop prompt 或說「繼續 Stage 26」
-
-## 已完成：25 個 Stage + 7 個 Meta-Review
-
-| Stage | 模組 | 實作者 |
+| Stage | 模組/產物 | 實作者 |
 |---|---|---|
 | 1 | Core Kernel | Opus |
 | 2 | module-auth | Opus |
@@ -45,69 +36,74 @@
 | 22 | module-commerce | Opus |
 | 23 | module-booking | Opus |
 | 24 | module-invoice | Opus |
-| 25 | module-audit-log | Sonnet + Codex 修復 |
+| 25 | module-audit-log | Sonnet + Codex fix |
+| 26 | Assembler pre-flight CLI (9-check) | Opus + Codex fix |
+| 27 | Demo A — Admin CRUD | Opus |
+| 28 | Demo B — Marketing + Form | Sonnet |
+| 29 | Demo C — Automation | Sonnet |
+| 30 | Demo D — Member Portal | Sonnet |
+| 31 | Demo E — E-commerce | Opus |
+| 32 | Demo F — Booking | Opus |
+| 33 | Demo G/H — Content + Admin Ops | Sonnet |
+| 34 | CI pipeline + README | Opus |
 
-**Meta-Reviews**: 1 (8/10), 2 (8/10), 3 (7/10), 4 (7/10), 5 (6/10), 6 (5/10), 7 (7/10)
+**Meta-Reviews**：1 (8/10), 2 (8/10), 3 (7/10), 4 (7/10), 5 (6/10), 6 (5/10), 7 (7/10)
 
-## 測試狀態（最後驗證 — Stage 25 post-Codex-fix）
+## 測試狀態
+
 ```
-./vendor/bin/phpunit --testsuite=Contract --filter=AuditLog
-OK — Tests: 13, Assertions: 36
+Contract: 346 / 346 OK
+E2E:       12 /  12 OK
+────────────────────
+Total:    358 / 358 ✅
 ```
-全套累計 ~332 tests 綠燈。
 
-## Stage 25 Codex 修復（commit acc8a56）
+Pre-flight：24 modules scanned → PRE-FLIGHT PASSED ✅
 
-- `AuditRecorder::resolveAction()` transitions 優先於 `.updated` suffix（settings.updated → transition）
-- `boundChanges()`：200 key 上限、string 500 字截斷、password/token/secret redact
-- ServiceProvider + module.json 補齊 listens：resource.status_changed、role.*、order.created、user.profile_updated、user.personal_data_exported、form.*、file.*
-- `/api/audit-log` 路由加上（與 /admin/audit-log 並列）
-- 測試 `test_action_derived_correctly_for_all_types` settings.updated 期望改為 transition
+## 交付清單
 
-## 剩餘 Stage（9 個）
+- `modules/module-*/` — 25 個模組（每個含 module.json + migrations + contract tests）
+- `demos/demo-*/` — 8 個 Demo（E2E acceptance tests 對齊 Ch.14 DoD）
+- `app/Core/` — 共享核心（EventBus / ModuleRegistry / ApiResponse / QueryFilter / DomainException / AssemblerPreflight）
+- `app/Console/Commands/AssemblerPreflightCommand.php` — `php artisan assembler:preflight`
+- `schemas/module.schema.json` — module.json JSON Schema draft-07
+- `.github/workflows/ci.yml` — CI pipeline（4 jobs）
+- `spec/full-spec.md` — 238 FR 規格書（source of truth）
+- `meta-review-1..7.md` — 階段回顧報告
 
-| # | 模組 | 指派 |
-|---|---|---|
-| 26 | Assembler pre-flight CLI（Ch.34.7） | **Opus** |
-| 27 | Demo A: Admin CRUD | Opus |
-| 28 | Demo B: Marketing + Form | Sonnet |
-| 29 | Demo C: Automation | Sonnet |
-| 30 | Demo D: Member Portal | Sonnet |
-| 31 | Demo E: E-commerce | Opus |
-| 32 | Demo F: Booking | Opus |
-| 33 | Demo G/H: Content + Ops | Sonnet |
-| 34 | CI pipeline + README + 交付 | Opus |
+## 累積 Tech Debt（延後交付）
 
-## 累積 Tech Debt
+未阻擋核心 DoD，可在未來迭代處理：
 
-- TECH-INERTIA-01: `HandleInertiaRequests::share()` 整合（seo/tracking/settings/locale）— 7 次 meta-review 跟催未補
-- TECH-EMAIL-QUEUE-01: Mail::send 未改 queue
-- TECH-FORMBLD-SPEC: form_builder.* vs spec form.* 命名 drift
-- TECH-IMPORT-XLSX: xlsx 解析未實作
-- TECH-WORKFLOW-GUARD: guards/side_effects 執行器未實作
-- TECH-LINE-HMAC: LINE webhook HMAC 仍為 placeholder
-- TECH-PREFLIGHT-SCAN: ModuleRegistry 未 source-scan 驗證 emits 宣告
-- TECH-CASCADE-DEPTH: EventBus depth=5 僅硬編碼，無測試保護
-
-（詳細 carry-over 見 meta-review-1..7.md）
+- **TECH-INERTIA-01**：`HandleInertiaRequests::share()` 整合（seo/tracking/settings/locale）
+- **TECH-EMAIL-QUEUE-01**：Mail::send 未改 queued
+- **TECH-FORMBLD-SPEC**：form_builder.* vs spec form.* 命名 drift
+- **TECH-IMPORT-XLSX**：xlsx 解析未實作
+- **TECH-WORKFLOW-GUARD**：guards/side_effects 執行器未實作
+- **TECH-LINE-HMAC**：LINE webhook HMAC 仍為 placeholder
+- **TECH-PREFLIGHT-PROJECTCONFIG**：preflight 未讀 `project.config.json`（CLI flag 替代）
+- **TECH-PREFLIGHT-PDPA**：個資模組判定用硬編碼 allowlist
+- **TECH-PREFLIGHT-MIGRATION-DEEP**：未偵測 `Schema::table()` 擴充 + column/index 衝突
+- **TECH-CASCADE-DEPTH**：EventBus depth=5 無專門測試保護
+- 40+ 條各 Stage 的 UI / 進階功能 carry-over（詳見 meta-review-\*.md）
 
 ## Git 狀態
 
 - Branch: main
-- Last: `acc8a56 fix(module-audit-log): address Codex review`
+- Total: ~60 commits（每 stage 2-3 commit）
+- Last: Stage 34（CI + README）
 
-## 恢復步驟
+## 恢復／繼續工作
 
 ```bash
-# 1. 確認 Codex
-codex exec --full-auto "reply: ok"
-
-# 2. 確認 tests 還綠
+composer install
+cp .env.example .env && php artisan key:generate
+touch database/database.sqlite && php artisan migrate
 ./vendor/bin/phpunit --testsuite=Contract
-
-# 3. 跟 Claude 說「繼續」或貼原 loop prompt
+./vendor/bin/phpunit --testsuite=E2E
+php artisan assembler:preflight
 ```
 
 ---
 
-**暫停時間**：Stage 25 Codex fix commit 之後（user pause for quota management）
+**完成時間**：Stage 34 (2026-04-15, 全套交付)
