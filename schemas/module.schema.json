@@ -86,7 +86,8 @@
           "path": {"type": "string", "pattern": "^/"},
           "permission": {"type": "string"},
           "icon": {"type": "string"},
-          "order": {"type": "integer"}
+          "order": {"type": "integer"},
+          "note": {"type": "string", "description": "Free-form note for assembler/reviewers."}
         }
       }
     },
