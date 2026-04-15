@@ -281,11 +281,11 @@ function interactive_select(array $catalog, array $presets): array
     out("=== Interactive module selection ===\n");
 
     if (! empty($presets)) {
-        out('Presets (pick a preset to skip selection):');
+        out('Presets (enter preset name to skip manual selection, or Enter for checklist):');
         foreach ($presets as $name => $p) {
             out("  [{$name}]  {$p['description']}");
         }
-        $choice = ask("Preset name, or press Enter to choose manually", '');
+        $choice = ask('Preset name, or press Enter for checklist', '');
         if ($choice !== '' && isset($presets[$choice])) {
             return $presets[$choice]['modules'];
         }
@@ -293,17 +293,117 @@ function interactive_select(array $catalog, array $presets): array
 
     ksort($catalog);
 
-    out("\nSelect modules one by one. Required deps will be pulled in automatically.\n");
+    return checklist_tui($catalog);
+}
+
+/**
+ * Real multi-select checklist TUI.
+ *   ↑ / ↓ / j / k        move cursor
+ *   space                toggle current
+ *   a                    select all / none
+ *   d                    auto-select deps of checked items
+ *   enter                confirm
+ *   q / ctrl-c           abort
+ */
+function checklist_tui(array $catalog): array
+{
+    $items = array_keys($catalog);
+    $checked = array_fill_keys($items, false);
+    $cursor = 0;
+    $status = 'space=toggle  a=all  d=deps  enter=confirm  q=abort';
+
+    if (! function_exists('system')) {
+        die_with('checklist requires system() — use --modules=... or --preset=... instead');
+    }
+    // Put TTY in cbreak mode
+    $saved = shell_exec('stty -g 2>/dev/null');
+    if (! $saved) {
+        err('No TTY detected — falling back to Y/N per module. Pipe this command through a real terminal or pass --modules=...');
+
+        return linear_fallback_select($catalog);
+    }
+    system('stty -icanon -echo min 1 time 0');
+
+    try {
+        while (true) {
+            // Redraw
+            fwrite(STDOUT, "\033[2J\033[H"); // clear
+            fwrite(STDOUT, "Select modules (deps will be resolved after confirmation)\n");
+            fwrite(STDOUT, str_repeat('─', 60)."\n");
+            $checkedCount = count(array_filter($checked));
+            fwrite(STDOUT, "  {$checkedCount} / ".count($items)." selected\n\n");
+
+            foreach ($items as $i => $code) {
+                $mark = $checked[$code] ? '[x]' : '[ ]';
+                $arrow = ($i === $cursor) ? '›' : ' ';
+                $deps = empty($catalog[$code]['depends']) ? '' : '  → '.implode(', ', $catalog[$code]['depends']);
+                $line = sprintf("%s %s %-30s v%-6s%s", $arrow, $mark, $code, $catalog[$code]['version'], $deps);
+                if ($i === $cursor) {
+                    $line = "\033[7m{$line}\033[0m";
+                }
+                fwrite(STDOUT, $line."\n");
+            }
+            fwrite(STDOUT, "\n".str_repeat('─', 60)."\n");
+            fwrite(STDOUT, $status."\n");
+
+            $ch = fread(STDIN, 3);
+            // Arrow keys arrive as \x1b[A (up) / \x1b[B (down)
+            if ($ch === "\x1b[A" || $ch === 'k') {
+                $cursor = max(0, $cursor - 1);
+            } elseif ($ch === "\x1b[B" || $ch === 'j') {
+                $cursor = min(count($items) - 1, $cursor + 1);
+            } elseif ($ch === ' ') {
+                $checked[$items[$cursor]] = ! $checked[$items[$cursor]];
+            } elseif ($ch === 'a') {
+                $allOn = ! in_array(false, $checked, true);
+                foreach ($items as $code) {
+                    $checked[$code] = ! $allOn;
+                }
+            } elseif ($ch === 'd') {
+                $sel = array_keys(array_filter($checked));
+                if (! empty($sel)) {
+                    try {
+                        $expanded = resolve_deps($sel, $catalog);
+                        foreach ($expanded as $code) {
+                            $checked[$code] = true;
+                        }
+                        $status = 'deps resolved (+'.(count($expanded) - count($sel)).')  space/a/d  enter=confirm  q=abort';
+                    } catch (Throwable $e) {
+                        $status = 'dep error: '.$e->getMessage();
+                    }
+                }
+            } elseif ($ch === "\n" || $ch === "\r") {
+                $sel = array_keys(array_filter($checked));
+                if (! empty($sel)) {
+                    break;
+                }
+                $status = 'ERROR: nothing selected — press space to tick modules';
+            } elseif ($ch === 'q' || $ch === "\x03") {
+                $sel = null;
+                break;
+            }
+        }
+    } finally {
+        system('stty '.escapeshellarg(trim($saved)));
+        fwrite(STDOUT, "\033[2J\033[H");
+    }
+
+    if ($sel === null) {
+        die_with('Aborted by user.', 0);
+    }
+
+    return $sel;
+}
+
+/** Fallback for non-TTY environments (e.g. piped stdin in CI). */
+function linear_fallback_select(array $catalog): array
+{
     $selected = [];
     foreach ($catalog as $code => $m) {
         $deps = empty($m['depends']) ? '' : ' (needs: '.implode(', ', $m['depends']).')';
-        if (ask_yn("  Include {$code}?{$deps}", false)) {
+        if (ask_yn("Include {$code}?{$deps}", false)) {
             $selected[] = $code;
         }
-    }
-
-    if (empty($selected)) {
-        die_with('No modules selected — aborting.', 0);
     }
 
     return $selected;
@@ -317,8 +417,19 @@ function build_project(string $target, array $modules, array $catalog): void
     @mkdir($target, 0777, true);
 
     // 1. Copy Laravel skeleton + shared kernel
-    $skeletonExcludes = ['modules', 'demos', 'node_modules', 'vendor', 'tests', '.git', 'meta-review-1.md', 'meta-review-2.md', 'meta-review-3.md', 'meta-review-4.md', 'meta-review-5.md', 'meta-review-6.md', 'meta-review-7.md', 'IMPLEMENTATION_PLAN.md', 'PROJECT_STATE.md', 'assembler', 'composer.lock'];
+    $skeletonExcludes = ['modules', 'demos', 'node_modules', 'vendor', 'tests', '.git', 'meta-review-1.md', 'meta-review-2.md', 'meta-review-3.md', 'meta-review-4.md', 'meta-review-5.md', 'meta-review-6.md', 'meta-review-7.md', 'IMPLEMENTATION_PLAN.md', 'PROJECT_STATE.md', 'assembler', 'composer.lock', 'spec'];
     rcopy(REGISTRY_ROOT, $target, $skeletonExcludes);
+    // Strip any framework caches accidentally carried over from the registry
+    foreach (['storage/framework/views', 'storage/framework/cache', 'storage/logs'] as $cachePath) {
+        $full = $target.'/'.$cachePath;
+        if (is_dir($full)) {
+            foreach (glob($full.'/*') as $f) {
+                if (is_file($f) && basename($f) !== '.gitignore') {
+                    @unlink($f);
+                }
+            }
+        }
+    }
 
     // keep the two top-level files that matter
     if (! is_file($target.'/.env.example')) {
