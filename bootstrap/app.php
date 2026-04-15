@@ -33,6 +33,16 @@ return Application::configure(basePath: dirname(__DIR__))
         // each module's service provider) have no session → session login
         // never works → user is forever bounced back to /login.
         $middleware->statefulApi();
+
+        // Direct browser navigations (address-bar typing, bookmarks) send
+        // neither Referer nor Origin, so Sanctum's stateful detection
+        // returns false and the session is skipped. This prepends a
+        // middleware that synthesizes a same-origin Referer for browser
+        // HTML requests without bearer tokens, so session auth works
+        // whether the user clicks a link or types the URL.
+        $middleware->api(prepend: [
+            \App\Http\Middleware\AcceptDirectBrowserNavigation::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (DomainException $e, $request) {
