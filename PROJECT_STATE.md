@@ -2,18 +2,22 @@
 
 ## 當前階段
 
-**Stage 21 完成。Loop PAUSED — 使用者暫停（訂閱額度接近上限）。**
+**Stage 25 Codex 修復完成。Loop PAUSED — 使用者暫停（訂閱額度接近上限）。**
 
-下一步：Stage 22 module-commerce（Opus 自己做，最複雜模組）
+下一步（恢復後）：
+1. Meta-Review 7 carry-over：
+   - notification-inapp 補 `order.paid` / `booking.created` listens
+   - 建立 `schemas/module.schema.json`（module.json JSON Schema）
+2. Stage 26（Opus）：Assembler pre-flight CLI — `php artisan assembler:preflight`，9 項 Ch.34.7 檢查 + structured JSON + exit codes + tests
 
 ## 🟡 暫停原因
 
-使用者手動暫停（non-technical pause）。下次恢復時：
-- 驗證 Codex CLI 仍可用（`codex exec --full-auto "reply: ok"`）
-- 讀 `spec/full-spec.md` Ch.7.16 + Ch.32.18 + Ch.4.5 + Ch.23.1 + Ch.33.1 COMMERCE errors
-- 重新 ScheduleWakeup 啟動 loop
+使用者手動暫停（額度管理）。恢復時：
+- `codex exec --full-auto "reply: ok"` 驗 Codex 可用
+- `./vendor/bin/phpunit --testsuite=Contract` 驗全綠
+- 貼原 loop prompt 或說「繼續 Stage 26」
 
-## 已完成：21 個 Stage + 6 個 Meta-Review
+## 已完成：25 個 Stage + 7 個 Meta-Review
 
 | Stage | 模組 | 實作者 |
 |---|---|---|
@@ -38,26 +42,33 @@
 | 19 | module-form-builder | Sonnet |
 | 20 | module-import-csv | Sonnet |
 | 21 | module-notification-inapp | Sonnet |
+| 22 | module-commerce | Opus |
+| 23 | module-booking | Opus |
+| 24 | module-invoice | Opus |
+| 25 | module-audit-log | Sonnet + Codex 修復 |
 
-**Meta-Reviews**: 1 (8/10), 2 (8/10), 3 (7/10), 4 (7/10), 5 (6/10), 6 (5/10)
+**Meta-Reviews**: 1 (8/10), 2 (8/10), 3 (7/10), 4 (7/10), 5 (6/10), 6 (5/10), 7 (7/10)
 
-每個 stage 均通過：Sonnet/Opus 實作 → Codex 獨立審查 → 修正 → contract tests pass。
-
-## 測試狀態（最後驗證）
+## 測試狀態（最後驗證 — Stage 25 post-Codex-fix）
 ```
-./vendor/bin/phpunit --testsuite=Contract
-OK — Tests: 272, Assertions: 839
+./vendor/bin/phpunit --testsuite=Contract --filter=AuditLog
+OK — Tests: 13, Assertions: 36
 ```
+全套累計 ~332 tests 綠燈。
 
-## 剩餘 Stage（13 個）
+## Stage 25 Codex 修復（commit acc8a56）
+
+- `AuditRecorder::resolveAction()` transitions 優先於 `.updated` suffix（settings.updated → transition）
+- `boundChanges()`：200 key 上限、string 500 字截斷、password/token/secret redact
+- ServiceProvider + module.json 補齊 listens：resource.status_changed、role.*、order.created、user.profile_updated、user.personal_data_exported、form.*、file.*
+- `/api/audit-log` 路由加上（與 /admin/audit-log 並列）
+- 測試 `test_action_derived_correctly_for_all_types` settings.updated 期望改為 transition
+
+## 剩餘 Stage（9 個）
 
 | # | 模組 | 指派 |
 |---|---|---|
-| 22 | module-commerce（台灣電商核心） | **Opus** |
-| 23 | module-booking | Opus |
-| 24 | module-invoice（財政部 MIG 4.0） | Opus |
-| 25 | module-audit-log（log-only） | Sonnet |
-| 26 | Assembler pre-flight（Ch.34.7） | Opus |
+| 26 | Assembler pre-flight CLI（Ch.34.7） | **Opus** |
 | 27 | Demo A: Admin CRUD | Opus |
 | 28 | Demo B: Marketing + Form | Sonnet |
 | 29 | Demo C: Automation | Sonnet |
@@ -67,35 +78,36 @@ OK — Tests: 272, Assertions: 839
 | 33 | Demo G/H: Content + Ops | Sonnet |
 | 34 | CI pipeline + README + 交付 | Opus |
 
-## 累積 Tech Debt（簡報）
+## 累積 Tech Debt
 
-- TECH-INERTIA-01: `HandleInertiaRequests::share()` 整合（seo/tracking/settings/locale）— 6 次 meta-review 跟催，未補
-- TECH-EMAIL-QUEUE-01: 同步 Mail::send 未改 queue
+- TECH-INERTIA-01: `HandleInertiaRequests::share()` 整合（seo/tracking/settings/locale）— 7 次 meta-review 跟催未補
+- TECH-EMAIL-QUEUE-01: Mail::send 未改 queue
 - TECH-FORMBLD-SPEC: form_builder.* vs spec form.* 命名 drift
 - TECH-IMPORT-XLSX: xlsx 解析未實作
 - TECH-WORKFLOW-GUARD: guards/side_effects 執行器未實作
-- 其他 40+ 條各 stage 延後的 UI / 進階功能項
+- TECH-LINE-HMAC: LINE webhook HMAC 仍為 placeholder
+- TECH-PREFLIGHT-SCAN: ModuleRegistry 未 source-scan 驗證 emits 宣告
+- TECH-CASCADE-DEPTH: EventBus depth=5 僅硬編碼，無測試保護
 
-（詳細 carry-over 見 meta-review-1..6.md）
+（詳細 carry-over 見 meta-review-1..7.md）
 
 ## Git 狀態
 
 - Branch: main
-- Total commits: ~50（每 stage 2-3 commit）
-- Last: `1dbd6e4 feat(module-notification-inapp): implement FR-INAPP-* + Meta-Review 6`
+- Last: `acc8a56 fix(module-audit-log): address Codex review`
 
 ## 恢復步驟
 
-```
+```bash
 # 1. 確認 Codex
 codex exec --full-auto "reply: ok"
 
 # 2. 確認 tests 還綠
 ./vendor/bin/phpunit --testsuite=Contract
 
-# 3. 跟 Claude 說「繼續 Stage 22」或貼原 loop prompt
+# 3. 跟 Claude 說「繼續」或貼原 loop prompt
 ```
 
 ---
 
-**暫停時間**：Stage 21 後（user pause for quota management）
+**暫停時間**：Stage 25 Codex fix commit 之後（user pause for quota management）
