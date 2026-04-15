@@ -103,7 +103,7 @@ class AuditLogModuleTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['event_name' => 'resource.updated', 'action' => 'update']);
         $this->assertDatabaseHas('audit_logs', ['event_name' => 'resource.deleted', 'action' => 'delete']);
         $this->assertDatabaseHas('audit_logs', ['event_name' => 'order.paid',       'action' => 'transition']);
-        $this->assertDatabaseHas('audit_logs', ['event_name' => 'settings.updated', 'action' => 'update']);
+        $this->assertDatabaseHas('audit_logs', ['event_name' => 'settings.updated', 'action' => 'transition']);
     }
 
     // ------------------------------------------------------------------

@@ -48,6 +48,12 @@ class AuditRecorder
             'settings.updated',
         ];
 
+        // Transitions must win over suffix rules — e.g. settings.updated is
+        // a transition in the spec, not a generic update.
+        if (in_array($eventName, $transitions, true)) {
+            return 'transition';
+        }
+
         if (str_ends_with($eventName, '.created') || str_ends_with($eventName, '.registered')) {
             return 'create';
         }
@@ -60,7 +66,7 @@ class AuditRecorder
             return 'delete';
         }
 
-        if (in_array($eventName, $transitions, true)) {
+        if (str_ends_with($eventName, '.transition') || str_ends_with($eventName, '.transitioned')) {
             return 'transition';
         }
 
@@ -85,7 +91,7 @@ class AuditRecorder
     private function resolveChanges(array $payload): ?array
     {
         if (isset($payload['changes']) && is_array($payload['changes'])) {
-            return $payload['changes'];
+            return $this->boundChanges($payload['changes']);
         }
 
         // Store a trimmed snapshot — drop large blobs
@@ -95,6 +101,38 @@ class AuditRecorder
             return null;
         }
 
-        return ['payload' => $trimmed];
+        return ['payload' => $this->boundChanges($trimmed)];
+    }
+
+    /**
+     * Bound arbitrary change maps so audit rows stay small:
+     *   - cap to first 200 keys
+     *   - truncate scalar strings to 500 chars
+     *   - redact obvious secrets
+     */
+    private function boundChanges(array $data): array
+    {
+        $redactKeys = ['password', 'token', 'secret', 'api_key', 'authorization'];
+        $out = [];
+        $i = 0;
+        foreach ($data as $k => $v) {
+            if ($i++ >= 200) {
+                $out['_truncated'] = true;
+                break;
+            }
+            if (is_string($k) && in_array(strtolower($k), $redactKeys, true)) {
+                $out[$k] = '***';
+                continue;
+            }
+            if (is_string($v) && mb_strlen($v) > 500) {
+                $out[$k] = mb_substr($v, 0, 500).'…';
+            } elseif (is_array($v)) {
+                $out[$k] = $this->boundChanges($v);
+            } else {
+                $out[$k] = $v;
+            }
+        }
+
+        return $out;
     }
 }
