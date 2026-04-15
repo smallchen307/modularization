@@ -1,0 +1,12 @@
+{
+  "description": "Automation — 動態表單 + 通知追蹤 + 工作流",
+  "modules": [
+    "module-auth",
+    "module-rbac-basic",
+    "module-form-builder",
+    "module-notification-email",
+    "module-notification-line",
+    "module-message-log",
+    "module-workflow-basic"
+  ]
+}

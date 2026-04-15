@@ -1,0 +1,9 @@
+{
+  "description": "Booking — 預約系統（服務 / 提供者 / 時段鎖定）+ Email 通知",
+  "modules": [
+    "module-auth",
+    "module-rbac-basic",
+    "module-booking",
+    "module-notification-email"
+  ]
+}

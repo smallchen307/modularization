@@ -1,0 +1,11 @@
+{
+  "description": "E-commerce — 購物車 / 結帳 / 金流 / 自動開發票（台灣 MIG 4.0）",
+  "modules": [
+    "module-auth",
+    "module-rbac-basic",
+    "module-crud-pages",
+    "module-commerce",
+    "module-invoice",
+    "module-audit-log"
+  ]
+}

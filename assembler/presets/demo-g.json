@@ -1,0 +1,10 @@
+{
+  "description": "Content Publishing — 文章 / SEO / 後台設定",
+  "modules": [
+    "module-auth",
+    "module-rbac-basic",
+    "module-content",
+    "module-seo-basic",
+    "module-settings"
+  ]
+}

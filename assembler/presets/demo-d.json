@@ -1,0 +1,9 @@
+{
+  "description": "Member Portal — 會員註冊 / 個人資料 / 密碼管理",
+  "modules": [
+    "module-auth",
+    "module-rbac-basic",
+    "module-crud-pages",
+    "module-file-upload"
+  ]
+}

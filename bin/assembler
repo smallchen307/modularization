@@ -1,0 +1,501 @@
+#!/usr/bin/env php
+<?php
+/**
+ * Project Assembler — generate a new Laravel project containing only the
+ * modules you pick (plus their transitive dependencies).
+ *
+ * This repo is the MODULE REGISTRY. The assembler READS `modules/*&#47;module.json`,
+ * resolves your selection, and COPIES a fresh project to <target>.
+ *
+ *   ./bin/assembler new <target>                       # interactive
+ *   ./bin/assembler new <target> --preset=demo-e
+ *   ./bin/assembler new <target> --modules=auth,commerce,invoice
+ *   ./bin/assembler new <target> --modules=... --no-install --non-interactive
+ *   ./bin/assembler list
+ *   ./bin/assembler presets
+ *   ./bin/assembler describe <module-code>
+ */
+
+declare(strict_types=1);
+
+const REGISTRY_ROOT = __DIR__.'/..';
+
+// ---------- helpers ----------
+
+function out(string $s = ''): void { fwrite(STDOUT, $s."\n"); }
+function err(string $s): void { fwrite(STDERR, $s."\n"); }
+function die_with(string $msg, int $code = 1): never { err($msg); exit($code); }
+
+function ask(string $prompt, ?string $default = null): string
+{
+    fwrite(STDOUT, $prompt.($default !== null ? " [{$default}]" : '').': ');
+    $in = trim((string) fgets(STDIN));
+
+    return $in === '' && $default !== null ? $default : $in;
+}
+
+function ask_yn(string $prompt, bool $default = false): bool
+{
+    $answer = strtolower(ask($prompt.' (y/n)', $default ? 'y' : 'n'));
+
+    return in_array($answer, ['y', 'yes', '1', 'true'], true);
+}
+
+function rcopy(string $src, string $dst, array $exclude = []): void
+{
+    if (! is_dir($src)) {
+        die_with("Source missing: {$src}");
+    }
+    @mkdir($dst, 0777, true);
+    foreach (new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::SELF_FIRST,
+    ) as $item) {
+        $rel = substr($item->getPathname(), strlen($src) + 1);
+        $relTop = strtok($rel, DIRECTORY_SEPARATOR);
+        if (in_array($relTop, $exclude, true)) {
+            continue;
+        }
+        $target = $dst.'/'.$rel;
+        if ($item->isDir()) {
+            @mkdir($target, 0777, true);
+        } else {
+            @mkdir(dirname($target), 0777, true);
+            copy($item->getPathname(), $target);
+        }
+    }
+}
+
+// ---------- catalog + resolver ----------
+
+function load_catalog(): array
+{
+    $catalog = [];
+    foreach (glob(REGISTRY_ROOT.'/modules/*/module.json') as $path) {
+        $m = json_decode(file_get_contents($path), true);
+        $m['__dir__'] = dirname($path);
+        $catalog[$m['code']] = $m;
+    }
+
+    return $catalog;
+}
+
+function load_presets(): array
+{
+    $presets = [];
+    foreach (glob(__DIR__.'/../assembler/presets/*.json') as $path) {
+        $name = basename($path, '.json');
+        $presets[$name] = json_decode(file_get_contents($path), true);
+    }
+
+    return $presets;
+}
+
+/** Given requested modules, return full set in topological order. */
+function resolve_deps(array $requested, array $catalog): array
+{
+    $resolved = [];
+    $visiting = [];
+
+    $visit = function (string $code) use (&$visit, &$resolved, &$visiting, $catalog) {
+        if (isset($resolved[$code])) {
+            return;
+        }
+        if (isset($visiting[$code])) {
+            die_with("Circular dependency: {$code} (chain: ".implode(' → ', array_keys($visiting)).")");
+        }
+        if (! isset($catalog[$code])) {
+            die_with("Unknown module: {$code}. Try `./bin/assembler list`.");
+        }
+        $visiting[$code] = true;
+        foreach ($catalog[$code]['depends'] ?? [] as $dep) {
+            $visit($dep);
+        }
+        unset($visiting[$code]);
+        $resolved[$code] = true;
+    };
+
+    foreach ($requested as $code) {
+        $visit($code);
+    }
+
+    return array_keys($resolved);
+}
+
+/** Convert module-foo-bar → FooBar for PSR-4 namespace reconstruction. */
+function studly(string $code): string
+{
+    $trimmed = preg_replace('/^module-/', '', $code);
+
+    return str_replace(' ', '', ucwords(str_replace(['-', '_'], ' ', $trimmed)));
+}
+
+/** Read the Modules\* namespace actually used by the module (composer.json source of truth). */
+function psr4_namespace_for(string $code, array $registryComposer): ?string
+{
+    $dirPrefix = "modules/{$code}/src/";
+    foreach ($registryComposer['autoload']['psr-4'] ?? [] as $ns => $path) {
+        if (rtrim($path, '/') === rtrim($dirPrefix, '/')) {
+            return rtrim($ns, '\\');
+        }
+    }
+
+    return null;
+}
+
+function provider_fqn(string $code, string $namespace): string
+{
+    $studly = studly($code);
+    $candidates = [
+        $namespace.'\\'.$studly.'ServiceProvider',
+        // the registry uses short namespaces for some modules (e.g. Inapp, AuditLog) —
+        // derive from composer namespace instead of from code
+    ];
+    $short = substr($namespace, strrpos($namespace, '\\') !== false ? strrpos($namespace, '\\') + 1 : 0);
+    $candidates[] = $namespace.'\\'.$short.'ServiceProvider';
+
+    foreach (array_unique($candidates) as $fqn) {
+        $path = REGISTRY_ROOT.'/modules/'.$code.'/src/'.str_replace($namespace.'\\', '', $fqn).'.php';
+        $path = str_replace('\\', '/', $path);
+        if (is_file($path)) {
+            return $fqn;
+        }
+    }
+
+    // Fallback: grep the directory for any *ServiceProvider.php
+    foreach (glob(REGISTRY_ROOT.'/modules/'.$code.'/src/*ServiceProvider.php') as $file) {
+        $class = basename($file, '.php');
+
+        return $namespace.'\\'.$class;
+    }
+
+    die_with("Cannot locate ServiceProvider for {$code}");
+}
+
+// ---------- commands ----------
+
+function cmd_list(array $catalog): void
+{
+    out('Available modules ('.count($catalog)."):\n");
+    ksort($catalog);
+    foreach ($catalog as $code => $m) {
+        $deps = empty($m['depends']) ? '' : '  ← '.implode(', ', $m['depends']);
+        out(sprintf('  %-32s v%-6s%s', $code, $m['version'], $deps));
+    }
+}
+
+function cmd_presets(array $presets): void
+{
+    if (empty($presets)) {
+        out('(no presets defined)');
+
+        return;
+    }
+    out("Available presets:\n");
+    foreach ($presets as $name => $p) {
+        $mods = count($p['modules'] ?? []);
+        out(sprintf('  %-12s %s  (%d modules)', $name, $p['description'] ?? '', $mods));
+    }
+}
+
+function cmd_describe(array $catalog, string $code): void
+{
+    if (! isset($catalog[$code])) {
+        die_with("Unknown module: {$code}");
+    }
+    $m = $catalog[$code];
+    out("## {$code} v{$m['version']}");
+    out('depends:     '.implode(', ', $m['depends'] ?? []) ?: '(none)');
+    out('optional:    '.implode(', ', $m['optional'] ?? []) ?: '(none)');
+    out('emits:       '.implode(', ', $m['emits'] ?? []) ?: '(none)');
+    out('permissions: '.implode(', ', $m['permissions'] ?? []) ?: '(none)');
+    out('routes:      '.count($m['routes'] ?? []).' route(s)');
+    out('log_only:    '.(($m['log_only'] ?? false) ? 'yes' : 'no'));
+}
+
+function cmd_new(array $args, array $catalog, array $presets): void
+{
+    $target = $args[0] ?? null;
+    if (! $target) {
+        die_with('Usage: ./bin/assembler new <target-dir> [--preset=X|--modules=a,b,c] [--no-install] [--non-interactive]');
+    }
+    $target = rtrim($target, '/');
+    if (is_dir($target) && count(scandir($target)) > 2) {
+        die_with("Target {$target} exists and is not empty.");
+    }
+
+    $flags = parse_flags(array_slice($args, 1));
+    $interactive = ! ($flags['non-interactive'] ?? false);
+    $preset = $flags['preset'] ?? null;
+    $explicit = isset($flags['modules']) ? array_filter(explode(',', $flags['modules'])) : null;
+
+    // Decide which modules
+    if ($preset) {
+        if (! isset($presets[$preset])) {
+            die_with("Unknown preset: {$preset}");
+        }
+        $requested = $presets[$preset]['modules'];
+        out("Using preset '{$preset}': ".implode(', ', $requested));
+    } elseif ($explicit !== null) {
+        $requested = $explicit;
+    } elseif ($interactive) {
+        $requested = interactive_select($catalog, $presets);
+    } else {
+        die_with('No modules selected — pass --modules=... or --preset=... in non-interactive mode.');
+    }
+
+    $ordered = resolve_deps($requested, $catalog);
+    $added = array_values(array_diff($ordered, $requested));
+    if ($added) {
+        out('Auto-added transitive deps: '.implode(', ', $added));
+    }
+
+    // Confirm
+    out("\nWill create project at: {$target}");
+    out('Modules ('.count($ordered).'): '.implode(', ', $ordered));
+    if ($interactive && ! ask_yn('Proceed?', true)) {
+        die_with('Aborted.', 0);
+    }
+
+    build_project($target, $ordered, $catalog);
+
+    if (! ($flags['no-install'] ?? false)) {
+        out("\nRunning composer install in {$target}...");
+        passthru('cd '.escapeshellarg($target).' && composer install --no-interaction 2>&1', $code);
+        if ($code !== 0) {
+            err('composer install failed — you can retry manually.');
+        }
+    }
+
+    out("\n✅ Project ready at {$target}");
+    out("\nNext steps:");
+    out("  cd {$target}");
+    out('  cp .env.example .env && php artisan key:generate');
+    out('  touch database/database.sqlite && php artisan migrate');
+    out('  php artisan assembler:preflight   # verify nothing is missing');
+    out('  php artisan serve');
+}
+
+function interactive_select(array $catalog, array $presets): array
+{
+    out("=== Interactive module selection ===\n");
+
+    if (! empty($presets)) {
+        out('Presets (pick a preset to skip selection):');
+        foreach ($presets as $name => $p) {
+            out("  [{$name}]  {$p['description']}");
+        }
+        $choice = ask("Preset name, or press Enter to choose manually", '');
+        if ($choice !== '' && isset($presets[$choice])) {
+            return $presets[$choice]['modules'];
+        }
+    }
+
+    ksort($catalog);
+
+    out("\nSelect modules one by one. Required deps will be pulled in automatically.\n");
+    $selected = [];
+    foreach ($catalog as $code => $m) {
+        $deps = empty($m['depends']) ? '' : ' (needs: '.implode(', ', $m['depends']).')';
+        if (ask_yn("  Include {$code}?{$deps}", false)) {
+            $selected[] = $code;
+        }
+    }
+
+    if (empty($selected)) {
+        die_with('No modules selected — aborting.', 0);
+    }
+
+    return $selected;
+}
+
+// ---------- project builder ----------
+
+function build_project(string $target, array $modules, array $catalog): void
+{
+    out("\nBuilding project...");
+    @mkdir($target, 0777, true);
+
+    // 1. Copy Laravel skeleton + shared kernel
+    $skeletonExcludes = ['modules', 'demos', 'node_modules', 'vendor', 'tests', '.git', 'meta-review-1.md', 'meta-review-2.md', 'meta-review-3.md', 'meta-review-4.md', 'meta-review-5.md', 'meta-review-6.md', 'meta-review-7.md', 'IMPLEMENTATION_PLAN.md', 'PROJECT_STATE.md', 'assembler', 'composer.lock'];
+    rcopy(REGISTRY_ROOT, $target, $skeletonExcludes);
+
+    // keep the two top-level files that matter
+    if (! is_file($target.'/.env.example')) {
+        copy(REGISTRY_ROOT.'/.env.example', $target.'/.env.example');
+    }
+
+    // strip bin/assembler from the generated project — assembler is a registry-only tool
+    @unlink($target.'/bin/assembler');
+    @rmdir($target.'/bin');
+
+    // 2. Minimal tests dir (the TestCase + phpunit.xml directories must exist)
+    @mkdir($target.'/tests/Contract', 0777, true);
+    @mkdir($target.'/tests/Feature', 0777, true);
+    @mkdir($target.'/tests/Unit', 0777, true);
+    @mkdir($target.'/tests/Smoke', 0777, true);
+    if (is_file(REGISTRY_ROOT.'/tests/TestCase.php')) {
+        copy(REGISTRY_ROOT.'/tests/TestCase.php', $target.'/tests/TestCase.php');
+    }
+
+    // 3. Copy selected modules
+    @mkdir($target.'/modules', 0777, true);
+    foreach ($modules as $code) {
+        rcopy(REGISTRY_ROOT.'/modules/'.$code, $target.'/modules/'.$code);
+    }
+
+    // 4. Rewrite composer.json — filter PSR-4 autoload to selected modules
+    $registryComposer = json_decode(file_get_contents(REGISTRY_ROOT.'/composer.json'), true);
+    $newComposer = $registryComposer;
+    $newComposer['name'] = 'local/'.basename($target);
+    $newComposer['description'] = 'Assembled project ('.count($modules).' modules)';
+
+    $newAutoload = [];
+    $newAutoloadDev = [];
+    foreach ($registryComposer['autoload']['psr-4'] ?? [] as $ns => $path) {
+        if (! str_starts_with($path, 'modules/')) {
+            $newAutoload[$ns] = $path;
+            continue;
+        }
+        foreach ($modules as $code) {
+            if (str_starts_with($path, "modules/{$code}/")) {
+                $newAutoload[$ns] = $path;
+                break;
+            }
+        }
+    }
+    foreach ($registryComposer['autoload-dev']['psr-4'] ?? [] as $ns => $path) {
+        if (! str_starts_with($path, 'modules/')) {
+            $newAutoloadDev[$ns] = $path;
+            continue;
+        }
+        foreach ($modules as $code) {
+            if (str_starts_with($path, "modules/{$code}/")) {
+                $newAutoloadDev[$ns] = $path;
+                break;
+            }
+        }
+    }
+    // Strip Demos\* that belonged to the registry (demos/ isn't copied)
+    foreach (array_keys($newAutoload) as $ns) {
+        if (str_starts_with($ns, 'Demos\\')) {
+            unset($newAutoload[$ns]);
+        }
+    }
+    foreach (array_keys($newAutoloadDev) as $ns) {
+        if (str_starts_with($ns, 'Demos\\')) {
+            unset($newAutoloadDev[$ns]);
+        }
+    }
+
+    $newComposer['autoload']['psr-4'] = $newAutoload;
+    $newComposer['autoload-dev']['psr-4'] = $newAutoloadDev;
+    file_put_contents(
+        $target.'/composer.json',
+        json_encode($newComposer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n",
+    );
+
+    // 5. Rewrite bootstrap/providers.php
+    // module-crud-pages declares a catch-all `/api/{resourceKey}` route — it
+    // MUST register last or it swallows sibling-module routes like /api/cart.
+    $providers = [
+        'App\\Providers\\AppServiceProvider::class',
+        'App\\Providers\\CoreServiceProvider::class',
+    ];
+    $lastList = ['module-crud-pages'];
+    $head = array_values(array_diff($modules, $lastList));
+    $tail = array_values(array_intersect($modules, $lastList));
+    foreach (array_merge($head, $tail) as $code) {
+        $ns = psr4_namespace_for($code, $registryComposer);
+        if (! $ns) {
+            err("Warning: cannot resolve namespace for {$code}");
+            continue;
+        }
+        $fqn = provider_fqn($code, $ns);
+        $providers[] = $fqn.'::class';
+    }
+    $providersBody = "<?php\n\nreturn [\n    ".implode(",\n    ", $providers).",\n];\n";
+    file_put_contents($target.'/bootstrap/providers.php', $providersBody);
+
+    // 6. phpunit.xml — keep contract testsuite, scope only to installed modules
+    $phpunit = file_get_contents(REGISTRY_ROOT.'/phpunit.xml');
+    // remove demos/*/tests directory
+    $phpunit = preg_replace('!\s*<directory>demos/\*/tests</directory>\n!', '', $phpunit);
+    // remove the entire E2E testsuite block since demos/ isn't shipped
+    $phpunit = preg_replace('!\s*<testsuite name="E2E">.*?</testsuite>\n!s', '', $phpunit);
+    file_put_contents($target.'/phpunit.xml', $phpunit);
+
+    // 7. Write a manifest of what was assembled
+    $manifest = [
+        'generated_at' => date('c'),
+        'modules' => $modules,
+        'core_version' => '1.0.0',
+    ];
+    file_put_contents(
+        $target.'/.assembler-manifest.json',
+        json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+    );
+
+    out('  ✓ copied '.count($modules).' modules');
+    out('  ✓ rewrote bootstrap/providers.php ('.count($providers).' providers)');
+    out('  ✓ filtered composer.json autoload');
+    out('  ✓ scoped phpunit.xml to Contract testsuite');
+    out('  ✓ wrote .assembler-manifest.json');
+}
+
+// ---------- CLI entry ----------
+
+function parse_flags(array $argv): array
+{
+    $flags = [];
+    foreach ($argv as $arg) {
+        if (! str_starts_with($arg, '--')) {
+            continue;
+        }
+        $arg = substr($arg, 2);
+        if (str_contains($arg, '=')) {
+            [$k, $v] = explode('=', $arg, 2);
+            $flags[$k] = $v;
+        } else {
+            $flags[$arg] = true;
+        }
+    }
+
+    return $flags;
+}
+
+$argv = $_SERVER['argv'];
+array_shift($argv);
+$command = array_shift($argv) ?? 'help';
+
+// Strip flags so positional args stay positional
+$positional = array_values(array_filter($argv, fn ($a) => ! str_starts_with((string) $a, '--')));
+
+$catalog = load_catalog();
+$presets = load_presets();
+
+switch ($command) {
+    case 'list':
+        cmd_list($catalog);
+        break;
+    case 'presets':
+        cmd_presets($presets);
+        break;
+    case 'describe':
+        cmd_describe($catalog, $positional[0] ?? die_with('Usage: describe <module-code>'));
+        break;
+    case 'new':
+        cmd_new($argv, $catalog, $presets);
+        break;
+    default:
+        out('Project Assembler — generate a new Laravel project from selected modules.');
+        out('');
+        out('Usage:');
+        out('  ./bin/assembler new <target-dir>                       # interactive');
+        out('  ./bin/assembler new <target-dir> --preset=demo-e');
+        out('  ./bin/assembler new <target-dir> --modules=a,b,c');
+        out('  ./bin/assembler new <target-dir> --modules=... --no-install --non-interactive');
+        out('  ./bin/assembler list');
+        out('  ./bin/assembler presets');
+        out('  ./bin/assembler describe <module-code>');
+}

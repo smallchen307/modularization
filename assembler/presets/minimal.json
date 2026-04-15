@@ -1,0 +1,7 @@
+{
+  "description": "Minimal — 只有 auth + rbac，空殼給你自己加模組",
+  "modules": [
+    "module-auth",
+    "module-rbac-basic"
+  ]
+}

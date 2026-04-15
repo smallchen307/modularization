@@ -1,0 +1,12 @@
+{
+  "description": "Marketing + Form — 形象官網 + 聯絡表單",
+  "modules": [
+    "module-auth",
+    "module-rbac-basic",
+    "module-form",
+    "module-notification-email",
+    "module-seo-basic",
+    "module-tracking-slots",
+    "module-settings"
+  ]
+}

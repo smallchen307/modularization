@@ -1,0 +1,10 @@
+{
+  "description": "Admin Ops — 稽核紀錄 / 訊息紀錄 / 系統監控",
+  "modules": [
+    "module-auth",
+    "module-rbac-basic",
+    "module-dashboard",
+    "module-audit-log",
+    "module-message-log"
+  ]
+}

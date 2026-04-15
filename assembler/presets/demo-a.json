@@ -1,0 +1,10 @@
+{
+  "description": "Admin CRUD — 後台資料管理基本盤（有認證/權限/匯入匯出/上傳）",
+  "modules": [
+    "module-auth",
+    "module-rbac-basic",
+    "module-crud-pages",
+    "module-file-upload",
+    "module-export-csv"
+  ]
+}

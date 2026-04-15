@@ -1,8 +1,24 @@
-# Modularization — 台灣接案模板庫
+# Modularization — 台灣接案模組母倉
 
 ![CI](https://github.com/smallchen307/modularization/workflows/CI/badge.svg)
 
-模組化接案骨架，Laravel 11 + Inertia 2 + React 18 + MySQL 8，含 25 個模組與 8 個 Demo。依 `spec/full-spec.md`（34 章 / 238 FRs）實作。
+**這個 repo 是模組母倉（registry），不是應用程式**。要開新客戶專案，用 `./bin/assembler` 選配後產生獨立專案。
+
+```bash
+./bin/assembler list                                     # 看有哪些模組
+./bin/assembler presets                                  # 看預設組合
+./bin/assembler new ../client-foo --preset=demo-e        # 產電商專案
+./bin/assembler new ../client-bar --modules=auth,content,seo-basic,settings
+./bin/assembler new ../client-baz                        # 互動選配
+
+cd ../client-foo
+composer install
+cp .env.example .env && php artisan key:generate
+touch database/database.sqlite && php artisan migrate
+php artisan serve
+```
+
+細節見 [`assembler/README.md`](assembler/README.md)。**不要 clone 整個 repo 當應用**。
 
 ## 架構亮點
 
