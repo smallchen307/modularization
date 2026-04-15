@@ -98,3 +98,20 @@ jobs:
             storage/logs
             storage/framework/testing
           retention-days: 7
+
+  frontend-build:
+    name: Frontend build (Vite 8 + Tailwind 4 + React 19)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: npm install (no legacy flags)
+        run: npm install --no-audit --no-fund
+
+      - name: npm run build
+        run: npm run build

@@ -25,9 +25,10 @@
 
 **v0 預設實作：**
 
-- Backend：Laravel 11（或當前 LTS）
-- Frontend：Inertia + React
-- Styling：Tailwind（不綁特定元件庫）
+- Backend：Laravel 13（PHP 8.3+，2026 baseline；舊版 11/12 不再支援）
+- Frontend：Inertia 3 + React 19
+- Styling：Tailwind 4（CSS-first config，透過 @tailwindcss/vite plugin）
+- Build：Vite 8 + laravel-vite-plugin 3
 - DB：MySQL（預設）
 - Queue/Cache：Redis（僅 ops 版預設）
 - Deploy：Docker Compose（預設）

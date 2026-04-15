@@ -281,9 +281,11 @@ function cmd_new(array $args, array $catalog, array $presets): void
     out("\n✅ Project ready at {$target}");
     out("\nNext steps:");
     out("  cd {$target}");
+    out('  composer install               # if you used --no-install');
+    out('  npm install && npm run build   # frontend (Vite 8 + Tailwind 4 + React 19)');
     out('  cp .env.example .env && php artisan key:generate');
     out('  touch database/database.sqlite && php artisan migrate');
-    out('  php artisan assembler:preflight   # verify nothing is missing');
+    out('  php artisan assembler:preflight   # 9-check verification');
     out('  php artisan serve');
 }
 

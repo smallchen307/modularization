@@ -4,6 +4,9 @@
 
 **這個 repo 是模組母倉（registry），不是應用程式**。要開新客戶專案，用 `./bin/assembler` 選配後產生獨立專案。
 
+**技術基線（2026 baseline）**：Laravel 13.x · PHP 8.3+ · Inertia 3 · React 19 · Tailwind 4 · Vite 8 · PHPUnit 13。
+舊版（Laravel 11 / Tailwind 3 / React 18 / Vite 6）已不再支援，請勿降版。
+
 ```bash
 ./bin/assembler list                                     # 看有哪些模組
 ./bin/assembler presets                                  # 看預設組合

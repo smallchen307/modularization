@@ -1,3 +1,5 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@source "../views/**/*.blade.php";
+@source "./**/*.{js,jsx}";
+@source "../../modules/**/resources/**/*.{jsx,blade.php}";
