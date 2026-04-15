@@ -15,6 +15,9 @@
             <directory>tests/Contract</directory>
             <directory>modules/*/tests/Contract</directory>
         </testsuite>
+        <testsuite name="E2E">
+            <directory>demos/*/tests</directory>
+        </testsuite>
         <testsuite name="Smoke">
             <directory>tests/Smoke</directory>
         </testsuite>

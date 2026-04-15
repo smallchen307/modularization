@@ -52,7 +52,8 @@
             "Modules\\AuditLog\\": "modules/module-audit-log/src/",
             "Modules\\Commerce\\": "modules/module-commerce/src/",
             "Modules\\Booking\\": "modules/module-booking/src/",
-            "Modules\\Invoice\\": "modules/module-invoice/src/"
+            "Modules\\Invoice\\": "modules/module-invoice/src/",
+            "Demos\\DemoAAdminCrud\\": "demos/demo-a-admin-crud/src/"
         }
     },
     "autoload-dev": {
@@ -81,7 +82,8 @@
             "Modules\\AuditLog\\Tests\\": "modules/module-audit-log/tests/",
             "Modules\\Commerce\\Tests\\": "modules/module-commerce/tests/",
             "Modules\\Booking\\Tests\\": "modules/module-booking/tests/",
-            "Modules\\Invoice\\Tests\\": "modules/module-invoice/tests/"
+            "Modules\\Invoice\\Tests\\": "modules/module-invoice/tests/",
+            "Demos\\DemoAAdminCrud\\Tests\\": "demos/demo-a-admin-crud/tests/"
         }
     },
     "scripts": {
