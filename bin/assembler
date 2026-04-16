@@ -22,6 +22,14 @@ declare(strict_types=1);
 
 const REGISTRY_ROOT = __DIR__.'/..';
 
+// Load Composer autoload if available so we can use JsonSchema\Validator
+// for preset schema validation. Silently skipped if vendor/ missing
+// (e.g. fresh clone without composer install).
+$autoload = REGISTRY_ROOT.'/vendor/autoload.php';
+if (is_file($autoload)) {
+    require_once $autoload;
+}
+
 // ---------- helpers ----------
 
 function out(string $s = ''): void { fwrite(STDOUT, $s."\n"); }
@@ -94,11 +102,13 @@ function load_descriptions(): array
 
 function load_presets(): array
 {
+    // Support ASSEMBLER_PRESET_DIR env override for tests / custom registries.
     $presets = [];
+    $presetDir = getenv('ASSEMBLER_PRESET_DIR') ?: __DIR__.'/../assembler/presets';
     $schemaPath = __DIR__.'/../schemas/preset.schema.json';
     $schema = is_file($schemaPath) ? json_decode(file_get_contents($schemaPath)) : null;
 
-    foreach (glob(__DIR__.'/../assembler/presets/*.json') as $path) {
+    foreach (glob($presetDir.'/*.json') as $path) {
         $name = basename($path, '.json');
         $raw = file_get_contents($path);
         $decoded = json_decode($raw, true);
