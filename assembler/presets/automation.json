@@ -101,7 +101,8 @@
         },
         {
             "class": "Modules\\Workflow\\Database\\Seeders\\LeadWorkflowSeeder",
-            "creates": "lead workflow: received → processing → done"
+            "creates": "lead workflow: received → processing → done（需 ServiceProvider 註冊，Sprint C 接線）",
+            "planned": true
         },
         {
             "class": "Modules\\Email\\Database\\Seeders\\LeadNotificationTemplateSeeder",

@@ -32,15 +32,21 @@ class ProductsSampleSeeder extends Seeder
         ];
 
         foreach ($products as $i => $p) {
-            $product = Product::firstOrCreate(
-                ['slug' => $p['slug']],
-                [
+            // Product 有 SoftDeletes — withTrashed 避免重跑 UNIQUE slug 撞。
+            $product = Product::withTrashed()->where('slug', $p['slug'])->first();
+            if ($product) {
+                if ($product->trashed()) {
+                    $product->restore();
+                }
+            } else {
+                $product = Product::create([
+                    'slug' => $p['slug'],
                     'name' => $p['name'],
                     'description' => $p['description'],
                     'is_active' => true,
                     'sort' => $i + 1,
-                ],
-            );
+                ]);
+            }
             foreach ($p['variants'] as $j => $v) {
                 ProductVariant::firstOrCreate(
                     ['sku' => $v['sku']],

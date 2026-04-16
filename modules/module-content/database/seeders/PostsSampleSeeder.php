@@ -53,17 +53,24 @@ class PostsSampleSeeder extends Seeder
         ];
 
         foreach ($posts as $i => $row) {
-            Post::firstOrCreate(
-                ['slug' => $row['slug']],
-                [
-                    'title'        => $row['title'],
-                    'excerpt'      => $row['excerpt'],
-                    'body'         => $row['body'],
-                    'category_id'  => $cats[$row['category']]->id ?? $defaultCategoryId,
-                    'status'       => 'published',
-                    'published_at' => now()->subDays(5 - $i),
-                ],
-            );
+            // Post 有 SoftDeletes + unique slug — 重跑時 withTrashed 避免
+            // 撞 UNIQUE；找到軟刪的就 restore。
+            $existing = Post::withTrashed()->where('slug', $row['slug'])->first();
+            if ($existing) {
+                if ($existing->trashed()) {
+                    $existing->restore();
+                }
+                continue;
+            }
+            Post::create([
+                'slug'         => $row['slug'],
+                'title'        => $row['title'],
+                'excerpt'      => $row['excerpt'],
+                'body'         => $row['body'],
+                'category_id'  => $cats[$row['category']]->id ?? $defaultCategoryId,
+                'status'       => 'published',
+                'published_at' => now()->subDays(5 - $i),
+            ]);
         }
     }
 }

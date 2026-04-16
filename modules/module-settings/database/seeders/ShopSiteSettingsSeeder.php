@@ -14,8 +14,8 @@ class ShopSiteSettingsSeeder extends Seeder
             ['site_tagline',     '精選好物，讓生活更好', 'string', true],
             ['contact_email',    'service@example.com',    'string', true],
             ['contact_phone',    '02-0000-0000',           'string', true],
-            ['shipping_fee',     '100',                    'integer', true],
-            ['free_shipping_min','1500',                   'integer', true],
+            ['shipping_fee',     '100',                    'int', true],
+            ['free_shipping_min','1500',                   'int', true],
         ] as [$k, $v, $t, $p]) {
             Setting::updateOrCreate(['key' => $k], ['value' => $v, 'type' => $t, 'is_public' => $p]);
         }
