@@ -1,0 +1,54 @@
+{
+  "website_type": "automation",
+  "description": "Automation / 表單工作流型 — 動態表單、狀態流轉、通知追蹤、內部流程",
+  "modules": [
+    "module-auth",
+    "module-rbac-basic",
+    "module-crud-pages",
+    "module-form",
+    "module-form-builder",
+    "module-notification-email",
+    "module-notification-line",
+    "module-message-log",
+    "module-workflow-basic",
+    "module-audit-log",
+    "module-dashboard"
+  ],
+  "optional_modules": [
+    "module-notification-inapp",
+    "module-export-csv"
+  ],
+  "managed_objects": [
+    {"key": "form_definitions", "label": "動態表單定義",  "route_admin": "/admin/form-definitions"},
+    {"key": "submissions",      "label": "表單送件",      "route_admin": "/admin/forms"},
+    {"key": "message_logs",     "label": "通知紀錄",      "route_admin": "/admin/message-log"},
+    {"key": "audit_logs",       "label": "操作稽核",      "route_admin": "/admin/audit-log"},
+    {"key": "workflows",        "label": "工作流狀態",    "route_admin": "/admin/workflows"}
+  ],
+  "admin_entries": [
+    {"path": "/admin",                  "label": "儀表板"},
+    {"path": "/admin/form-definitions", "label": "表單編輯器"},
+    {"path": "/admin/forms",            "label": "表單送件"},
+    {"path": "/admin/message-log",      "label": "通知紀錄"},
+    {"path": "/admin/audit-log",        "label": "操作稽核"}
+  ],
+  "public_entries": [
+    {"path": "/",                    "label": "首頁（流程入口）"},
+    {"path": "/forms/lead-intake",   "label": "Lead Intake 表單"},
+    {"path": "/login",               "label": "後台登入"}
+  ],
+  "seeders": [
+    {"class": "Modules\\FormBuilder\\Database\\Seeders\\LeadIntakeFormSeeder", "creates": "lead-intake 動態表單（姓名/email/需求/預算）"},
+    {"class": "Modules\\Workflow\\Database\\Seeders\\LeadWorkflowSeeder",      "creates": "lead workflow: received → processing → done"},
+    {"class": "Modules\\Email\\Database\\Seeders\\LeadNotificationTemplateSeeder","creates": "新送件通知 email 範本"}
+  ],
+  "acceptance": [
+    {"step": "打開 /forms/lead-intake 送出",         "expected": "前台 success；後台 /admin/forms 有新送件，狀態 received"},
+    {"step": "後台 transition received → processing","expected": "workflow.transitioned 事件觸發；/admin/audit-log 有紀錄"},
+    {"step": "Email 通知",                          "expected": "/admin/message-log 有 email 送出紀錄（status=sent）"},
+    {"step": "模擬通知失敗 → 手動 retry",            "expected": "message_log 增一筆重送紀錄"},
+    {"step": "transition → done",                   "expected": "狀態變 done；送件列表顯示 ✓"},
+    {"step": "打開 /_modules",                      "expected": "11 個預設模組全綠，audit-log 標 log-only"},
+    {"step": "打開 /_architecture",                 "expected": "website_type=automation、11 modules、3 public entries"}
+  ]
+}

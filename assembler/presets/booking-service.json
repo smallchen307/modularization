@@ -1,0 +1,57 @@
+{
+  "website_type": "booking-service",
+  "description": "預約服務站型 — 療程、課程、諮詢、場地預約（含時段鎖定、LINE/Email 通知）",
+  "modules": [
+    "module-auth",
+    "module-rbac-basic",
+    "module-crud-pages",
+    "module-booking",
+    "module-notification-email",
+    "module-notification-line",
+    "module-settings",
+    "module-faq"
+  ],
+  "optional_modules": [
+    "module-workflow-basic",
+    "module-dashboard",
+    "module-audit-log"
+  ],
+  "managed_objects": [
+    {"key": "services",  "label": "服務項目",   "route_admin": "/admin/services",  "route_public": "/services"},
+    {"key": "providers", "label": "服務提供者", "route_admin": "/admin/providers"},
+    {"key": "schedules", "label": "排班表",     "route_admin": "/admin/schedules"},
+    {"key": "bookings",  "label": "預約紀錄",   "route_admin": "/admin/bookings"},
+    {"key": "members",   "label": "會員",       "route_admin": "/admin/users"},
+    {"key": "faqs",      "label": "常見問題",   "route_admin": "/admin/faqs",      "route_public": "/faq"},
+    {"key": "settings",  "label": "站台設定",   "route_admin": "/admin/settings"}
+  ],
+  "admin_entries": [
+    {"path": "/admin/services",  "label": "服務管理"},
+    {"path": "/admin/providers", "label": "提供者管理"},
+    {"path": "/admin/bookings",  "label": "預約管理"},
+    {"path": "/admin/users",     "label": "會員"},
+    {"path": "/admin/settings",  "label": "站台設定"}
+  ],
+  "public_entries": [
+    {"path": "/",         "label": "首頁（預約 cover）"},
+    {"path": "/services", "label": "服務列表"},
+    {"path": "/booking",  "label": "線上預約"},
+    {"path": "/faq",      "label": "常見問題"},
+    {"path": "/login",    "label": "會員登入"}
+  ],
+  "seeders": [
+    {"class": "Modules\\Booking\\Database\\Seeders\\ServicesSampleSeeder", "creates": "2 個服務項目（30 分 / 60 分）"},
+    {"class": "Modules\\Booking\\Database\\Seeders\\ProvidersSampleSeeder","creates": "1 位示範服務提供者 + 週一到週日 09:00-18:00 排班"},
+    {"class": "Modules\\Faq\\Database\\Seeders\\BookingFaqSeeder",         "creates": "3 題預約 FAQ（改期、取消、到店流程）"},
+    {"class": "Modules\\Settings\\Database\\Seeders\\BookingSiteSettingsSeeder","creates": "店名、營業時間、客服電話"}
+  ],
+  "acceptance": [
+    {"step": "打開 /services",                      "expected": "看到 2 個服務項目卡片"},
+    {"step": "選一項服務 → 選明天 10:00",            "expected": "可提交預約，回傳 booking_code"},
+    {"step": "第二個人選同一時段",                   "expected": "回 409 TIME_SLOT_UNAVAILABLE"},
+    {"step": "登入後進 /admin/bookings",             "expected": "看到剛建的預約；可 confirm"},
+    {"step": "confirm 後",                          "expected": "booking.confirmed 事件觸發 Email 通知（log 可見）"},
+    {"step": "打開 /_modules",                      "expected": "8 個預設模組全綠"},
+    {"step": "打開 /_architecture",                 "expected": "website_type=booking-service、8 modules、5 public entries"}
+  ]
+}
