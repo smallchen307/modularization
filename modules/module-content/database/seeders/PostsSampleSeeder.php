@@ -18,7 +18,17 @@ class PostsSampleSeeder extends Seeder
 {
     public function run(): void
     {
+        // Ensure at least one category exists so posts have a sensible default
+        // even when this preset doesn't include BlogCategoriesSeeder
+        // (e.g. brand-site uses Posts but only as 「最新消息」, not blog).
+        if (Category::count() === 0) {
+            Category::firstOrCreate(
+                ['slug' => 'general'],
+                ['name' => '一般', 'sort' => 1, 'is_active' => true],
+            );
+        }
         $cats = Category::all()->keyBy('slug');
+        $defaultCategoryId = $cats->first()?->id;
 
         $posts = [
             ['title' => '歡迎來到我們的官網',    'slug' => 'welcome',       'category' => 'news',
@@ -49,7 +59,7 @@ class PostsSampleSeeder extends Seeder
                     'title'        => $row['title'],
                     'excerpt'      => $row['excerpt'],
                     'body'         => $row['body'],
-                    'category_id'  => $cats[$row['category']]->id ?? null,
+                    'category_id'  => $cats[$row['category']]->id ?? $defaultCategoryId,
                     'status'       => 'published',
                     'published_at' => now()->subDays(5 - $i),
                 ],
