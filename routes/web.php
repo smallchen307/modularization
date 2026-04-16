@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\ArchitectureInspector;
 use App\Core\ModuleInspector;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -21,3 +22,11 @@ Route::get('/_modules', function (ModuleInspector $inspector) {
 
     return Inertia::render('Modules/Dashboard', $inspector->all());
 })->name('modules.dashboard');
+
+// Architecture overview — what this project IS (preset, website type, managed
+// objects, entries, seeders, acceptance) vs /_modules (what's actually running).
+Route::get('/_architecture', function (ArchitectureInspector $inspector) {
+    abort_unless(app()->environment(['local', 'testing', 'development']), 404);
+
+    return Inertia::render('Modules/Architecture', $inspector->overview());
+})->name('modules.architecture');

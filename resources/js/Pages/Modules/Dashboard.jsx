@@ -11,8 +11,9 @@ export default function ModulesDashboard({ modules = [], preset = null, generate
           <p className="text-sm text-slate-500 mt-1">
             assembled from{' '}
             <span className="font-mono text-indigo-600">{preset || '(custom)'}</span>
-            {generated_at && <> · generated {generated_at}</>} ·{' '}
-            <a href="/" className="text-indigo-600 hover:underline">← 首頁</a>
+            {generated_at && <> · generated {generated_at}</>}
+            {' · '}<a href="/_architecture" className="text-indigo-600 hover:underline">→ /_architecture 架構總覽</a>
+            {' · '}<a href="/" className="text-indigo-600 hover:underline">← 首頁</a>
           </p>
         </header>
 
@@ -49,7 +50,7 @@ function ModuleCard({ m }) {
     (m.routes.length === 0 && m.declared_routes.length > 0);
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+    <div id={m.code} className="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden scroll-mt-4">
       <div className="px-5 py-3 flex items-center justify-between border-b border-slate-100">
         <div>
           <div className="flex items-center gap-2">

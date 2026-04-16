@@ -56,9 +56,12 @@ export default function Home({ modules = [], entries = [], preset = null }) {
         </section>
       )}
 
-      <footer className="text-center py-6 text-xs text-slate-400">
+      <footer className="text-center py-6 text-xs text-slate-400 space-x-4">
         <a href="/_modules" className="hover:text-indigo-600 hover:underline">
-          /_modules — 開發者檢查儀表板
+          /_modules — runtime 檢查
+        </a>
+        <a href="/_architecture" className="hover:text-indigo-600 hover:underline">
+          /_architecture — 專案架構總覽
         </a>
       </footer>
     </div>
