@@ -1,153 +1,156 @@
 {
-    "website_type": "automation",
-    "description": "Automation / 表單工作流型 — 動態表單、狀態流轉、通知追蹤、內部流程",
-    "modules": [
-        "module-auth",
-        "module-rbac-basic",
-        "module-crud-pages",
-        "module-audit-log",
-        "module-settings",
-        "module-form",
-        "module-form-builder",
-        "module-notification-email",
-        "module-notification-line",
-        "module-message-log",
-        "module-workflow-basic",
-        "module-dashboard"
-    ],
-    "optional_modules": [
-        "module-notification-inapp",
-        "module-export-csv"
-    ],
-    "managed_objects": [
-        {
-            "key": "form_definitions",
-            "label": "動態表單定義",
-            "route_admin": "/admin/form-definitions"
-        },
-        {
-            "key": "submissions",
-            "label": "表單送件",
-            "route_admin": "/admin/forms"
-        },
-        {
-            "key": "message_logs",
-            "label": "通知紀錄",
-            "route_admin": "/admin/message-log"
-        },
-        {
-            "key": "audit_logs",
-            "label": "操作稽核",
-            "route_admin": "/admin/audit-log"
-        },
-        {
-            "key": "workflows",
-            "label": "工作流狀態",
-            "route_admin": "/admin/workflows",
-            "planned": true
-        }
-    ],
-    "admin_entries": [
-        {
-            "path": "/admin/form-definitions",
-            "label": "表單編輯器"
-        },
-        {
-            "path": "/admin/forms",
-            "label": "表單送件"
-        },
-        {
-            "path": "/admin/message-log",
-            "label": "通知紀錄"
-        },
-        {
-            "path": "/admin/audit-log",
-            "label": "操作稽核"
-        },
-        {
-            "path": "/admin/settings",
-            "label": "系統設定"
-        },
-        {
-            "path": "/admin",
-            "label": "儀表板（規劃中）",
-            "planned": true
-        },
-        {
-            "path": "/admin/workflows",
-            "label": "工作流總覽（規劃中）",
-            "planned": true
-        }
-    ],
-    "public_entries": [
-        {
-            "path": "/",
-            "label": "首頁（自適應 cover）"
-        },
-        {
-            "path": "/login",
-            "label": "後台登入"
-        },
-        {
-            "path": "/forms/lead-intake",
-            "label": "Lead Intake 表單（規劃中）",
-            "planned": true
-        }
-    ],
-    "seeders": [
-        {
-            "class": "Modules\\FormBuilder\\Database\\Seeders\\LeadIntakeFormSeeder",
-            "creates": "lead-intake 動態表單（姓名/email/需求/預算）"
-        },
-        {
-            "class": "Modules\\Workflow\\Database\\Seeders\\LeadWorkflowSeeder",
-            "creates": "lead workflow: received → processing → done（需 ServiceProvider 註冊，Sprint C 接線）",
-            "planned": true
-        },
-        {
-            "class": "Modules\\Email\\Database\\Seeders\\LeadNotificationTemplateSeeder",
-            "creates": "新送件通知 email 範本"
-        }
-    ],
-    "acceptance": [
-        {
-            "step": "打開 /",
-            "expected": "自適應首頁 cover"
-        },
-        {
-            "step": "登入 admin 後進 /admin/form-definitions",
-            "expected": "表單編輯器可用"
-        },
-        {
-            "step": "進 /admin/forms",
-            "expected": "送件列表分頁可用"
-        },
-        {
-            "step": "進 /admin/message-log",
-            "expected": "通知紀錄列表可用"
-        },
-        {
-            "step": "進 /admin/audit-log",
-            "expected": "操作稽核列表可用"
-        },
-        {
-            "step": "打開 /_modules",
-            "expected": "12 個預設模組全綠，audit-log 標 log-only"
-        },
-        {
-            "step": "/forms/lead-intake 提交表單（Sprint C 上線後）",
-            "expected": "前台 success + /admin/forms 有新送件",
-            "planned": true
-        },
-        {
-            "step": "transition received → processing → done（Sprint C 上線後）",
-            "expected": "workflow.transitioned 事件觸發",
-            "planned": true
-        },
-        {
-            "step": "打開 /_architecture（Sprint D 上線後）",
-            "expected": "website_type=automation、12 modules、planned 清單",
-            "planned": true
-        }
-    ]
+  "website_type": "automation",
+  "description": "Automation / 表單工作流型 — 動態表單、狀態流轉、通知追蹤、內部流程",
+  "modules": [
+    "module-auth",
+    "module-rbac-basic",
+    "module-crud-pages",
+    "module-audit-log",
+    "module-settings",
+    "module-form",
+    "module-form-builder",
+    "module-notification-email",
+    "module-notification-line",
+    "module-message-log",
+    "module-workflow-basic",
+    "module-dashboard"
+  ],
+  "optional_modules": [
+    "module-notification-inapp",
+    "module-export-csv"
+  ],
+  "managed_objects": [
+    {
+      "key": "form_definitions",
+      "label": "動態表單定義",
+      "route_admin": "/admin/form-definitions"
+    },
+    {
+      "key": "submissions",
+      "label": "表單送件",
+      "route_admin": "/admin/forms"
+    },
+    {
+      "key": "message_logs",
+      "label": "通知紀錄",
+      "route_admin": "/admin/message-log"
+    },
+    {
+      "key": "audit_logs",
+      "label": "操作稽核",
+      "route_admin": "/admin/audit-log"
+    },
+    {
+      "key": "workflows",
+      "label": "工作流狀態",
+      "route_admin": "/admin/workflows",
+      "planned": true
+    }
+  ],
+  "admin_entries": [
+    {
+      "path": "/admin/panel/settings",
+      "label": "系統設定（UI）"
+    },
+    {
+      "path": "/admin/form-definitions",
+      "label": "表單編輯器"
+    },
+    {
+      "path": "/admin/forms",
+      "label": "表單送件"
+    },
+    {
+      "path": "/admin/message-log",
+      "label": "通知紀錄"
+    },
+    {
+      "path": "/admin/audit-log",
+      "label": "操作稽核"
+    },
+    {
+      "path": "/admin/settings",
+      "label": "系統設定"
+    },
+    {
+      "path": "/admin/panel",
+      "label": "儀表板"
+    },
+    {
+      "path": "/admin/workflows",
+      "label": "工作流總覽（規劃中）",
+      "planned": true
+    }
+  ],
+  "public_entries": [
+    {
+      "path": "/",
+      "label": "首頁（自適應 cover）"
+    },
+    {
+      "path": "/login",
+      "label": "後台登入"
+    },
+    {
+      "path": "/forms/lead-intake",
+      "label": "Lead Intake 表單（規劃中）",
+      "planned": true
+    }
+  ],
+  "seeders": [
+    {
+      "class": "Modules\\FormBuilder\\Database\\Seeders\\LeadIntakeFormSeeder",
+      "creates": "lead-intake 動態表單（姓名/email/需求/預算）"
+    },
+    {
+      "class": "Modules\\Workflow\\Database\\Seeders\\LeadWorkflowSeeder",
+      "creates": "lead workflow: received → processing → done（需 ServiceProvider 註冊，Sprint C 接線）",
+      "planned": true
+    },
+    {
+      "class": "Modules\\Email\\Database\\Seeders\\LeadNotificationTemplateSeeder",
+      "creates": "新送件通知 email 範本"
+    }
+  ],
+  "acceptance": [
+    {
+      "step": "打開 /",
+      "expected": "自適應首頁 cover"
+    },
+    {
+      "step": "登入 admin 後進 /admin/form-definitions",
+      "expected": "表單編輯器可用"
+    },
+    {
+      "step": "進 /admin/forms",
+      "expected": "送件列表分頁可用"
+    },
+    {
+      "step": "進 /admin/message-log",
+      "expected": "通知紀錄列表可用"
+    },
+    {
+      "step": "進 /admin/audit-log",
+      "expected": "操作稽核列表可用"
+    },
+    {
+      "step": "打開 /_modules",
+      "expected": "12 個預設模組全綠，audit-log 標 log-only"
+    },
+    {
+      "step": "/forms/lead-intake 提交表單（Sprint C 上線後）",
+      "expected": "前台 success + /admin/forms 有新送件",
+      "planned": true
+    },
+    {
+      "step": "transition received → processing → done（Sprint C 上線後）",
+      "expected": "workflow.transitioned 事件觸發",
+      "planned": true
+    },
+    {
+      "step": "打開 /_architecture（Sprint D 上線後）",
+      "expected": "website_type=automation、12 modules、planned 清單",
+      "planned": true
+    }
+  ]
 }

@@ -1,136 +1,139 @@
 {
-    "website_type": "admin",
-    "description": "後台管理型 — 內部工具、資料管理、表格式後台、權限化 CRUD",
-    "modules": [
-        "module-auth",
-        "module-rbac-basic",
-        "module-crud-pages",
-        "module-audit-log",
-        "module-file-upload",
-        "module-export-csv",
-        "module-import-csv",
-        "module-dashboard",
-        "module-settings"
-    ],
-    "optional_modules": [
-        "module-workflow-basic",
-        "module-notification-inapp"
-    ],
-    "managed_objects": [
-        {
-            "key": "customers",
-            "label": "客戶資料",
-            "route_admin": "/admin/customers",
-            "planned": true
-        },
-        {
-            "key": "users",
-            "label": "使用者",
-            "route_admin": "/admin/users",
-            "planned": true
-        },
-        {
-            "key": "roles",
-            "label": "角色權限",
-            "route_admin": "/admin/roles"
-        },
-        {
-            "key": "audit_logs",
-            "label": "操作紀錄",
-            "route_admin": "/admin/audit-log"
-        },
-        {
-            "key": "media",
-            "label": "上傳檔案",
-            "route_admin": "/admin/files",
-            "planned": true
-        },
-        {
-            "key": "settings",
-            "label": "系統設定",
-            "route_admin": "/admin/settings"
-        }
-    ],
-    "admin_entries": [
-        {
-            "path": "/admin/roles",
-            "label": "角色權限"
-        },
-        {
-            "path": "/admin/audit-log",
-            "label": "操作紀錄"
-        },
-        {
-            "path": "/admin/settings",
-            "label": "系統設定"
-        },
-        {
-            "path": "/admin",
-            "label": "儀表板（規劃中）",
-            "planned": true
-        },
-        {
-            "path": "/admin/customers",
-            "label": "客戶管理（規劃中）",
-            "planned": true
-        }
-    ],
-    "public_entries": [
-        {
-            "path": "/",
-            "label": "封面頁（自適應，admin flavour）"
-        },
-        {
-            "path": "/login",
-            "label": "後台登入"
-        }
-    ],
-    "seeders": [
-        {
-            "class": "Modules\\Crud\\Database\\Seeders\\CustomersSampleSeeder",
-            "creates": "5 筆示範客戶資料（customers 資源）",
-            "planned": true
-        },
-        {
-            "class": "Modules\\Settings\\Database\\Seeders\\AdminSiteSettingsSeeder",
-            "creates": "系統名稱、Logo、時區等基本設定"
-        }
-    ],
-    "acceptance": [
-        {
-            "step": "打開 /",
-            "expected": "看到 admin 封面，CTA 導向 /admin/login"
-        },
-        {
-            "step": "登入 admin@example.com / password",
-            "expected": "重導向 /_modules；whoami auth_check=true"
-        },
-        {
-            "step": "進 /admin/roles",
-            "expected": "看到系統 roles 列表"
-        },
-        {
-            "step": "進 /admin/audit-log",
-            "expected": "看到操作稽核列表"
-        },
-        {
-            "step": "用 auth:make-admin --role-slug=none 建無 role 帳號並登入（Sprint B seeder 上線後）",
-            "expected": "/admin/roles 回 403",
-            "planned": true
-        },
-        {
-            "step": "打開 /_modules",
-            "expected": "9 個預設模組全綠，module-audit-log 標 log-only"
-        },
-        {
-            "step": "customers CRUD（Sprint C 上線後）",
-            "expected": "列表/新增/編輯/刪除/匯出匯入全通",
-            "planned": true
-        },
-        {
-            "step": "打開 /_architecture（Sprint D 上線後）",
-            "expected": "website_type=admin、9 modules、planned 清單",
-            "planned": true
-        }
-    ]
+  "website_type": "admin",
+  "description": "後台管理型 — 內部工具、資料管理、表格式後台、權限化 CRUD",
+  "modules": [
+    "module-auth",
+    "module-rbac-basic",
+    "module-crud-pages",
+    "module-audit-log",
+    "module-file-upload",
+    "module-export-csv",
+    "module-import-csv",
+    "module-dashboard",
+    "module-settings"
+  ],
+  "optional_modules": [
+    "module-workflow-basic",
+    "module-notification-inapp"
+  ],
+  "managed_objects": [
+    {
+      "key": "customers",
+      "label": "客戶資料",
+      "route_admin": "/admin/customers",
+      "planned": true
+    },
+    {
+      "key": "users",
+      "label": "使用者",
+      "route_admin": "/admin/users",
+      "planned": true
+    },
+    {
+      "key": "roles",
+      "label": "角色權限",
+      "route_admin": "/admin/roles"
+    },
+    {
+      "key": "audit_logs",
+      "label": "操作紀錄",
+      "route_admin": "/admin/audit-log"
+    },
+    {
+      "key": "media",
+      "label": "上傳檔案",
+      "route_admin": "/admin/files",
+      "planned": true
+    },
+    {
+      "key": "settings",
+      "label": "系統設定",
+      "route_admin": "/admin/settings"
+    }
+  ],
+  "admin_entries": [
+    {
+      "path": "/admin/panel/settings",
+      "label": "系統設定（UI）"
+    },
+    {
+      "path": "/admin/roles",
+      "label": "角色權限"
+    },
+    {
+      "path": "/admin/audit-log",
+      "label": "操作紀錄"
+    },
+    {
+      "path": "/admin/settings",
+      "label": "系統設定"
+    },
+    {
+      "path": "/admin/panel",
+      "label": "儀表板"
+    },
+    {
+      "path": "/admin/customers",
+      "label": "客戶管理（規劃中）",
+      "planned": true
+    }
+  ],
+  "public_entries": [
+    {
+      "path": "/",
+      "label": "封面頁（自適應，admin flavour）"
+    },
+    {
+      "path": "/login",
+      "label": "後台登入"
+    }
+  ],
+  "seeders": [
+    {
+      "class": "Modules\\Crud\\Database\\Seeders\\CustomersSampleSeeder",
+      "creates": "5 筆示範客戶資料（customers 資源）",
+      "planned": true
+    },
+    {
+      "class": "Modules\\Settings\\Database\\Seeders\\AdminSiteSettingsSeeder",
+      "creates": "系統名稱、Logo、時區等基本設定"
+    }
+  ],
+  "acceptance": [
+    {
+      "step": "打開 /",
+      "expected": "看到 admin 封面，CTA 導向 /admin/login"
+    },
+    {
+      "step": "登入 admin@example.com / password",
+      "expected": "重導向 /_modules；whoami auth_check=true"
+    },
+    {
+      "step": "進 /admin/roles",
+      "expected": "看到系統 roles 列表"
+    },
+    {
+      "step": "進 /admin/audit-log",
+      "expected": "看到操作稽核列表"
+    },
+    {
+      "step": "用 auth:make-admin --role-slug=none 建無 role 帳號並登入（Sprint B seeder 上線後）",
+      "expected": "/admin/roles 回 403",
+      "planned": true
+    },
+    {
+      "step": "打開 /_modules",
+      "expected": "9 個預設模組全綠，module-audit-log 標 log-only"
+    },
+    {
+      "step": "customers CRUD（Sprint C 上線後）",
+      "expected": "列表/新增/編輯/刪除/匯出匯入全通",
+      "planned": true
+    },
+    {
+      "step": "打開 /_architecture（Sprint D 上線後）",
+      "expected": "website_type=admin、9 modules、planned 清單",
+      "planned": true
+    }
+  ]
 }

@@ -22,6 +22,11 @@ class DashboardServiceProvider extends ServiceProvider
     {
         Route::middleware('api')->group(dirname(__DIR__).'/src/routes/api.php');
 
+        $webRoutes = dirname(__DIR__).'/src/routes/web.php';
+        if (is_file($webRoutes)) {
+            require $webRoutes;
+        }
+
         // Default cards — counts that every install can compute.
         DashboardRegistry::registerCard(
             key: 'total_users',

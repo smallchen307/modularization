@@ -79,6 +79,10 @@
       "path": "/admin/files",
       "label": "媒體管理（規劃中）",
       "planned": true
+    },
+    {
+      "path": "/admin/panel/settings",
+      "label": "系統設定（UI）"
     }
   ],
   "public_entries": [

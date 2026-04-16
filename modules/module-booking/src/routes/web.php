@@ -1,0 +1,32 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+use Modules\Booking\Models\Service;
+
+/**
+ * Public booking storefront — services listing. The interactive booking
+ * flow (time-slot picker + POST /api/bookings) will be added in a follow-up
+ * Sprint together with the AvailabilityController front-end wiring.
+ */
+Route::middleware(['web'])->group(function () {
+
+    Route::get('/services', function () {
+        $services = Service::where('is_active', true)
+            ->orderBy('sort')->orderBy('id')
+            ->get(['id', 'name', 'slug', 'description', 'duration_minutes', 'price']);
+
+        return Inertia::render('Services/Index', [
+            'services' => $services,
+        ]);
+    })->name('services.index');
+
+    Route::get('/services/{slug}', function (string $slug) {
+        $service = Service::where('slug', $slug)->where('is_active', true)->first();
+        abort_if($service === null, 404);
+
+        return Inertia::render('Services/Show', [
+            'service' => $service,
+        ]);
+    })->where('slug', '[a-z0-9][a-z0-9-]*')->name('services.show');
+});
