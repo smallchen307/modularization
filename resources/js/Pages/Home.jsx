@@ -15,13 +15,16 @@ export default function Home({ modules = [], entries = [], preset = null }) {
     has.has('module-auth') ? 'auth-only' :
     'minimal';
 
+  // CTA 一律導向 /login（各 preset Sprint C 上線對應前台後會改 primary path）。
+  // 這樣即使 marketing/shop/booking flavour 的 /products /services /posts
+  // 還沒實作，點 primary 按鈕也不會落到 404。
   const cover = {
-    ecommerce: { title: '歡迎光臨', subtitle: '瀏覽商品、加入購物車、結帳付款。',   primary: { label: '逛逛商品', path: '/products' } },
-    booking:   { title: '立即預約', subtitle: '選擇服務與時段。',                   primary: { label: '預約服務', path: '/services' } },
-    marketing: { title: 'Your Brand', subtitle: '閱讀最新文章，了解我們。',        primary: { label: '文章列表', path: '/posts' } },
-    admin:     { title: '管理後台', subtitle: '請登入後進入後台。',                 primary: { label: '登入後台', path: '/admin/login' } },
-    'auth-only': { title: '會員系統', subtitle: '登入或註冊會員。',                 primary: { label: '會員登入', path: '/login' } },
-    minimal:   { title: 'Assembled project', subtitle: '尚未選裝任何前台模組。',   primary: null },
+    ecommerce: { title: '歡迎光臨',            subtitle: '瀏覽商品、加入購物車、結帳付款。', primary: { label: '會員登入',   path: '/login' } },
+    booking:   { title: '立即預約',            subtitle: '選擇服務與時段。',               primary: { label: '會員登入',   path: '/login' } },
+    marketing: { title: 'Your Brand',         subtitle: '閱讀最新文章，了解我們。',        primary: { label: '常見問題',   path: '/faq' } },
+    admin:     { title: '管理後台',            subtitle: '請登入後進入後台。',             primary: { label: '登入後台',   path: '/admin/login' } },
+    'auth-only': { title: '會員系統',          subtitle: '登入或註冊會員。',              primary: { label: '會員登入',   path: '/login' } },
+    minimal:   { title: 'Assembled project', subtitle: '尚未選裝任何前台模組。',          primary: null },
   }[flavour];
 
   return (

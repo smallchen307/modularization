@@ -30,19 +30,26 @@
 | `./bin/assembler new <dir> ... --no-install` | 跳過 composer install |
 | `./bin/assembler new <dir> ... --non-interactive` | 不問直接建 |
 
-## 可用 Presets（對齊 spec Ch.6）
+## 可用 Presets（Phase 1 網站類型）
 
-| Preset | 適用場景 | 模組數 |
+Phase 1 起每個 preset 不只是模組名單，而是「可操作結果」合約 — 含
+`managed_objects`、`admin_entries`、`public_entries`、`seeders`、`acceptance`
+五個欄位，詳見 `schemas/preset.schema.json`。尚未上線的項目會有 `planned: true`
+標記，Sprint B-F 逐步補完。
+
+| Preset | 網站類型 | 模組數 |
 |---|---|---|
-| `minimal` | 空殼，自己堆 | 2 |
-| `demo-a` | Admin 後台資料管理 | 5 |
-| `demo-b` | 行銷官網 + 聯絡表單 | 7 |
-| `demo-c` | 動態表單 + 工作流自動化 | 7 |
-| `demo-d` | 會員系統 | 4 |
-| `demo-e` | 電商（含台灣電子發票） | 6 |
-| `demo-f` | 預約系統 | 4 |
-| `demo-g` | 內容發布 | 5 |
-| `demo-h` | 後台稽核/訊息 Ops | 5 |
+| `minimal` | 空殼，只有 auth + rbac | 2 |
+| `brand-site` | 品牌官網（form + content + seo + settings + faq） | 12 |
+| `blog` | 部落格/內容站 | 10 |
+| `shop` | 一頁式購物站（含台灣電子發票） | 12 |
+| `booking-service` | 預約服務站（含 LINE/Email 通知） | 9 |
+| `member` | 會員中心 | 7 |
+| `admin` | 後台管理工具 | 9 |
+| `automation` | 動態表單 + 工作流 + 通知追蹤 | 12 |
+
+舊 `demo-a..h` 預設包已移到 `assembler/presets/legacy/`，保留作 regression
+參考但不再是一級預設。
 
 ## 產出專案結構
 

@@ -95,9 +95,29 @@ function load_descriptions(): array
 function load_presets(): array
 {
     $presets = [];
+    $schemaPath = __DIR__.'/../schemas/preset.schema.json';
+    $schema = is_file($schemaPath) ? json_decode(file_get_contents($schemaPath)) : null;
+
     foreach (glob(__DIR__.'/../assembler/presets/*.json') as $path) {
         $name = basename($path, '.json');
-        $presets[$name] = json_decode(file_get_contents($path), true);
+        $raw = file_get_contents($path);
+        $decoded = json_decode($raw, true);
+
+        // Schema validation — catches preset metadata drift before it poisons
+        // downstream sprints (/_architecture, seeders, etc).
+        if ($schema && class_exists('JsonSchema\\Validator')) {
+            $validator = new \JsonSchema\Validator;
+            $validator->validate(json_decode($raw), $schema);
+            if (! $validator->isValid()) {
+                $msgs = [];
+                foreach ($validator->getErrors() as $e) {
+                    $msgs[] = "[{$e['property']}] {$e['message']}";
+                }
+                err("Warning: preset '{$name}' fails schema: ".implode('; ', $msgs));
+            }
+        }
+
+        $presets[$name] = $decoded;
     }
 
     return $presets;
@@ -624,9 +644,21 @@ function build_project(string $target, array $modules, array $catalog, ?string $
     file_put_contents($target.'/phpunit.xml', $phpunit);
 
     // 7. Write a manifest of what was assembled
+    // Embed the full preset JSON so Sprint D /_architecture has a runtime
+    // source for website_type / managed_objects / admin_entries /
+    // public_entries / seeders / acceptance without the assembled project
+    // needing to read back from the registry.
+    $presetConfig = null;
+    if ($preset) {
+        $presetPath = __DIR__.'/../assembler/presets/'.$preset.'.json';
+        if (is_file($presetPath)) {
+            $presetConfig = json_decode(file_get_contents($presetPath), true);
+        }
+    }
     $manifest = [
         'generated_at' => date('c'),
         'preset' => $preset,
+        'preset_config' => $presetConfig,
         'modules' => $modules,
         'core_version' => '1.0.0',
     ];

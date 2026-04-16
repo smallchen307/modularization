@@ -5,53 +5,56 @@
     "module-auth",
     "module-rbac-basic",
     "module-crud-pages",
+    "module-audit-log",
+    "module-settings",
     "module-booking",
     "module-notification-email",
     "module-notification-line",
-    "module-settings",
     "module-faq"
   ],
   "optional_modules": [
     "module-workflow-basic",
-    "module-dashboard",
-    "module-audit-log"
+    "module-dashboard"
   ],
   "managed_objects": [
-    {"key": "services",  "label": "服務項目",   "route_admin": "/admin/services",  "route_public": "/services"},
-    {"key": "providers", "label": "服務提供者", "route_admin": "/admin/providers"},
-    {"key": "schedules", "label": "排班表",     "route_admin": "/admin/schedules"},
+    {"key": "services",  "label": "服務項目",   "route_admin": "/admin/services",  "route_public": "/services", "planned": true},
+    {"key": "providers", "label": "服務提供者", "route_admin": "/admin/providers", "planned": true},
+    {"key": "schedules", "label": "排班表",     "route_admin": "/admin/schedules", "planned": true},
     {"key": "bookings",  "label": "預約紀錄",   "route_admin": "/admin/bookings"},
-    {"key": "members",   "label": "會員",       "route_admin": "/admin/users"},
+    {"key": "members",   "label": "會員",       "route_admin": "/admin/users",     "planned": true},
     {"key": "faqs",      "label": "常見問題",   "route_admin": "/admin/faqs",      "route_public": "/faq"},
     {"key": "settings",  "label": "站台設定",   "route_admin": "/admin/settings"}
   ],
   "admin_entries": [
-    {"path": "/admin/services",  "label": "服務管理"},
-    {"path": "/admin/providers", "label": "提供者管理"},
     {"path": "/admin/bookings",  "label": "預約管理"},
-    {"path": "/admin/users",     "label": "會員"},
-    {"path": "/admin/settings",  "label": "站台設定"}
+    {"path": "/admin/faqs",      "label": "FAQ"},
+    {"path": "/admin/settings",  "label": "站台設定"},
+    {"path": "/admin/audit-log", "label": "操作紀錄"},
+    {"path": "/admin/line/messages", "label": "LINE 訊息紀錄"},
+    {"path": "/admin/email/logs",    "label": "Email 送信紀錄"},
+    {"path": "/admin/services",  "label": "服務管理（規劃中）",   "planned": true},
+    {"path": "/admin/providers", "label": "提供者管理（規劃中）", "planned": true},
+    {"path": "/admin/users",     "label": "會員管理（規劃中）",   "planned": true}
   ],
   "public_entries": [
-    {"path": "/",         "label": "首頁（預約 cover）"},
-    {"path": "/services", "label": "服務列表"},
-    {"path": "/booking",  "label": "線上預約"},
+    {"path": "/",         "label": "首頁（自適應 cover）"},
+    {"path": "/login",    "label": "會員登入"},
     {"path": "/faq",      "label": "常見問題"},
-    {"path": "/login",    "label": "會員登入"}
+    {"path": "/services", "label": "服務列表（規劃中）", "planned": true},
+    {"path": "/booking",  "label": "線上預約（規劃中）", "planned": true}
   ],
   "seeders": [
-    {"class": "Modules\\Booking\\Database\\Seeders\\ServicesSampleSeeder", "creates": "2 個服務項目（30 分 / 60 分）"},
-    {"class": "Modules\\Booking\\Database\\Seeders\\ProvidersSampleSeeder","creates": "1 位示範服務提供者 + 週一到週日 09:00-18:00 排班"},
-    {"class": "Modules\\Faq\\Database\\Seeders\\BookingFaqSeeder",         "creates": "3 題預約 FAQ（改期、取消、到店流程）"},
-    {"class": "Modules\\Settings\\Database\\Seeders\\BookingSiteSettingsSeeder","creates": "店名、營業時間、客服電話"}
+    {"class": "Modules\\Booking\\Database\\Seeders\\ServicesSampleSeeder",  "creates": "2 個服務項目（30 分 / 60 分）",                  "planned": true},
+    {"class": "Modules\\Booking\\Database\\Seeders\\ProvidersSampleSeeder", "creates": "1 位示範服務提供者 + 週一到週日 09:00-18:00 排班", "planned": true},
+    {"class": "Modules\\Faq\\Database\\Seeders\\BookingFaqSeeder",          "creates": "3 題預約 FAQ",                                  "planned": true},
+    {"class": "Modules\\Settings\\Database\\Seeders\\BookingSiteSettingsSeeder","creates": "店名、營業時間、客服電話",                    "planned": true}
   ],
   "acceptance": [
-    {"step": "打開 /services",                      "expected": "看到 2 個服務項目卡片"},
-    {"step": "選一項服務 → 選明天 10:00",            "expected": "可提交預約，回傳 booking_code"},
-    {"step": "第二個人選同一時段",                   "expected": "回 409 TIME_SLOT_UNAVAILABLE"},
-    {"step": "登入後進 /admin/bookings",             "expected": "看到剛建的預約；可 confirm"},
-    {"step": "confirm 後",                          "expected": "booking.confirmed 事件觸發 Email 通知（log 可見）"},
-    {"step": "打開 /_modules",                      "expected": "8 個預設模組全綠"},
-    {"step": "打開 /_architecture",                 "expected": "website_type=booking-service、8 modules、5 public entries"}
+    {"step": "打開 /",                        "expected": "自適應首頁 cover（booking flavour）"},
+    {"step": "登入 admin 後進 /admin/bookings","expected": "預約列表分頁可用，可 confirm/check-in/complete/no-show"},
+    {"step": "打開 /_modules",                "expected": "9 個預設模組全綠"},
+    {"step": "/services 選時段預約（Sprint C 上線後）",       "expected": "booking_code 回傳", "planned": true},
+    {"step": "第二個人選同時段（Sprint C 上線後）",           "expected": "回 409 TIME_SLOT_UNAVAILABLE", "planned": true},
+    {"step": "打開 /_architecture（Sprint D 上線後）",         "expected": "website_type=booking-service、9 modules、planned 清單", "planned": true}
   ]
 }

@@ -39,7 +39,8 @@
           "key": {"type": "string", "description": "例 posts, orders, faqs"},
           "label": {"type": "string", "description": "例 文章、訂單、常見問題"},
           "route_admin": {"type": "string", "pattern": "^/"},
-          "route_public": {"type": "string", "pattern": "^/"}
+          "route_public": {"type": "string", "pattern": "^/"},
+          "planned": {"type": "boolean", "description": "true = Sprint C/F 目標，尚未 live"}
         }
       },
       "description": "此 preset 產出專案要管理的資料物件"
@@ -52,7 +53,8 @@
         "additionalProperties": false,
         "properties": {
           "path": {"type": "string", "pattern": "^/admin"},
-          "label": {"type": "string"}
+          "label": {"type": "string"},
+          "planned": {"type": "boolean", "description": "true = Sprint C/F 目標，尚未 live；/_architecture 會標示『規劃中』"}
         }
       }
     },
@@ -64,7 +66,8 @@
         "additionalProperties": false,
         "properties": {
           "path": {"type": "string", "pattern": "^/"},
-          "label": {"type": "string"}
+          "label": {"type": "string"},
+          "planned": {"type": "boolean", "description": "true = Sprint C/F 目標，尚未 live"}
         }
       }
     },
@@ -76,7 +79,8 @@
         "additionalProperties": false,
         "properties": {
           "class": {"type": "string", "description": "FQCN of a Laravel Seeder class"},
-          "creates": {"type": "string", "description": "human description, e.g. 'FAQ 3 題'"}
+          "creates": {"type": "string", "description": "human description, e.g. 'FAQ 3 題'"},
+          "planned": {"type": "boolean", "description": "true = Sprint B 尚未實作，assembler 跳過不執行"}
         }
       },
       "description": "assembler --bootstrap 結束後自動執行這些 seeder（管理員用 auth:make-admin，不在此列）"
@@ -90,7 +94,8 @@
         "additionalProperties": false,
         "properties": {
           "step": {"type": "string", "description": "操作步驟，例 '登入 admin@example.com'"},
-          "expected": {"type": "string", "description": "預期結果"}
+          "expected": {"type": "string", "description": "預期結果"},
+          "planned": {"type": "boolean", "description": "true = 依賴尚未上線的功能（Sprint B-F 後才能跑此步）"}
         }
       },
       "description": "打開後怎麼驗 — 在 /_architecture 顯示成 checklist"

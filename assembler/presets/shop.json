@@ -5,6 +5,7 @@
     "module-auth",
     "module-rbac-basic",
     "module-crud-pages",
+    "module-audit-log",
     "module-commerce",
     "module-invoice",
     "module-settings",
@@ -16,47 +17,46 @@
   ],
   "optional_modules": [
     "module-notification-inapp",
-    "module-audit-log",
     "module-dashboard"
   ],
   "managed_objects": [
-    {"key": "products", "label": "商品",     "route_admin": "/admin/products", "route_public": "/products"},
-    {"key": "variants", "label": "規格/SKU", "route_admin": "/admin/products"},
+    {"key": "products", "label": "商品",     "route_admin": "/admin/products", "route_public": "/products", "planned": true},
+    {"key": "variants", "label": "規格/SKU", "route_admin": "/admin/products", "planned": true},
     {"key": "orders",   "label": "訂單",     "route_admin": "/admin/orders"},
     {"key": "invoices", "label": "電子發票", "route_admin": "/admin/invoices"},
-    {"key": "members",  "label": "會員",     "route_admin": "/admin/users"},
+    {"key": "members",  "label": "會員",     "route_admin": "/admin/users",    "planned": true},
     {"key": "faqs",     "label": "常見問題", "route_admin": "/admin/faqs",     "route_public": "/faq"},
     {"key": "settings", "label": "商店設定", "route_admin": "/admin/settings"}
   ],
   "admin_entries": [
-    {"path": "/admin/products", "label": "商品管理"},
     {"path": "/admin/orders",   "label": "訂單管理"},
     {"path": "/admin/invoices", "label": "發票管理"},
-    {"path": "/admin/users",    "label": "會員管理"},
     {"path": "/admin/faqs",     "label": "FAQ"},
-    {"path": "/admin/settings", "label": "商店設定"}
+    {"path": "/admin/settings", "label": "商店設定"},
+    {"path": "/admin/audit-log","label": "操作紀錄"},
+    {"path": "/admin/products", "label": "商品管理（規劃中）", "planned": true},
+    {"path": "/admin/users",    "label": "會員管理（規劃中）", "planned": true}
   ],
   "public_entries": [
-    {"path": "/",          "label": "首頁（商店 cover）"},
-    {"path": "/products",  "label": "商品列表"},
-    {"path": "/cart",      "label": "購物車"},
-    {"path": "/checkout",  "label": "結帳"},
+    {"path": "/",          "label": "首頁（自適應 cover）"},
+    {"path": "/login",     "label": "會員登入"},
     {"path": "/faq",       "label": "常見問題"},
-    {"path": "/login",     "label": "會員登入"}
+    {"path": "/products",  "label": "商品列表（規劃中）", "planned": true},
+    {"path": "/cart",      "label": "購物車（規劃中）",   "planned": true},
+    {"path": "/checkout",  "label": "結帳（規劃中）",     "planned": true}
   ],
   "seeders": [
-    {"class": "Modules\\Commerce\\Database\\Seeders\\ProductsSampleSeeder", "creates": "2 件示範商品（各 2 個 SKU variant，含庫存與價格）"},
-    {"class": "Modules\\Faq\\Database\\Seeders\\ShopFaqSeeder",             "creates": "3 題購物 FAQ（運費、退貨、付款方式）"},
-    {"class": "Modules\\Settings\\Database\\Seeders\\ShopSiteSettingsSeeder","creates": "商店名稱、客服 email、運費規則"}
+    {"class": "Modules\\Commerce\\Database\\Seeders\\ProductsSampleSeeder", "creates": "2 件示範商品（各 2 個 SKU variant，含庫存與價格）", "planned": true},
+    {"class": "Modules\\Faq\\Database\\Seeders\\ShopFaqSeeder",             "creates": "3 題購物 FAQ（運費、退貨、付款方式）",               "planned": true},
+    {"class": "Modules\\Settings\\Database\\Seeders\\ShopSiteSettingsSeeder","creates": "商店名稱、客服 email、運費規則",                   "planned": true}
   ],
   "acceptance": [
-    {"step": "打開 /",                             "expected": "首頁顯示商品 grid（2 件示範商品）"},
-    {"step": "點商品 → 加入購物車",                 "expected": "右上角購物車數字 +1"},
-    {"step": "進 /cart → 結帳",                     "expected": "可填收件人資訊，送出後跳到金流 mock"},
-    {"step": "模擬金流 callback 成功",               "expected": "訂單狀態 paid，invoice 自動建立（S_ISSUED）"},
-    {"step": "登入後進 /admin/orders",              "expected": "看到剛建的訂單，狀態 paid"},
-    {"step": "進 /admin/invoices",                  "expected": "看到同訂單的發票，號碼、載具、金額正確"},
-    {"step": "打開 /_modules",                      "expected": "11 個預設模組全綠；commerce 表格齊全"},
-    {"step": "打開 /_architecture",                 "expected": "website_type=shop，6 個 public 入口含 /checkout"}
+    {"step": "打開 /",                         "expected": "看到自適應首頁 cover（shop flavour）"},
+    {"step": "登入 admin 後進 /admin/orders",   "expected": "訂單列表分頁可用"},
+    {"step": "進 /admin/invoices",             "expected": "發票列表可用"},
+    {"step": "打開 /_modules",                 "expected": "12 個預設模組全綠，commerce 表格齊全"},
+    {"step": "打開 /products（Sprint C 上線後）",       "expected": "商品列表分頁", "planned": true},
+    {"step": "加購→結帳→mock 金流（Sprint C 上線後）",   "expected": "訂單 paid，invoice 自動建立 S_ISSUED", "planned": true},
+    {"step": "打開 /_architecture（Sprint D 上線後）",   "expected": "website_type=shop、12 modules、planned 清單",  "planned": true}
   ]
 }

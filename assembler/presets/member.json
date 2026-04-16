@@ -5,6 +5,7 @@
     "module-auth",
     "module-rbac-basic",
     "module-crud-pages",
+    "module-audit-log",
     "module-settings",
     "module-notification-inapp",
     "module-file-upload"
@@ -14,36 +15,34 @@
     "module-booking"
   ],
   "managed_objects": [
-    {"key": "users",         "label": "會員",          "route_admin": "/admin/users",    "route_public": "/member"},
-    {"key": "notifications", "label": "站內通知",      "route_admin": "/admin/notifications"},
-    {"key": "media",         "label": "個人頭像",      "route_admin": "/admin/files"},
-    {"key": "settings",      "label": "系統設定",      "route_admin": "/admin/settings"}
+    {"key": "users",         "label": "會員",     "route_admin": "/admin/users",         "route_public": "/member", "planned": true},
+    {"key": "notifications", "label": "站內通知", "route_admin": "/admin/notifications", "planned": true},
+    {"key": "media",         "label": "個人頭像", "route_admin": "/admin/files",         "planned": true},
+    {"key": "settings",      "label": "系統設定", "route_admin": "/admin/settings"}
   ],
   "admin_entries": [
-    {"path": "/admin/users",         "label": "會員管理"},
-    {"path": "/admin/notifications", "label": "推播通知"},
-    {"path": "/admin/settings",      "label": "系統設定"}
+    {"path": "/admin/settings",  "label": "系統設定"},
+    {"path": "/admin/audit-log", "label": "操作紀錄"},
+    {"path": "/admin/users",         "label": "會員管理（規劃中）",   "planned": true},
+    {"path": "/admin/notifications", "label": "推播通知（規劃中）",   "planned": true}
   ],
   "public_entries": [
-    {"path": "/",                "label": "首頁（會員入口）"},
-    {"path": "/register",        "label": "註冊"},
+    {"path": "/",                "label": "首頁（自適應 cover）"},
     {"path": "/login",           "label": "登入"},
-    {"path": "/member",          "label": "會員中心"},
-    {"path": "/member/profile",  "label": "個人資料"},
-    {"path": "/member/password", "label": "修改密碼"}
+    {"path": "/register",        "label": "註冊（目前為 placeholder）",     "planned": true},
+    {"path": "/member",          "label": "會員中心（目前為 placeholder）", "planned": true},
+    {"path": "/member/profile",  "label": "個人資料（目前為 placeholder）", "planned": true},
+    {"path": "/member/password", "label": "修改密碼（目前為 placeholder）", "planned": true}
   ],
   "seeders": [
-    {"class": "Modules\\Auth\\Database\\Seeders\\SampleMembersSeeder",            "creates": "3 位示範會員"},
-    {"class": "Modules\\Settings\\Database\\Seeders\\MemberSiteSettingsSeeder",   "creates": "站名、會員條款、聯絡資訊"}
+    {"class": "Modules\\Auth\\Database\\Seeders\\SampleMembersSeeder",            "creates": "3 位示範會員",        "planned": true},
+    {"class": "Modules\\Settings\\Database\\Seeders\\MemberSiteSettingsSeeder",   "creates": "站名、會員條款、聯絡資訊", "planned": true}
   ],
   "acceptance": [
-    {"step": "打開 /register",                       "expected": "可註冊 test@example.com"},
-    {"step": "自動導向 /login → 登入",               "expected": "建立 web session"},
-    {"step": "進 /member",                           "expected": "看到會員首頁 + 歡迎訊息"},
-    {"step": "進 /member/profile 改姓名 + 上傳頭像", "expected": "重新整理後改動保留"},
-    {"step": "進 /member/password",                  "expected": "可改密碼，改完重新登入生效"},
-    {"step": "登入 admin 後進 /admin/users",         "expected": "看到剛註冊的會員 + 3 位示範會員"},
-    {"step": "打開 /_modules",                       "expected": "6 個預設模組全綠"},
-    {"step": "打開 /_architecture",                  "expected": "website_type=member、6 modules、6 public entries"}
+    {"step": "打開 /",                         "expected": "自適應首頁 cover（auth-only flavour）"},
+    {"step": "登入 admin 後進 /admin/settings", "expected": "系統設定表可用"},
+    {"step": "打開 /_modules",                 "expected": "7 個預設模組全綠"},
+    {"step": "註冊/登入/改密碼（Sprint C 實作 member 前端後）", "expected": "member 專區可用", "planned": true},
+    {"step": "打開 /_architecture（Sprint D 上線後）",         "expected": "website_type=member、7 modules、planned 清單", "planned": true}
   ]
 }
