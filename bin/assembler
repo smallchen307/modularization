@@ -460,7 +460,12 @@ function interactive_select(array $catalog, array $presets): array
     ksort($catalog);
     $selected = checklist_tui($catalog, $preChecked);
 
-    return [$selected, $picked];
+    // 若使用者調整了清單（已加裝 or 刪掉），preset identity 失效 —
+    // /_architecture 和 preset:seed 不應該還引用原 preset 的 seeders /
+    // acceptance / managed_objects，否則宣稱 live 的項目可能對不上實際
+    // 組合。回傳 preset=null 讓 build_project 走 custom 路徑。
+    $changed = array_diff($preset['modules'], $selected) || array_diff($selected, $preset['modules']);
+    return [$selected, $changed ? null : $picked];
 }
 
 /**
@@ -491,7 +496,7 @@ function checklist_tui(array $catalog, array $preChecked = []): array
     if (! $saved) {
         err('No TTY detected — falling back to Y/N per module. Pipe this command through a real terminal or pass --modules=...');
 
-        return linear_fallback_select($catalog);
+        return linear_fallback_select($catalog, $preChecked);
     }
     system('stty -icanon -echo min 1 time 0');
 
@@ -570,12 +575,13 @@ function checklist_tui(array $catalog, array $preChecked = []): array
 }
 
 /** Fallback for non-TTY environments (e.g. piped stdin in CI). */
-function linear_fallback_select(array $catalog): array
+function linear_fallback_select(array $catalog, array $preChecked = []): array
 {
     $selected = [];
     foreach ($catalog as $code => $m) {
         $deps = empty($m['depends']) ? '' : ' (needs: '.implode(', ', $m['depends']).')';
-        if (ask_yn("Include {$code}?{$deps}", false)) {
+        $default = isset($preChecked[$code]);
+        if (ask_yn("Include {$code}?{$deps}", $default)) {
             $selected[] = $code;
         }
     }
