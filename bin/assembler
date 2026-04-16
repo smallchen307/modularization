@@ -272,7 +272,16 @@ function cmd_new(array $args, array $catalog, array $presets): void
     } elseif ($explicit !== null) {
         $requested = $explicit;
     } elseif ($interactive) {
-        $requested = interactive_select($catalog, $presets);
+        // Enrich catalog entries with descriptions so Step 2 shows them
+        $descs = load_descriptions();
+        foreach ($catalog as $code => &$m) {
+            $m['__desc'] = $descs[$code] ?? '';
+        }
+        unset($m);
+        [$requested, $picked] = interactive_select($catalog, $presets);
+        if ($picked && ! $preset) {
+            $preset = $picked;
+        }
     } else {
         die_with('No modules selected — pass --modules=... or --preset=... in non-interactive mode.');
     }
@@ -365,24 +374,93 @@ function run_in(string $dir, string $cmd): void
     }
 }
 
+/**
+ * Phase 1 三層選配流程（計劃書 §6.3）：
+ *   Step 1: 選網站類型（7 選 1 + minimal + 直接 checklist）
+ *   Step 2: 預設包的模組會自動帶入；顯示 preset 概況
+ *   Step 3: 可選擇額外加裝模組（從 not-installed-yet 裡挑）或精簡去掉
+ *
+ * 回傳 [$modules, $presetName]
+ */
 function interactive_select(array $catalog, array $presets): array
 {
-    out("=== Interactive module selection ===\n");
+    out("=== Step 1：選網站類型 ===\n");
+    out("本專案要做什麼？");
+    out('');
 
-    if (! empty($presets)) {
-        out('Presets (enter preset name to skip manual selection, or Enter for checklist):');
-        foreach ($presets as $name => $p) {
-            out("  [{$name}]  {$p['description']}");
-        }
-        $choice = ask('Preset name, or press Enter for checklist', '');
-        if ($choice !== '' && isset($presets[$choice])) {
-            return $presets[$choice]['modules'];
+    // Group presets by website_type for display
+    $website_types = [];
+    foreach ($presets as $name => $p) {
+        $type = $p['website_type'] ?? $name;
+        $website_types[$name] = [
+            'name'        => $name,
+            'type'        => $type,
+            'description' => $p['description'] ?? '',
+            'modules'     => $p['modules'] ?? [],
+            'objects'     => count($p['managed_objects'] ?? []),
+        ];
+    }
+    // Sort: website-type presets first by type, minimal last
+    uasort($website_types, function ($a, $b) {
+        if ($a['name'] === 'minimal') return 1;
+        if ($b['name'] === 'minimal') return -1;
+        return strcmp($a['name'], $b['name']);
+    });
+
+    $i = 1;
+    $choices = [];
+    foreach ($website_types as $info) {
+        out(sprintf('  %d) %-18s  %s', $i, $info['name'], $info['description']));
+        out(sprintf('     %d modules · %d managed objects', count($info['modules']), $info['objects']));
+        $choices[$i] = $info['name'];
+        $i++;
+    }
+    out(sprintf('  %d) %-18s  %s', $i, '(checklist)', '跳過 preset，直接勾選想要的模組'));
+    $choices[$i] = '__checklist__';
+
+    $choice = ask("\n請輸入編號", '1');
+    $picked = $choices[(int) $choice] ?? '__checklist__';
+
+    if ($picked === '__checklist__') {
+        ksort($catalog);
+
+        return [checklist_tui($catalog), null];
+    }
+
+    $preset = $presets[$picked];
+    out("\n=== Step 2：已選 {$picked} preset ===");
+    out("{$preset['description']}");
+    out('預設安裝模組：');
+    foreach ($preset['modules'] as $m) {
+        $desc = $catalog[$m]['__desc'] ?? '';
+        out(sprintf('  ✓ %-30s  %s', $m, $desc));
+    }
+
+    $optional = $preset['optional_modules'] ?? [];
+    if (! empty($optional)) {
+        out("\n建議可加裝：");
+        foreach ($optional as $m) {
+            if (! isset($catalog[$m])) {
+                continue;
+            }
+            $desc = $catalog[$m]['__desc'] ?? '';
+            out(sprintf('  + %-30s  %s', $m, $desc));
         }
     }
 
-    ksort($catalog);
+    if (! ask_yn("\n調整模組清單？(n 直接用 preset 原始組合)", false)) {
+        return [$preset['modules'], $picked];
+    }
 
-    return checklist_tui($catalog);
+    out("\n=== Step 3：調整清單 ===\n");
+    out("checklist 開啟中；preset 已裝的會先勾起，其他模組可勾加裝\n");
+
+    // Pre-check preset modules in the catalog
+    $preChecked = array_flip($preset['modules']);
+    ksort($catalog);
+    $selected = checklist_tui($catalog, $preChecked);
+
+    return [$selected, $picked];
 }
 
 /**
@@ -394,11 +472,14 @@ function interactive_select(array $catalog, array $presets): array
  *   enter                confirm
  *   q / ctrl-c           abort
  */
-function checklist_tui(array $catalog): array
+function checklist_tui(array $catalog, array $preChecked = []): array
 {
     $descriptions = load_descriptions();
     $items = array_keys($catalog);
     $checked = array_fill_keys($items, false);
+    foreach ($preChecked as $code => $_) {
+        if (isset($checked[$code])) $checked[$code] = true;
+    }
     $cursor = 0;
     $status = 'space=toggle  a=all  d=deps  enter=confirm  q=abort';
 
