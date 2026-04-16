@@ -25,9 +25,23 @@ class ArchitectureInspector
         $manifest = $this->loadManifest();
         $presetConfig = $manifest['preset_config'] ?? null;
 
-        $liveRoutes = $this->liveGetRoutes();
+        // Prefer manifest.modules (= what was actually assembled into THIS
+        // project) over ModuleInspector.all() which returns every module
+        // registered at runtime. In assembled projects they match; in the
+        // registry repo (no manifest) fall back to runtime registry so
+        // /_architecture is still useful for browsing the registry.
+        $runtimeModules = $this->moduleInspector->all()['modules'];
+        if (! empty($manifest['modules'])) {
+            $wanted = array_flip($manifest['modules']);
+            $runtimeModules = array_values(array_filter(
+                $runtimeModules,
+                fn ($m) => isset($wanted[$m['code']]),
+            ));
+        }
 
-        $modules = $this->moduleInspector->all()['modules'];
+        // liveGetRoutes limited to this project's modules so drift detection
+        // matches assembled reality rather than registry full set.
+        $liveRoutes = $this->liveGetRoutes($manifest['modules'] ?? null);
 
         return [
             'preset'          => $manifest['preset'] ?? null,
@@ -36,7 +50,7 @@ class ArchitectureInspector
             'website_type'    => $presetConfig['website_type'] ?? null,
             'description'     => $presetConfig['description'] ?? null,
             'tech_baseline'   => $this->techBaseline(),
-            'modules'         => $this->annotateModules($modules, $presetConfig),
+            'modules'         => $this->annotateModules($runtimeModules, $presetConfig),
             'optional_modules'=> $presetConfig['optional_modules'] ?? [],
             'managed_objects' => $this->annotatePlannedList($presetConfig['managed_objects'] ?? [], $liveRoutes, ['route_admin', 'route_public']),
             'admin_entries'   => $this->annotatePlannedList($presetConfig['admin_entries']   ?? [], $liveRoutes, ['path']),
@@ -117,11 +131,24 @@ class ArchitectureInspector
         return $drift;
     }
 
+    /** Routes the host framework itself registers (routes/web.php) — always
+     *  considered live regardless of which preset is under test. */
+    private const FRAMEWORK_PATHS = ['/', '/up', '/_modules', '/_architecture', '/_auth/whoami'];
+
     /**
      * Map of "/path" => true for every GET route currently registered (no
      * params, no /api, no sanctum/csrf).
+     *
+     * When $restrictToModules is provided, a route is only counted if it is
+     * owned by one of those modules (per ModuleInspector::routeBelongsToModule)
+     * or is a framework route from routes/web.php. This simulates the
+     * "only this preset's modules are installed" scenario inside the registry
+     * repo so preset:lint cannot falsely pass by borrowing routes from other
+     * modules installed side-by-side.
+     *
+     * @param  array<int, string>|null  $restrictToModules
      */
-    public function liveGetRoutes(): array
+    public function liveGetRoutes(?array $restrictToModules = null): array
     {
         $out = [];
         foreach (Route::getRoutes()->getRoutes() as $route) {
@@ -132,6 +159,24 @@ class ArchitectureInspector
             if (str_starts_with($uri, '/api/') || str_contains($uri, '{') || str_starts_with($uri, '/sanctum')) {
                 continue;
             }
+
+            if ($restrictToModules !== null) {
+                if (in_array($uri, self::FRAMEWORK_PATHS, true)) {
+                    // always OK
+                } else {
+                    $owned = false;
+                    foreach ($restrictToModules as $code) {
+                        if (ModuleInspector::routeBelongsToModule($route, $code)) {
+                            $owned = true;
+                            break;
+                        }
+                    }
+                    if (! $owned) {
+                        continue;
+                    }
+                }
+            }
+
             $out[$uri] = true;
         }
 

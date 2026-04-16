@@ -12,6 +12,7 @@ Route::get('/', function (ModuleInspector $inspector) {
         'modules' => $data['modules'],
         'entries' => $inspector->entries(),
         'preset'  => $data['preset'],
+        'dev_tools_available' => app()->environment(['local', 'testing', 'development']),
     ]);
 })->name('home');
 

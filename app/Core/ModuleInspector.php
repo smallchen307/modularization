@@ -149,6 +149,31 @@ class ModuleInspector
         return $matched;
     }
 
+    /** Public so ArchitectureInspector can reuse the ownership rule. */
+    public static function routeBelongsToModule(RoutingRoute $route, string $code): bool
+    {
+        $needle = DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$code.DIRECTORY_SEPARATOR;
+        $action = $route->getAction();
+        if (isset($action['uses']) && $action['uses'] instanceof \Closure) {
+            $ref = new \ReflectionFunction($action['uses']);
+
+            return is_string($ref->getFileName()) && str_contains($ref->getFileName(), $needle);
+        }
+        $controller = $route->getControllerClass();
+        if ($controller) {
+            try {
+                $ref = new \ReflectionClass($controller);
+                $file = $ref->getFileName();
+
+                return is_string($file) && str_contains($file, $needle);
+            } catch (\Throwable) {
+                // fallthrough
+            }
+        }
+
+        return false;
+    }
+
     private function routeBelongsTo(RoutingRoute $route, string $code, string $needle): bool
     {
         // Closures: check file path where the Closure was defined.

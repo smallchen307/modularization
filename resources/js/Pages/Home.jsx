@@ -4,7 +4,7 @@ import { useMemo } from 'react';
  * Adaptive home — picks a landing based on which modules were assembled.
  * Props come from routes/web.php `/`.
  */
-export default function Home({ modules = [], entries = [], preset = null }) {
+export default function Home({ modules = [], entries = [], preset = null, dev_tools_available = false }) {
   const has = useMemo(() => new Set(modules.map((m) => m.code)), [modules]);
 
   const flavour =
@@ -56,14 +56,16 @@ export default function Home({ modules = [], entries = [], preset = null }) {
         </section>
       )}
 
-      <footer className="text-center py-6 text-xs text-slate-400 space-x-4">
-        <a href="/_modules" className="hover:text-indigo-600 hover:underline">
-          /_modules — runtime 檢查
-        </a>
-        <a href="/_architecture" className="hover:text-indigo-600 hover:underline">
-          /_architecture — 專案架構總覽
-        </a>
-      </footer>
+      {dev_tools_available && (
+        <footer className="text-center py-6 text-xs text-slate-400 space-x-4">
+          <a href="/_modules" className="hover:text-indigo-600 hover:underline">
+            /_modules — runtime 檢查
+          </a>
+          <a href="/_architecture" className="hover:text-indigo-600 hover:underline">
+            /_architecture — 專案架構總覽
+          </a>
+        </footer>
+      )}
     </div>
   );
 }

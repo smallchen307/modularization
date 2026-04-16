@@ -25,6 +25,9 @@ jobs:
       - name: Run Assembler pre-flight (all 9 Ch.34.7 checks)
         run: php artisan assembler:preflight --json
 
+      - name: Run Preset lint (preset drift check — Phase 1)
+        run: php artisan preset:lint --json
+
   lint:
     name: Lint & Format (Pint)
     runs-on: ubuntu-latest
