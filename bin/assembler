@@ -104,7 +104,9 @@ function load_presets(): array
         $decoded = json_decode($raw, true);
 
         // Schema validation — catches preset metadata drift before it poisons
-        // downstream sprints (/_architecture, seeders, etc).
+        // downstream. Now hard-fail on schema violation AND on the subset
+        // invariant (feature_packs.modules ⊆ modules); invalid presets are
+        // not usable at all.
         if ($schema && class_exists('JsonSchema\\Validator')) {
             $validator = new \JsonSchema\Validator;
             $validator->validate(json_decode($raw), $schema);
@@ -113,7 +115,18 @@ function load_presets(): array
                 foreach ($validator->getErrors() as $e) {
                     $msgs[] = "[{$e['property']}] {$e['message']}";
                 }
-                err("Warning: preset '{$name}' fails schema: ".implode('; ', $msgs));
+                die_with("Preset '{$name}' fails JSON Schema: ".implode('; ', $msgs));
+            }
+        }
+
+        // Subset invariant enforcement (可視化規格 §4.2)
+        $installed = array_flip($decoded['modules'] ?? []);
+        foreach ($decoded['feature_packs'] ?? [] as $pack) {
+            foreach ($pack['modules'] ?? [] as $m) {
+                if (! isset($installed[$m])) {
+                    die_with("Preset '{$name}' feature_pack '{$pack['key']}' "
+                        ."lists {$m} but preset.modules does not — subset invariant violated.");
+                }
             }
         }
 

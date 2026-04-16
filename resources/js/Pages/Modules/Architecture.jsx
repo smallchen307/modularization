@@ -128,7 +128,9 @@ export default function Architecture(props) {
                   {graph.dependents && graph.dependents.length > 0 && (
                     <div className="text-xs text-slate-400 mt-0.5">
                       被使用 ←{' '}
-                      <span className="text-slate-500">{graph.dependents.length} 個模組</span>
+                      {graph.dependents.map((d) => (
+                        <a key={d} href={`#${d}`} className="hover:text-indigo-600 hover:underline mr-1">{d}</a>
+                      ))}
                     </div>
                   )}
                 </div>
@@ -143,7 +145,32 @@ export default function Architecture(props) {
           )}
         </Section>
 
-        <Section title="④ Routes / Pages / Tables">
+        <Section title="④ Routes / Pages / Tables（按模組彙總）">
+          <div className="overflow-x-auto mb-4">
+            <table className="w-full text-sm bg-white rounded border border-slate-200">
+              <thead className="text-xs uppercase tracking-wide text-slate-500">
+                <tr className="border-b border-slate-200">
+                  <th className="px-3 py-2 text-left">module</th>
+                  <th className="px-3 py-2 text-right">routes</th>
+                  <th className="px-3 py-2 text-right">pages</th>
+                  <th className="px-3 py-2 text-right">tables</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {modules.map((m) => (
+                  <tr key={m.code} className="hover:bg-slate-50">
+                    <td className="px-3 py-1.5">
+                      <a href={`#${m.code}`} className="font-mono text-xs text-indigo-600 hover:underline">{m.code}</a>
+                    </td>
+                    <td className="px-3 py-1.5 text-right text-slate-700">{m.routes?.length ?? 0}</td>
+                    <td className="px-3 py-1.5 text-right text-slate-700">{m.pages?.length ?? 0}</td>
+                    <td className="px-3 py-1.5 text-right text-slate-700">{m.tables?.length ?? 0}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
           <Section title={`  Managed objects (${managed_objects.length})`} empty={managed_objects.length === 0 ? '(無)' : null}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {managed_objects.map((o) => (
