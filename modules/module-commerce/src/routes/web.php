@@ -7,8 +7,9 @@ use Modules\Commerce\Models\Product;
 
 /**
  * Public commerce storefront — product listing + detail as Inertia pages.
- * Cart/checkout will come in a follow-up Sprint when the cart API is
- * browser-session aware (currently /api/cart is auth-required).
+ * /api/cart supports both guest (session_id) and member (user_id) carts,
+ * so Products/Show.jsx can POST directly without forcing login. Full
+ * cart + checkout UI comes in a later Sprint C chunk.
  */
 Route::middleware(['web'])->group(function () {
 

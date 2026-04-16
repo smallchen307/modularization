@@ -246,6 +246,42 @@ class CommerceModuleTest extends TestCase
             ->assertJsonStructure(['items', 'page', 'per_page', 'total']);
     }
 
+    public function test_guest_cart_add_creates_session_scoped_cart(): void
+    {
+        // 直接測 AddToCart Action — HTTP client 在測試環境沒
+        // EnsureFrontendRequestsAreStateful 中介層可觸發，用 Action 層
+        // 驗證語意最準確。
+        $action = new \Modules\Commerce\Actions\AddToCart;
+        $cart = $action->handle(userId: null, sessionId: 'guest-session-xyz', variantId: $this->variant->id, qty: 1);
+
+        $this->assertNull($cart->user_id);
+        $this->assertSame('guest-session-xyz', $cart->session_id);
+        $this->assertSame(1, $cart->items()->count());
+    }
+
+    public function test_guest_cart_does_not_leak_authenticated_cart(): void
+    {
+        // 先建一個 auth user 的 cart
+        $authUser = User::factory()->create();
+        \Modules\Commerce\Models\Cart::create(['user_id' => $authUser->id]);
+
+        // guest (不同 session) 加購 — 應建新 cart，不借用 authUser 的
+        $action = new \Modules\Commerce\Actions\AddToCart;
+        $guestCart = $action->handle(userId: null, sessionId: 'another-guest-session', variantId: $this->variant->id, qty: 1);
+
+        $this->assertNull($guestCart->user_id);
+        $this->assertNotEquals($authUser->id, $guestCart->user_id);
+        $this->assertSame(2, \Modules\Commerce\Models\Cart::count());
+    }
+
+    public function test_add_to_cart_rejects_stateless_call_with_no_identity(): void
+    {
+        // 沒 userId 也沒 sessionId — 必須被擋，不准 unscoped 查
+        $action = new \Modules\Commerce\Actions\AddToCart;
+        $this->expectException(\App\Core\DomainException::class);
+        $action->handle(userId: null, sessionId: null, variantId: $this->variant->id, qty: 1);
+    }
+
     private function userWithPermissions(array $perms): User
     {
         $user = User::factory()->create();
