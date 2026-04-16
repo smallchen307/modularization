@@ -774,7 +774,8 @@ function build_project(string $target, array $modules, array $catalog, ?string $
     // needing to read back from the registry.
     $presetConfig = null;
     if ($preset) {
-        $presetPath = __DIR__.'/../assembler/presets/'.$preset.'.json';
+        $presetDir = getenv('ASSEMBLER_PRESET_DIR') ?: __DIR__.'/../assembler/presets';
+        $presetPath = $presetDir.'/'.$preset.'.json';
         if (is_file($presetPath)) {
             $presetConfig = json_decode(file_get_contents($presetPath), true);
         }
