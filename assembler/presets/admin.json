@@ -1,0 +1,52 @@
+{
+  "website_type": "admin",
+  "description": "後台管理型 — 內部工具、資料管理、表格式後台、權限化 CRUD",
+  "modules": [
+    "module-auth",
+    "module-rbac-basic",
+    "module-crud-pages",
+    "module-file-upload",
+    "module-export-csv",
+    "module-import-csv",
+    "module-dashboard",
+    "module-audit-log",
+    "module-settings"
+  ],
+  "optional_modules": [
+    "module-workflow-basic",
+    "module-notification-inapp"
+  ],
+  "managed_objects": [
+    {"key": "customers",  "label": "客戶資料",    "route_admin": "/admin/customers"},
+    {"key": "users",      "label": "使用者",      "route_admin": "/admin/users"},
+    {"key": "roles",      "label": "角色權限",    "route_admin": "/admin/roles"},
+    {"key": "audit_logs", "label": "操作紀錄",    "route_admin": "/admin/audit-log"},
+    {"key": "media",      "label": "上傳檔案",    "route_admin": "/admin/files"},
+    {"key": "settings",   "label": "系統設定",    "route_admin": "/admin/settings"}
+  ],
+  "admin_entries": [
+    {"path": "/admin",            "label": "儀表板"},
+    {"path": "/admin/customers",  "label": "客戶管理"},
+    {"path": "/admin/roles",      "label": "角色權限"},
+    {"path": "/admin/audit-log",  "label": "操作紀錄"},
+    {"path": "/admin/settings",   "label": "系統設定"}
+  ],
+  "public_entries": [
+    {"path": "/",      "label": "登入入口（會導向 /admin/login）"},
+    {"path": "/login", "label": "後台登入"}
+  ],
+  "seeders": [
+    {"class": "Demos\\DemoAAdminCrud\\Database\\Seeders\\CustomersSampleSeeder", "creates": "5 筆示範客戶資料"},
+    {"class": "Modules\\Settings\\Database\\Seeders\\AdminSiteSettingsSeeder",   "creates": "系統名稱、Logo、時區等基本設定"}
+  ],
+  "acceptance": [
+    {"step": "打開 /",                               "expected": "看到 admin 封面，CTA 導向 /admin/login"},
+    {"step": "登入 admin@example.com / password",    "expected": "重導向 /_modules；whoami auth_check=true"},
+    {"step": "進 /admin/customers",                 "expected": "看到 5 筆示範客戶 (分頁顯示)"},
+    {"step": "新增一筆客戶",                         "expected": "列表立即出現，/admin/audit-log 記錄該動作"},
+    {"step": "匯出 CSV",                            "expected": "瀏覽器下載 customers.csv，包含新增那筆"},
+    {"step": "登入普通 user（沒 role）",              "expected": "/admin/customers 回 403，/admin/audit-log 回 403"},
+    {"step": "打開 /_modules",                       "expected": "9 個預設模組全綠，module-audit-log 標 log-only"},
+    {"step": "打開 /_architecture",                  "expected": "website_type=admin、9 個已裝模組、無 public_entries 外顯"}
+  ]
+}

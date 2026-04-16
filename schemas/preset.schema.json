@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "$id": "https://modularization.local/schemas/preset.schema.json",
+  "title": "Preset (網站類型預設包) v2",
+  "description": "Phase 1 preset schema — 不只是模組名單，而是『可操作結果』規格：標的物、入口、種子資料、驗收動作。",
+  "type": "object",
+  "required": ["website_type", "description", "modules", "managed_objects", "admin_entries", "public_entries", "seeders", "acceptance"],
+  "additionalProperties": false,
+  "properties": {
+    "website_type": {
+      "type": "string",
+      "enum": ["brand-site", "blog", "shop", "booking-service", "member", "admin", "automation"],
+      "description": "計劃書 §3 的 7 種網站類型之一"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "一行繁中說明（給 assembler list 和 /_architecture 顯示）"
+    },
+    "modules": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^module-"},
+      "uniqueItems": true,
+      "description": "預設安裝模組（實戰版，偏常用不走最小集）"
+    },
+    "optional_modules": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^module-"},
+      "uniqueItems": true,
+      "description": "可追加模組（assembler UI 顯示『建議加購』）"
+    },
+    "managed_objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "key": {"type": "string", "description": "例 posts, orders, faqs"},
+          "label": {"type": "string", "description": "例 文章、訂單、常見問題"},
+          "route_admin": {"type": "string", "pattern": "^/"},
+          "route_public": {"type": "string", "pattern": "^/"}
+        }
+      },
+      "description": "此 preset 產出專案要管理的資料物件"
+    },
+    "admin_entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "path": {"type": "string", "pattern": "^/admin"},
+          "label": {"type": "string"}
+        }
+      }
+    },
+    "public_entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "path": {"type": "string", "pattern": "^/"},
+          "label": {"type": "string"}
+        }
+      }
+    },
+    "seeders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["class", "creates"],
+        "additionalProperties": false,
+        "properties": {
+          "class": {"type": "string", "description": "FQCN of a Laravel Seeder class"},
+          "creates": {"type": "string", "description": "human description, e.g. 'FAQ 3 題'"}
+        }
+      },
+      "description": "assembler --bootstrap 結束後自動執行這些 seeder（管理員用 auth:make-admin，不在此列）"
+    },
+    "acceptance": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["step", "expected"],
+        "additionalProperties": false,
+        "properties": {
+          "step": {"type": "string", "description": "操作步驟，例 '登入 admin@example.com'"},
+          "expected": {"type": "string", "description": "預期結果"}
+        }
+      },
+      "description": "打開後怎麼驗 — 在 /_architecture 顯示成 checklist"
+    }
+  }
+}
