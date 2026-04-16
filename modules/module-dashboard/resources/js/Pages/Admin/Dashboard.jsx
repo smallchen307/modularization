@@ -12,7 +12,9 @@ export default function AdminDashboard() {
     (async () => {
       try {
         const { data } = await axios.get('/api/dashboard/stats');
-        setCards(data.cards || data.items || data);
+        // Normalize: accept data.cards / data.items / top-level array, ignore anything else
+        const raw = data?.cards ?? data?.items ?? data;
+        setCards(Array.isArray(raw) ? raw : []);
       } catch (e) {
         setErr(e.response?.status === 403
           ? '此帳號沒有查看儀表板權限（需要某些 *:view permission）'

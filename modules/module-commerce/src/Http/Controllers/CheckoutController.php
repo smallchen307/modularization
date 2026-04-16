@@ -30,9 +30,15 @@ class CheckoutController extends Controller
         $uid = $request->user()?->id;
         $sid = $request->hasSession() ? $request->session()->getId() : null;
 
+        // 必須有身分依據（user_id 或 session_id），否則 query 變 unscoped
+        // 會撈到任意 cart — security 漏洞。Codex Sprint C #3。
+        if ($uid === null && $sid === null) {
+            throw new DomainException(ErrorCodes::VALIDATION_FAILED, 'Cart not found', 422);
+        }
+
         $cart = Cart::query()
             ->when($uid, fn ($q) => $q->where('user_id', $uid))
-            ->when(! $uid && $sid, fn ($q) => $q->where('session_id', $sid))
+            ->when(! $uid, fn ($q) => $q->whereNull('user_id')->where('session_id', $sid))
             ->first();
 
         if (! $cart) {

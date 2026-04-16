@@ -75,9 +75,16 @@ class CartController extends Controller
         $uid = $request->user()?->id;
         $sid = $this->sessionId($request);
 
+        // Must scope by either authenticated user_id or an actual session_id.
+        // Otherwise (e.g. stateless API without auth) the query would become
+        // unscoped and return any random cart — security/data-leak hole.
+        if ($uid === null && $sid === null) {
+            return null;
+        }
+
         return Cart::query()
             ->when($uid, fn ($q) => $q->where('user_id', $uid))
-            ->when(! $uid && $sid, fn ($q) => $q->where('session_id', $sid))
+            ->when(! $uid, fn ($q) => $q->whereNull('user_id')->where('session_id', $sid))
             ->first();
     }
 }
