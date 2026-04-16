@@ -7,12 +7,12 @@ use Modules\Content\Models\Category;
 use Modules\Content\Models\Post;
 
 /**
- * 跨 brand-site 和 blog 兩個 preset 使用：
- *  - brand-site 以「最新消息」形式顯示（3 篇）
- *  - blog 以「文章列表」形式顯示（5 篇，跨 category）
+ * 建 5 篇示範文章，跨 brand-site 和 blog preset 使用：
+ *  - brand-site 以「最新消息」形式顯示
+ *  - blog 以「文章列表」形式顯示，跨 category
  *
- * 依 BlogCategoriesSeeder 是否先跑過決定是否帶分類；若 category 表沒建，
- * 文章就 category_id=null。
+ * 若 BlogCategoriesSeeder 沒先跑，自己 ensure 一個 default category
+ * 避免 null FK；blog preset 會先跑 BlogCategoriesSeeder 得到分類細節。
  */
 class PostsSampleSeeder extends Seeder
 {
