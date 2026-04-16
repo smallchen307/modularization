@@ -23,5 +23,14 @@ class ContentServiceProvider extends ServiceProvider
 
         Route::middleware(['api'])
             ->group(dirname(__DIR__).'/src/routes/api.php');
+
+        // Public web pages (Inertia). Only loaded if file exists so test
+        // environments that don't need them aren't affected.
+        $webRoutes = dirname(__DIR__).'/src/routes/web.php';
+        if (is_file($webRoutes)) {
+            // web.php file registers its own middleware group; here we just
+            // include it so Inertia render routes go live.
+            require $webRoutes;
+        }
     }
 }
