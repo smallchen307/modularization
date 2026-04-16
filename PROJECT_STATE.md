@@ -14,8 +14,8 @@
 | B | 19 sample seeders + assembler `--bootstrap` 自動執行 | pass（2 輪）|
 | C | 前端覆蓋 5/6 模組（content/commerce/booking/settings/dashboard Inertia 頁）| pass（4 輪）|
 | D | `/_architecture` 架構總覽頁 + `preset:lint` CI guardrail | pass（2 輪）|
-| E | assembler 三層互動流程（網站類型 → preset → 額外模組）| — |
-| F | 5 個網站類型 DoD 驗收（home/login/\_modules/\_architecture/whoami 全 200）| — |
+| E | assembler 三層互動流程（網站類型 → preset → 額外模組）| pass（合併 F 輪審）|
+| F | 5 個網站類型 DoD 驗收（home/login/\_modules/\_architecture/whoami 全 200）| **pass（3 輪 Codex）** |
 
 ## 測試狀態
 

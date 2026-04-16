@@ -292,6 +292,19 @@ function cmd_new(array $args, array $catalog, array $presets): void
         out('Auto-added transitive deps: '.implode(', ', $added));
     }
 
+    // Post-resolve preset validity check: if the user customized in Step 3
+    // but transitive deps ended up restoring the preset's module set 1:1,
+    // keep the preset identity. Only drop it when final assembly actually
+    // differs from the preset's declared modules (even after deps resolve).
+    if ($preset && isset($presets[$preset])) {
+        $presetModules = $presets[$preset]['modules'] ?? [];
+        $changed = array_diff($presetModules, $ordered) || array_diff($ordered, $presetModules);
+        if ($changed) {
+            out("Preset '{$preset}' customized → will write custom manifest (no preset_config embed).");
+            $preset = null;
+        }
+    }
+
     // Confirm
     out("\nWill create project at: {$target}");
     out('Modules ('.count($ordered).'): '.implode(', ', $ordered));
@@ -460,12 +473,10 @@ function interactive_select(array $catalog, array $presets): array
     ksort($catalog);
     $selected = checklist_tui($catalog, $preChecked);
 
-    // 若使用者調整了清單（已加裝 or 刪掉），preset identity 失效 —
-    // /_architecture 和 preset:seed 不應該還引用原 preset 的 seeders /
-    // acceptance / managed_objects，否則宣稱 live 的項目可能對不上實際
-    // 組合。回傳 preset=null 讓 build_project 走 custom 路徑。
-    $changed = array_diff($preset['modules'], $selected) || array_diff($selected, $preset['modules']);
-    return [$selected, $changed ? null : $picked];
+    // Keep preset identity here; the final preset-vs-actual diff check is
+    // done AFTER resolve_deps in cmd_new so that deps auto-added back
+    // (matching original preset) don't falsely invalidate the preset.
+    return [$selected, $picked];
 }
 
 /**
