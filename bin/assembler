@@ -338,8 +338,11 @@ function cmd_new(array $args, array $catalog, array $presets): void
     }
     run_in($target, 'php artisan migrate --force');
 
-    out("\n[6/6] auth:make-admin {$adminEmail}...");
+    out("\n[6/7] auth:make-admin {$adminEmail}...");
     run_in($target, 'php artisan auth:make-admin '.escapeshellarg($adminEmail).' '.escapeshellarg($adminPassword));
+
+    out("\n[7/7] preset:seed (跑 preset 的 sample seeder)...");
+    run_in($target, 'php artisan preset:seed');
 
     out("\n✅ Bootstrap 完成 — project is ready.");
     out("\n  cd {$target} && php artisan serve");

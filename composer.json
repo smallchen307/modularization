@@ -53,7 +53,19 @@
             "Modules\\Commerce\\": "modules/module-commerce/src/",
             "Modules\\Booking\\": "modules/module-booking/src/",
             "Modules\\Invoice\\": "modules/module-invoice/src/",
-            "Demos\\DemoAAdminCrud\\": "demos/demo-a-admin-crud/src/"
+            "Demos\\DemoAAdminCrud\\": "demos/demo-a-admin-crud/src/",
+
+            "Modules\\Auth\\Database\\Seeders\\":         "modules/module-auth/database/seeders/",
+            "Modules\\Crud\\Database\\Seeders\\":         "modules/module-crud-pages/database/seeders/",
+            "Modules\\Faq\\Database\\Seeders\\":          "modules/module-faq/database/seeders/",
+            "Modules\\Content\\Database\\Seeders\\":      "modules/module-content/database/seeders/",
+            "Modules\\Settings\\Database\\Seeders\\":     "modules/module-settings/database/seeders/",
+            "Modules\\Form\\Database\\Seeders\\":         "modules/module-form/database/seeders/",
+            "Modules\\FormBuilder\\Database\\Seeders\\":  "modules/module-form-builder/database/seeders/",
+            "Modules\\Commerce\\Database\\Seeders\\":     "modules/module-commerce/database/seeders/",
+            "Modules\\Booking\\Database\\Seeders\\":      "modules/module-booking/database/seeders/",
+            "Modules\\Workflow\\Database\\Seeders\\":     "modules/module-workflow-basic/database/seeders/",
+            "Modules\\Email\\Database\\Seeders\\":        "modules/module-notification-email/database/seeders/"
         }
     },
     "autoload-dev": {
