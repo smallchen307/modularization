@@ -52,6 +52,11 @@ class ArchitectureInspector
             'tech_baseline'   => $this->techBaseline(),
             'modules'         => $this->annotateModules($runtimeModules, $presetConfig),
             'optional_modules'=> $presetConfig['optional_modules'] ?? [],
+            'feature_packs'   => $this->annotateFeaturePacks(
+                $presetConfig['feature_packs'] ?? [],
+                array_column($runtimeModules, 'code')
+            ),
+            'dependency_graph'=> $this->buildDependencyGraph($runtimeModules),
             'managed_objects' => $this->annotatePlannedList($presetConfig['managed_objects'] ?? [], $liveRoutes, ['route_admin', 'route_public']),
             'admin_entries'   => $this->annotatePlannedList($presetConfig['admin_entries']   ?? [], $liveRoutes, ['path']),
             'public_entries'  => $this->annotatePlannedList($presetConfig['public_entries']  ?? [], $liveRoutes, ['path']),
@@ -183,25 +188,145 @@ class ArchitectureInspector
         return $out;
     }
 
-    /** @return array<string, string> */
+    /**
+     * Complete technical baseline per §4.3 — backend/frontend/build/styling/
+     * auth/db/queue/mail/storage 全部可讀。值來自 runtime config 以反映
+     * 實際 .env 設定，不是 hard-coded。
+     *
+     * @return array<string, string>
+     */
     private function techBaseline(): array
     {
         return [
-            'php'      => PHP_VERSION,
-            'laravel'  => app()->version(),
-            'frontend' => 'Inertia 3 + React 19 + Vite 8 + Tailwind 4',
+            'backend'  => 'Laravel '.app()->version().' / PHP '.PHP_VERSION,
+            'frontend' => 'Inertia 3 + React 19',
+            'build'    => 'Vite 8 + laravel-vite-plugin 3',
+            'styling'  => 'Tailwind CSS 4 (CSS-first config via @tailwindcss/vite)',
+            'auth'     => 'Sanctum '.($this->sanctumVersion() ?? 'installed').' (stateful SPA + bearer token)',
+            'db'       => config('database.default').' ('.(config('database.connections.'.config('database.default').'.driver')).')',
+            'queue'    => config('queue.default'),
+            'mail'     => config('mail.default'),
+            'storage'  => config('filesystems.default'),
+            'session'  => config('session.driver'),
+            'cache'    => config('cache.default'),
         ];
     }
 
-    /** Attach which preset "owns" each installed module (live vs optional). */
+    private function sanctumVersion(): ?string
+    {
+        $composer = base_path('composer.lock');
+        if (! is_file($composer)) {
+            return null;
+        }
+        $lock = json_decode(file_get_contents($composer), true);
+        foreach ($lock['packages'] ?? [] as $p) {
+            if ($p['name'] === 'laravel/sanctum') {
+                return ltrim($p['version'] ?? '', 'v');
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $featurePacks
+     * @param array<int, string>               $installedModules
+     * @return array<int, array<string, mixed>>
+     */
+    private function annotateFeaturePacks(array $featurePacks, array $installedModules): array
+    {
+        $installed = array_flip($installedModules);
+
+        return array_map(function ($pack) use ($installed) {
+            $present = [];
+            $missing = [];
+            foreach ($pack['modules'] ?? [] as $m) {
+                if (isset($installed[$m])) {
+                    $present[] = $m;
+                } else {
+                    $missing[] = $m;
+                }
+            }
+            $pack['modules_present'] = $present;
+            $pack['modules_missing'] = $missing;
+            $pack['fully_installed'] = count($missing) === 0;
+
+            return $pack;
+        }, $featurePacks);
+    }
+
+    /**
+     * Build a graph so the UI can render "which modules depend on which".
+     *
+     * Each node: {code, deps[], dependents[], is_base}
+     *   is_base — true if the module is a foundational dep (auth, rbac, crud,
+     *   settings, file-upload) that 3+ other modules pull in.
+     *
+     * @param array<int, array<string, mixed>> $modules
+     * @return array<string, array<string, mixed>>
+     */
+    private function buildDependencyGraph(array $modules): array
+    {
+        $graph = [];
+        $dependents = [];
+
+        foreach ($modules as $m) {
+            $code = $m['code'];
+            $deps = $m['dependencies'] ?? [];
+            $graph[$code] = [
+                'code'       => $code,
+                'deps'       => $deps,
+                'dependents' => [],
+                'is_base'    => false,
+            ];
+            foreach ($deps as $d) {
+                $dependents[$d][] = $code;
+            }
+        }
+
+        // Fill dependents + mark base modules (depended on by 3+ others)
+        foreach ($graph as $code => &$node) {
+            $node['dependents'] = $dependents[$code] ?? [];
+            $node['is_base']    = count($node['dependents']) >= 3;
+        }
+
+        return $graph;
+    }
+
+    /**
+     * Classify each module by how it got here, per §4.4:
+     *   preset      — explicitly listed in preset.modules
+     *   optional    — listed in preset.optional_modules and installed
+     *   transitive  — pulled in by another module's `depends` (not in preset)
+     *   extra       — manually added by user outside preset/optional
+     */
     private function annotateModules(array $modules, ?array $presetConfig): array
     {
         $presetModules = array_flip($presetConfig['modules'] ?? []);
         $optional      = array_flip($presetConfig['optional_modules'] ?? []);
 
-        return array_map(function ($m) use ($presetModules, $optional) {
-            $origin = isset($presetModules[$m['code']]) ? 'preset'
-                    : (isset($optional[$m['code']]) ? 'optional' : 'extra');
+        // Which modules are deps-of-some-preset-module?
+        $transitiveFromPreset = [];
+        foreach ($modules as $m) {
+            if (! isset($presetModules[$m['code']])) {
+                continue;
+            }
+            foreach ($m['dependencies'] ?? [] as $d) {
+                $transitiveFromPreset[$d] = true;
+            }
+        }
+
+        return array_map(function ($m) use ($presetModules, $optional, $transitiveFromPreset) {
+            $code = $m['code'];
+            if (isset($presetModules[$code])) {
+                $origin = 'preset';
+            } elseif (isset($optional[$code])) {
+                $origin = 'optional';
+            } elseif (isset($transitiveFromPreset[$code])) {
+                $origin = 'transitive';
+            } else {
+                $origin = 'extra';
+            }
 
             return $m + ['origin' => $origin];
         }, $modules);

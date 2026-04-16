@@ -1,174 +1,226 @@
 {
-  "website_type": "shop",
-  "description": "一頁式購物站型 — 小型品牌電商、單頁商品販售、活動型購物站（含台灣電子發票）",
-  "modules": [
-    "module-auth",
-    "module-rbac-basic",
-    "module-crud-pages",
-    "module-audit-log",
-    "module-commerce",
-    "module-invoice",
-    "module-settings",
-    "module-faq",
-    "module-file-upload",
-    "module-seo-basic",
-    "module-notification-email",
-    "module-tracking-slots"
-  ],
-  "optional_modules": [
-    "module-notification-inapp",
-    "module-dashboard"
-  ],
-  "managed_objects": [
-    {
-      "key": "products",
-      "label": "商品",
-      "route_admin": "/admin/products",
-      "route_public": "/products",
-      "planned": true
-    },
-    {
-      "key": "variants",
-      "label": "規格/SKU",
-      "route_admin": "/admin/products",
-      "planned": true
-    },
-    {
-      "key": "orders",
-      "label": "訂單",
-      "route_admin": "/admin/orders"
-    },
-    {
-      "key": "invoices",
-      "label": "電子發票",
-      "route_admin": "/admin/invoices"
-    },
-    {
-      "key": "members",
-      "label": "會員",
-      "route_admin": "/admin/users",
-      "planned": true
-    },
-    {
-      "key": "faqs",
-      "label": "常見問題",
-      "route_admin": "/admin/faqs",
-      "route_public": "/faq"
-    },
-    {
-      "key": "settings",
-      "label": "商店設定",
-      "route_admin": "/admin/settings"
-    }
-  ],
-  "admin_entries": [
-    {
-      "path": "/admin/orders",
-      "label": "訂單管理"
-    },
-    {
-      "path": "/admin/invoices",
-      "label": "發票管理"
-    },
-    {
-      "path": "/admin/faqs",
-      "label": "FAQ"
-    },
-    {
-      "path": "/admin/settings",
-      "label": "商店設定"
-    },
-    {
-      "path": "/admin/audit-log",
-      "label": "操作紀錄"
-    },
-    {
-      "path": "/admin/products",
-      "label": "商品管理（規劃中）",
-      "planned": true
-    },
-    {
-      "path": "/admin/users",
-      "label": "會員管理（規劃中）",
-      "planned": true
-    },
-    {
-      "path": "/admin/panel/settings",
-      "label": "系統設定（UI）"
-    }
-  ],
-  "public_entries": [
-    {
-      "path": "/",
-      "label": "首頁（自適應 cover）"
-    },
-    {
-      "path": "/login",
-      "label": "會員登入"
-    },
-    {
-      "path": "/faq",
-      "label": "常見問題"
-    },
-    {
-      "path": "/products",
-      "label": "商品列表"
-    },
-    {
-      "path": "/cart",
-      "label": "購物車（規劃中）",
-      "planned": true
-    },
-    {
-      "path": "/checkout",
-      "label": "結帳（規劃中）",
-      "planned": true
-    }
-  ],
-  "seeders": [
-    {
-      "class": "Modules\\Commerce\\Database\\Seeders\\ProductsSampleSeeder",
-      "creates": "2 件示範商品（各 2 個 SKU variant，含庫存與價格）"
-    },
-    {
-      "class": "Modules\\Faq\\Database\\Seeders\\ShopFaqSeeder",
-      "creates": "3 題購物 FAQ（運費、退貨、付款方式）"
-    },
-    {
-      "class": "Modules\\Settings\\Database\\Seeders\\ShopSiteSettingsSeeder",
-      "creates": "商店名稱、客服 email、運費規則"
-    }
-  ],
-  "acceptance": [
-    {
-      "step": "打開 /",
-      "expected": "看到自適應首頁 cover（shop flavour）"
-    },
-    {
-      "step": "登入 admin 後進 /admin/orders",
-      "expected": "訂單列表分頁可用"
-    },
-    {
-      "step": "進 /admin/invoices",
-      "expected": "發票列表可用"
-    },
-    {
-      "step": "打開 /_modules",
-      "expected": "12 個預設模組全綠，commerce 表格齊全"
-    },
-    {
-      "step": "打開 /products",
-      "expected": "商品列表分頁"
-    },
-    {
-      "step": "加購→結帳→mock 金流（Sprint C 上線後）",
-      "expected": "訂單 paid，invoice 自動建立 S_ISSUED",
-      "planned": true
-    },
-    {
-      "step": "打開 /_architecture（Sprint D 上線後）",
-      "expected": "website_type=shop、12 modules、planned 清單",
-      "planned": true
-    }
-  ]
+    "website_type": "shop",
+    "description": "一頁式購物站型 — 小型品牌電商、單頁商品販售、活動型購物站（含台灣電子發票）",
+    "modules": [
+        "module-auth",
+        "module-rbac-basic",
+        "module-crud-pages",
+        "module-audit-log",
+        "module-commerce",
+        "module-invoice",
+        "module-settings",
+        "module-faq",
+        "module-file-upload",
+        "module-seo-basic",
+        "module-notification-email",
+        "module-tracking-slots"
+    ],
+    "optional_modules": [
+        "module-notification-inapp",
+        "module-dashboard"
+    ],
+    "feature_packs": [
+        {
+            "key": "marketing",
+            "label": "行銷 Marketing",
+            "modules": [
+                "module-seo-basic",
+                "module-tracking-slots",
+                "module-settings"
+            ],
+            "description": "SEO、追蹤碼、站台設定"
+        },
+        {
+            "key": "member-portal",
+            "label": "Member Portal",
+            "modules": [
+                "module-auth",
+                "module-rbac-basic",
+                "module-notification-inapp"
+            ],
+            "description": "會員註冊、登入、個資管理"
+        },
+        {
+            "key": "ecommerce",
+            "label": "E-commerce",
+            "modules": [
+                "module-commerce",
+                "module-invoice"
+            ],
+            "description": "商品、購物車、訂單、台灣發票"
+        },
+        {
+            "key": "admin-crud",
+            "label": "Admin CRUD",
+            "modules": [
+                "module-auth",
+                "module-rbac-basic",
+                "module-crud-pages",
+                "module-file-upload",
+                "module-export-csv",
+                "module-import-csv"
+            ],
+            "description": "權限化 CRUD + 匯入匯出"
+        },
+        {
+            "key": "faq",
+            "label": "FAQ",
+            "modules": [
+                "module-faq"
+            ],
+            "description": "常見問題"
+        }
+    ],
+    "managed_objects": [
+        {
+            "key": "products",
+            "label": "商品",
+            "route_admin": "/admin/products",
+            "route_public": "/products",
+            "planned": true
+        },
+        {
+            "key": "variants",
+            "label": "規格/SKU",
+            "route_admin": "/admin/products",
+            "planned": true
+        },
+        {
+            "key": "orders",
+            "label": "訂單",
+            "route_admin": "/admin/orders"
+        },
+        {
+            "key": "invoices",
+            "label": "電子發票",
+            "route_admin": "/admin/invoices"
+        },
+        {
+            "key": "members",
+            "label": "會員",
+            "route_admin": "/admin/users",
+            "planned": true
+        },
+        {
+            "key": "faqs",
+            "label": "常見問題",
+            "route_admin": "/admin/faqs",
+            "route_public": "/faq"
+        },
+        {
+            "key": "settings",
+            "label": "商店設定",
+            "route_admin": "/admin/settings"
+        }
+    ],
+    "admin_entries": [
+        {
+            "path": "/admin/orders",
+            "label": "訂單管理"
+        },
+        {
+            "path": "/admin/invoices",
+            "label": "發票管理"
+        },
+        {
+            "path": "/admin/faqs",
+            "label": "FAQ"
+        },
+        {
+            "path": "/admin/settings",
+            "label": "商店設定"
+        },
+        {
+            "path": "/admin/audit-log",
+            "label": "操作紀錄"
+        },
+        {
+            "path": "/admin/products",
+            "label": "商品管理（規劃中）",
+            "planned": true
+        },
+        {
+            "path": "/admin/users",
+            "label": "會員管理（規劃中）",
+            "planned": true
+        },
+        {
+            "path": "/admin/panel/settings",
+            "label": "系統設定（UI）"
+        }
+    ],
+    "public_entries": [
+        {
+            "path": "/",
+            "label": "首頁（自適應 cover）"
+        },
+        {
+            "path": "/login",
+            "label": "會員登入"
+        },
+        {
+            "path": "/faq",
+            "label": "常見問題"
+        },
+        {
+            "path": "/products",
+            "label": "商品列表"
+        },
+        {
+            "path": "/cart",
+            "label": "購物車（規劃中）",
+            "planned": true
+        },
+        {
+            "path": "/checkout",
+            "label": "結帳（規劃中）",
+            "planned": true
+        }
+    ],
+    "seeders": [
+        {
+            "class": "Modules\\Commerce\\Database\\Seeders\\ProductsSampleSeeder",
+            "creates": "2 件示範商品（各 2 個 SKU variant，含庫存與價格）"
+        },
+        {
+            "class": "Modules\\Faq\\Database\\Seeders\\ShopFaqSeeder",
+            "creates": "3 題購物 FAQ（運費、退貨、付款方式）"
+        },
+        {
+            "class": "Modules\\Settings\\Database\\Seeders\\ShopSiteSettingsSeeder",
+            "creates": "商店名稱、客服 email、運費規則"
+        }
+    ],
+    "acceptance": [
+        {
+            "step": "打開 /",
+            "expected": "看到自適應首頁 cover（shop flavour）"
+        },
+        {
+            "step": "登入 admin 後進 /admin/orders",
+            "expected": "訂單列表分頁可用"
+        },
+        {
+            "step": "進 /admin/invoices",
+            "expected": "發票列表可用"
+        },
+        {
+            "step": "打開 /_modules",
+            "expected": "12 個預設模組全綠，commerce 表格齊全"
+        },
+        {
+            "step": "打開 /products",
+            "expected": "商品列表分頁"
+        },
+        {
+            "step": "加購→結帳→mock 金流（Sprint C 上線後）",
+            "expected": "訂單 paid，invoice 自動建立 S_ISSUED",
+            "planned": true
+        },
+        {
+            "step": "打開 /_architecture（Sprint D 上線後）",
+            "expected": "website_type=shop、12 modules、planned 清單",
+            "planned": true
+        }
+    ]
 }

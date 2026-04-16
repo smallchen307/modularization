@@ -29,6 +29,21 @@
       "uniqueItems": true,
       "description": "可追加模組（assembler UI 顯示『建議加購』）"
     },
+    "feature_packs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "label", "modules"],
+        "additionalProperties": false,
+        "properties": {
+          "key":    {"type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "例 marketing, ecommerce, admin-crud"},
+          "label":  {"type": "string", "description": "例 行銷 Marketing、電商 E-commerce"},
+          "modules":{"type": "array", "items": {"type": "string", "pattern": "^module-"}, "description": "該功能包組成的模組"},
+          "description": {"type": "string", "description": "可選 — 一句話說明"}
+        }
+      },
+      "description": "計劃書 §3 的功能包切分。每個 preset 由若干 feature_packs 組成（同一模組可屬多個 pack）"
+    },
     "managed_objects": {
       "type": "array",
       "items": {

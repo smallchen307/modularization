@@ -1,7 +1,23 @@
 {
-  "description": "Minimal — 只有 auth + rbac，空殼給你自己加模組",
-  "modules": [
-    "module-auth",
-    "module-rbac-basic"
-  ]
+    "website_type": "admin",
+    "description": "Minimal — 只有 auth + rbac，空殼給你自己加模組",
+    "modules": [
+        "module-auth",
+        "module-rbac-basic"
+    ],
+    "feature_packs": [],
+    "managed_objects": [],
+    "admin_entries": [
+        {"path": "/admin/roles", "label": "角色權限"}
+    ],
+    "public_entries": [
+        {"path": "/",      "label": "首頁"},
+        {"path": "/login", "label": "登入"}
+    ],
+    "seeders": [],
+    "acceptance": [
+        {"step": "打開 /",    "expected": "自適應首頁 cover"},
+        {"step": "打開 /login","expected": "登入頁可見"},
+        {"step": "打開 /_modules", "expected": "顯示 2 個模組（auth + rbac-basic）"}
+    ]
 }
