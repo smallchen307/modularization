@@ -35,8 +35,7 @@
             "label": "Admin Ops",
             "modules": [
                 "module-dashboard",
-                "module-audit-log",
-                "module-message-log"
+                "module-audit-log"
             ],
             "description": "儀表板 + 稽核 + 通知紀錄"
         }

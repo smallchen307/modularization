@@ -45,8 +45,7 @@
             "label": "Form",
             "modules": [
                 "module-form",
-                "module-notification-email",
-                "module-file-upload"
+                "module-notification-email"
             ],
             "description": "靜態表單 + 送件通知"
         }

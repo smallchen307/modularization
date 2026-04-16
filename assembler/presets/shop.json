@@ -35,8 +35,7 @@
             "label": "Member Portal",
             "modules": [
                 "module-auth",
-                "module-rbac-basic",
-                "module-notification-inapp"
+                "module-rbac-basic"
             ],
             "description": "會員註冊、登入、個資管理"
         },
@@ -56,9 +55,7 @@
                 "module-auth",
                 "module-rbac-basic",
                 "module-crud-pages",
-                "module-file-upload",
-                "module-export-csv",
-                "module-import-csv"
+                "module-file-upload"
             ],
             "description": "權限化 CRUD + 匯入匯出"
         },

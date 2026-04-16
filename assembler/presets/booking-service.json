@@ -21,8 +21,6 @@
             "key": "marketing",
             "label": "行銷 Marketing",
             "modules": [
-                "module-seo-basic",
-                "module-tracking-slots",
                 "module-settings"
             ],
             "description": "SEO、追蹤碼、站台設定"
@@ -40,8 +38,7 @@
             "label": "Member Portal",
             "modules": [
                 "module-auth",
-                "module-rbac-basic",
-                "module-notification-inapp"
+                "module-rbac-basic"
             ],
             "description": "會員註冊、登入、個資管理"
         },

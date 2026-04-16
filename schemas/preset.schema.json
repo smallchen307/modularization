@@ -4,7 +4,7 @@
   "title": "Preset (網站類型預設包) v2",
   "description": "Phase 1 preset schema — 不只是模組名單，而是『可操作結果』規格：標的物、入口、種子資料、驗收動作。",
   "type": "object",
-  "required": ["website_type", "description", "modules", "managed_objects", "admin_entries", "public_entries", "seeders", "acceptance"],
+  "required": ["website_type", "description", "modules", "feature_packs", "managed_objects", "admin_entries", "public_entries", "seeders", "acceptance"],
   "additionalProperties": false,
   "properties": {
     "website_type": {

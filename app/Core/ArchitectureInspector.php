@@ -133,6 +133,21 @@ class ArchitectureInspector
             }
         }
 
+        // feature_packs.modules 必須是 preset.modules 的子集（可視化規格 §4.2）
+        $installed = array_flip($presetConfig['modules'] ?? []);
+        foreach ($presetConfig['feature_packs'] ?? [] as $pack) {
+            foreach ($pack['modules'] ?? [] as $m) {
+                if (! isset($installed[$m])) {
+                    $drift[] = [
+                        'severity' => 'fail',
+                        'field'    => 'feature_packs',
+                        'path'     => ($pack['key'] ?? '?').'/'.$m,
+                        'message'  => "pack 列了 {$m} 但 preset.modules 沒裝 — 違反子集規則",
+                    ];
+                }
+            }
+        }
+
         return $drift;
     }
 
@@ -189,43 +204,85 @@ class ArchitectureInspector
     }
 
     /**
-     * Complete technical baseline per §4.3 — backend/frontend/build/styling/
-     * auth/db/queue/mail/storage 全部可讀。值來自 runtime config 以反映
-     * 實際 .env 設定，不是 hard-coded。
+     * Complete technical baseline per §4.3 — 全欄位都從實際檔案讀取，
+     * 不 hard-code 版本號，以免 framework / frontend 升版後文字落伍。
      *
      * @return array<string, string>
      */
     private function techBaseline(): array
     {
+        $php = $this->packageVersion('composer.lock', 'laravel/sanctum');
+        $inertia = $this->packageVersion('composer.lock', 'inertiajs/inertia-laravel');
+        $fe = $this->nodePackages();
+
         return [
             'backend'  => 'Laravel '.app()->version().' / PHP '.PHP_VERSION,
-            'frontend' => 'Inertia 3 + React 19',
-            'build'    => 'Vite 8 + laravel-vite-plugin 3',
-            'styling'  => 'Tailwind CSS 4 (CSS-first config via @tailwindcss/vite)',
-            'auth'     => 'Sanctum '.($this->sanctumVersion() ?? 'installed').' (stateful SPA + bearer token)',
-            'db'       => config('database.default').' ('.(config('database.connections.'.config('database.default').'.driver')).')',
-            'queue'    => config('queue.default'),
-            'mail'     => config('mail.default'),
-            'storage'  => config('filesystems.default'),
-            'session'  => config('session.driver'),
-            'cache'    => config('cache.default'),
+            'inertia'  => $inertia ? "inertia-laravel {$inertia}" : 'inertia-laravel',
+            'react'    => $fe['react'] ?? '—',
+            'build'    => ($fe['vite'] ? "Vite {$fe['vite']}" : 'Vite').($fe['laravel-vite-plugin'] ? " + laravel-vite-plugin {$fe['laravel-vite-plugin']}" : ''),
+            'styling'  => $fe['tailwindcss'] ? "Tailwind CSS {$fe['tailwindcss']}" : 'Tailwind CSS',
+            'auth'     => $php ? "Sanctum {$php} (stateful SPA + bearer token)" : 'Sanctum (version unknown)',
+            'db'       => config('database.default').' ('.(config('database.connections.'.config('database.default').'.driver') ?? 'unknown').')',
+            'queue'    => (string) (config('queue.default') ?? ''),
+            'mail'     => (string) (config('mail.default') ?? ''),
+            'storage'  => (string) (config('filesystems.default') ?? ''),
+            'session'  => (string) (config('session.driver') ?? ''),
+            'cache'    => (string) (config('cache.default') ?? ''),
         ];
     }
 
-    private function sanctumVersion(): ?string
+    private function packageVersion(string $lockFile, string $package): ?string
     {
-        $composer = base_path('composer.lock');
-        if (! is_file($composer)) {
+        $path = base_path($lockFile);
+        if (! is_file($path)) {
             return null;
         }
-        $lock = json_decode(file_get_contents($composer), true);
+        $lock = json_decode(file_get_contents($path), true);
         foreach ($lock['packages'] ?? [] as $p) {
-            if ($p['name'] === 'laravel/sanctum') {
+            if (($p['name'] ?? null) === $package) {
                 return ltrim($p['version'] ?? '', 'v');
             }
         }
 
         return null;
+    }
+
+    /**
+     * Resolve installed node_modules versions. Falls back to package.json
+     * constraint stripped of ^ / ~ if node_modules is not installed.
+     *
+     * @return array<string, ?string>
+     */
+    private function nodePackages(): array
+    {
+        $out = ['react' => null, 'react-dom' => null, 'vite' => null, 'laravel-vite-plugin' => null, 'tailwindcss' => null];
+        $pkg = base_path('package.json');
+        if (! is_file($pkg)) {
+            return $out;
+        }
+        $json = json_decode(file_get_contents($pkg), true);
+        foreach ($out as $name => &$v) {
+            foreach (['dependencies', 'devDependencies'] as $section) {
+                if (! empty($json[$section][$name])) {
+                    $v = ltrim($json[$section][$name], '^~v');
+                    break;
+                }
+            }
+        }
+        unset($v);
+
+        // Prefer actual installed version from node_modules/<pkg>/package.json
+        foreach ($out as $name => &$v) {
+            $nodeJson = base_path('node_modules/'.$name.'/package.json');
+            if (is_file($nodeJson)) {
+                $nj = json_decode(file_get_contents($nodeJson), true);
+                if (! empty($nj['version'])) {
+                    $v = $nj['version'];
+                }
+            }
+        }
+
+        return $out;
     }
 
     /**
@@ -272,7 +329,9 @@ class ArchitectureInspector
 
         foreach ($modules as $m) {
             $code = $m['code'];
-            $deps = $m['dependencies'] ?? [];
+            // Filter self-references — a module depending on itself is a bug
+            // upstream; don't let it skew dependents / is_base.
+            $deps = array_values(array_filter($m['dependencies'] ?? [], fn ($d) => $d !== $code));
             $graph[$code] = [
                 'code'       => $code,
                 'deps'       => $deps,
@@ -284,7 +343,6 @@ class ArchitectureInspector
             }
         }
 
-        // Fill dependents + mark base modules (depended on by 3+ others)
         foreach ($graph as $code => &$node) {
             $node['dependents'] = $dependents[$code] ?? [];
             $node['is_base']    = count($node['dependents']) >= 3;
@@ -305,14 +363,22 @@ class ArchitectureInspector
         $presetModules = array_flip($presetConfig['modules'] ?? []);
         $optional      = array_flip($presetConfig['optional_modules'] ?? []);
 
-        // Which modules are deps-of-some-preset-module?
-        $transitiveFromPreset = [];
+        // Full transitive closure of preset.modules' dep tree.
+        // Nested chains: preset → A → B → C all count as transitive, not extra.
+        $depIndex = [];
         foreach ($modules as $m) {
-            if (! isset($presetModules[$m['code']])) {
-                continue;
-            }
-            foreach ($m['dependencies'] ?? [] as $d) {
-                $transitiveFromPreset[$d] = true;
+            $depIndex[$m['code']] = $m['dependencies'] ?? [];
+        }
+        $transitiveFromPreset = [];
+        $stack = array_keys($presetModules);
+        while ($stack) {
+            $cur = array_pop($stack);
+            foreach ($depIndex[$cur] ?? [] as $dep) {
+                if (isset($presetModules[$dep]) || isset($transitiveFromPreset[$dep]) || $dep === $cur) {
+                    continue;
+                }
+                $transitiveFromPreset[$dep] = true;
+                $stack[] = $dep;
             }
         }
 
