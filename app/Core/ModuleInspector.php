@@ -35,8 +35,9 @@ class ModuleInspector
         usort($inspections, fn ($a, $b) => strcmp($a['code'], $b['code']));
 
         return [
-            'modules' => $inspections,
-            'preset'  => $manifest['preset']  ?? null,
+            'modules'      => $inspections,
+            'preset'       => $manifest['preset']  ?? null,
+            'website_type' => $manifest['preset_config']['website_type'] ?? null,
             'generated_at' => $manifest['generated_at'] ?? null,
         ];
     }

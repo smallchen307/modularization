@@ -5,13 +5,18 @@ use App\Core\ModuleInspector;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function (ModuleInspector $inspector) {
+Route::get('/', function (ModuleInspector $inspector, ArchitectureInspector $arch) {
     $data = $inspector->all();
+    $overview = $arch->overview();
 
     return Inertia::render('Home', [
-        'modules' => $data['modules'],
-        'entries' => $inspector->entries(),
-        'preset'  => $data['preset'],
+        'modules'             => $data['modules'],
+        'entries'             => $inspector->entries(),
+        'preset'              => $data['preset'],
+        'website_type'        => $overview['website_type'] ?? null,
+        'description'         => $overview['description'] ?? null,
+        'managed_objects'     => $overview['managed_objects'] ?? [],
+        'public_entries'      => $overview['public_entries']  ?? [],
         'dev_tools_available' => app()->environment(['local', 'testing', 'development']),
     ]);
 })->name('home');
