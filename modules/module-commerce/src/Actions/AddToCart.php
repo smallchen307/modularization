@@ -28,9 +28,15 @@ class AddToCart
                 throw new DomainException(ErrorCodes::OUT_OF_STOCK, "Insufficient stock for variant {$variantId}", 409);
             }
 
+            // 必須有身分依據（user_id 或 session_id），否則 query 會變
+            // unscoped → 借用別人 cart。Codex Sprint C security fix.
+            if ($userId === null && $sessionId === null) {
+                throw new DomainException(ErrorCodes::VALIDATION_FAILED, 'No user or session context for cart', 400);
+            }
+
             $cart = Cart::query()
                 ->when($userId, fn ($q, $uid) => $q->where('user_id', $uid))
-                ->when(! $userId && $sessionId, fn ($q) => $q->where('session_id', $sessionId))
+                ->when(! $userId, fn ($q) => $q->whereNull('user_id')->where('session_id', $sessionId))
                 ->first();
 
             if (! $cart) {

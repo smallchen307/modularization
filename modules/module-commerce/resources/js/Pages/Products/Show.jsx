@@ -10,8 +10,8 @@ export default function ProductsShow({ product }) {
 
   const selectedVariant = variants.find((v) => v.id === selected);
 
-  // Sprint C storefront 還沒做 cart + checkout 前端流程；這顆按鈕只是 demo
-  // axios call，打到現有 /api/cart（需要 auth:sanctum session）。若沒登入會 401。
+  // 加購 /api/cart 支援訪客（session_id）+ 會員（user_id）兩條路徑，
+  // 不強制登入。cart/checkout 完整前端流程待後續 Sprint 補。
   const addToCart = async () => {
     setBusy(true); setMsg(null);
     try {
@@ -21,9 +21,7 @@ export default function ProductsShow({ product }) {
       await axios.post('/api/cart', { variant_id: selected, qty });
       setMsg('已加入購物車');
     } catch (err) {
-      const status = err.response?.status;
-      if (status === 401) setMsg('請先登入會員才能加購');
-      else setMsg('加入失敗：' + (err.response?.data?.message || err.message));
+      setMsg('加入失敗：' + (err.response?.data?.message || err.message));
     } finally {
       setBusy(false);
     }
