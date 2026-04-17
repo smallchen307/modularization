@@ -39,6 +39,8 @@ Route::middleware(['web', 'auth:sanctum'])->group(function () {
         ->name('admin.panel.services');
 
     Route::get('/admin/panel/services/api', function () {
+        abort_unless(auth()->user()?->can('services:manage'), 403);
+
         return response()->json([
             'items' => \Modules\Booking\Models\Service::orderBy('sort')->orderBy('id')->get(),
         ]);
