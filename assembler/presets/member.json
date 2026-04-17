@@ -36,14 +36,13 @@
     {
       "key": "notifications",
       "label": "站內通知",
-      "route_admin": "/admin/notifications",
+      "route_admin": "/admin/panel/notifications",
       "planned": true
     },
     {
       "key": "media",
       "label": "個人頭像",
-      "route_admin": "/admin/files",
-      "planned": true
+      "route_admin": "/admin/panel/files"
     },
     {
       "key": "settings",
@@ -65,7 +64,7 @@
       "label": "會員管理"
     },
     {
-      "path": "/admin/notifications",
+      "path": "/admin/panel/notifications",
       "label": "推播通知（規劃中）",
       "planned": true
     },
@@ -85,23 +84,19 @@
     },
     {
       "path": "/register",
-      "label": "註冊（目前為 placeholder）",
-      "planned": true
+      "label": "註冊"
     },
     {
       "path": "/member",
-      "label": "會員中心（目前為 placeholder）",
-      "planned": true
+      "label": "會員中心"
     },
     {
       "path": "/member/profile",
-      "label": "個人資料（目前為 placeholder）",
-      "planned": true
+      "label": "個人資料"
     },
     {
       "path": "/member/password",
-      "label": "修改密碼（目前為 placeholder）",
-      "planned": true
+      "label": "修改密碼"
     }
   ],
   "seeders": [
@@ -128,14 +123,12 @@
       "expected": "7 個預設模組全綠"
     },
     {
-      "step": "註冊/登入/改密碼（Sprint C 實作 member 前端後）",
-      "expected": "member 專區可用",
-      "planned": true
+      "step": "註冊/登入/改密碼",
+      "expected": "member 專區可用"
     },
     {
-      "step": "打開 /_architecture（Sprint D 上線後）",
-      "expected": "website_type=member、7 modules、planned 清單",
-      "planned": true
+      "step": "打開 /_architecture",
+      "expected": "website_type=member、7 modules、planned 清單"
     }
   ]
 }

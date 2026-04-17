@@ -23,5 +23,10 @@ class FormServiceProvider extends ServiceProvider
 
         Route::middleware(['api'])
             ->group(dirname(__DIR__).'/src/routes/api.php');
+
+        $webRoutes = dirname(__DIR__).'/src/routes/web.php';
+        if (is_file($webRoutes)) {
+            require $webRoutes;
+        }
     }
 }

@@ -156,8 +156,7 @@
     },
     {
       "path": "/booking",
-      "label": "線上預約（規劃中）",
-      "planned": true
+      "label": "線上預約"
     }
   ],
   "seeders": [
@@ -202,9 +201,8 @@
       "planned": true
     },
     {
-      "step": "打開 /_architecture（Sprint D 上線後）",
-      "expected": "website_type=booking-service、9 modules、planned 清單",
-      "planned": true
+      "step": "打開 /_architecture",
+      "expected": "website_type=booking-service、9 modules、planned 清單"
     }
   ]
 }

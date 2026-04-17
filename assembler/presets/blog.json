@@ -1,187 +1,182 @@
 {
-    "website_type": "blog",
-    "description": "部落格 / 內容站型 — 部落格、最新消息、文章站、內容品牌站",
-    "modules": [
-        "module-auth",
-        "module-rbac-basic",
-        "module-crud-pages",
-        "module-audit-log",
+  "website_type": "blog",
+  "description": "部落格 / 內容站型 — 部落格、最新消息、文章站、內容品牌站",
+  "modules": [
+    "module-auth",
+    "module-rbac-basic",
+    "module-crud-pages",
+    "module-audit-log",
+    "module-content",
+    "module-seo-basic",
+    "module-settings",
+    "module-file-upload",
+    "module-faq",
+    "module-tracking-slots"
+  ],
+  "optional_modules": [
+    "module-i18n",
+    "module-export-csv"
+  ],
+  "feature_packs": [
+    {
+      "key": "content-publishing",
+      "label": "Content Publishing",
+      "modules": [
         "module-content",
         "module-seo-basic",
         "module-settings",
-        "module-file-upload",
-        "module-faq",
-        "module-tracking-slots"
-    ],
-    "optional_modules": [
-        "module-i18n",
-        "module-export-csv"
-    ],
-    "feature_packs": [
-        {
-            "key": "content-publishing",
-            "label": "Content Publishing",
-            "modules": [
-                "module-content",
-                "module-seo-basic",
-                "module-settings",
-                "module-file-upload"
-            ],
-            "description": "文章管理 + SEO + 媒體"
-        },
-        {
-            "key": "admin-crud",
-            "label": "Admin CRUD",
-            "modules": [
-                "module-auth",
-                "module-rbac-basic",
-                "module-crud-pages",
-                "module-file-upload"
-            ],
-            "description": "權限化 CRUD + 匯入匯出"
-        },
-        {
-            "key": "faq",
-            "label": "FAQ",
-            "modules": [
-                "module-faq"
-            ],
-            "description": "常見問題"
-        }
-    ],
-    "managed_objects": [
-        {
-            "key": "posts",
-            "label": "文章",
-            "route_admin": "/admin/posts",
-            "route_public": "/posts"
-        },
-        {
-            "key": "categories",
-            "label": "分類",
-            "route_admin": "/admin/categories"
-        },
-        {
-            "key": "seo_meta",
-            "label": "SEO Meta",
-            "route_admin": "/admin/seo",
-            "planned": true
-        },
-        {
-            "key": "media",
-            "label": "圖片與檔案",
-            "route_admin": "/admin/files",
-            "planned": true
-        },
-        {
-            "key": "faqs",
-            "label": "常見問題",
-            "route_admin": "/admin/faqs",
-            "route_public": "/faq"
-        },
-        {
-            "key": "settings",
-            "label": "網站設定",
-            "route_admin": "/admin/settings"
-        }
-    ],
-    "admin_entries": [
-        {
-            "path": "/admin/posts",
-            "label": "文章管理"
-        },
-        {
-            "path": "/admin/categories",
-            "label": "分類管理"
-        },
-        {
-            "path": "/admin/faqs",
-            "label": "FAQ 管理"
-        },
-        {
-            "path": "/admin/settings",
-            "label": "網站設定"
-        },
-        {
-            "path": "/admin/seo",
-            "label": "SEO 設定（規劃中）",
-            "planned": true
-        },
-        {
-            "path": "/admin/files",
-            "label": "媒體管理（規劃中）",
-            "planned": true
-        },
-        {
-            "path": "/admin/panel/settings",
-            "label": "系統設定（UI）"
-        }
-    ],
-    "public_entries": [
-        {
-            "path": "/",
-            "label": "首頁（自適應 cover）"
-        },
-        {
-            "path": "/login",
-            "label": "後台登入"
-        },
-        {
-            "path": "/faq",
-            "label": "常見問題"
-        },
-        {
-            "path": "/posts",
-            "label": "文章列表"
-        }
-    ],
-    "seeders": [
-        {
-            "class": "Modules\\Content\\Database\\Seeders\\BlogCategoriesSeeder",
-            "creates": "3 個文章分類（新聞/教學/觀點）"
-        },
-        {
-            "class": "Modules\\Content\\Database\\Seeders\\PostsSampleSeeder",
-            "creates": "5 篇示範文章（已發布，跨分類）"
-        },
-        {
-            "class": "Modules\\Faq\\Database\\Seeders\\FaqSampleSeeder",
-            "creates": "3 題 FAQ"
-        },
-        {
-            "class": "Modules\\Settings\\Database\\Seeders\\BlogSiteSettingsSeeder",
-            "creates": "站名、站標語、主題色"
-        }
-    ],
-    "acceptance": [
-        {
-            "step": "打開 /",
-            "expected": "看到自適應首頁 cover（blog flavour）"
-        },
-        {
-            "step": "登入 admin 後進 /admin/posts",
-            "expected": "可新增/編輯文章，狀態 draft/published/archived 切換"
-        },
-        {
-            "step": "進 /admin/categories 建分類",
-            "expected": "分類 CRUD 可用"
-        },
-        {
-            "step": "進 /admin/faqs 新增一題",
-            "expected": "前台 /faq 立即可見"
-        },
-        {
-            "step": "打開 /_modules",
-            "expected": "10 個預設模組全綠，tables 全部 present"
-        },
-        {
-            "step": "打開 /posts",
-            "expected": "文章列表 + 分頁；點進去看單篇內文"
-        },
-        {
-            "step": "打開 /_architecture（Sprint D 上線後）",
-            "expected": "website_type=blog、10 modules、planned 項目清單",
-            "planned": true
-        }
-    ]
+        "module-file-upload"
+      ],
+      "description": "文章管理 + SEO + 媒體"
+    },
+    {
+      "key": "admin-crud",
+      "label": "Admin CRUD",
+      "modules": [
+        "module-auth",
+        "module-rbac-basic",
+        "module-crud-pages",
+        "module-file-upload"
+      ],
+      "description": "權限化 CRUD + 匯入匯出"
+    },
+    {
+      "key": "faq",
+      "label": "FAQ",
+      "modules": [
+        "module-faq"
+      ],
+      "description": "常見問題"
+    }
+  ],
+  "managed_objects": [
+    {
+      "key": "posts",
+      "label": "文章",
+      "route_admin": "/admin/posts",
+      "route_public": "/posts"
+    },
+    {
+      "key": "categories",
+      "label": "分類",
+      "route_admin": "/admin/categories"
+    },
+    {
+      "key": "seo_meta",
+      "label": "SEO Meta",
+      "route_admin": "/admin/panel/seo"
+    },
+    {
+      "key": "media",
+      "label": "圖片與檔案",
+      "route_admin": "/admin/panel/files"
+    },
+    {
+      "key": "faqs",
+      "label": "常見問題",
+      "route_admin": "/admin/faqs",
+      "route_public": "/faq"
+    },
+    {
+      "key": "settings",
+      "label": "網站設定",
+      "route_admin": "/admin/settings"
+    }
+  ],
+  "admin_entries": [
+    {
+      "path": "/admin/posts",
+      "label": "文章管理"
+    },
+    {
+      "path": "/admin/categories",
+      "label": "分類管理"
+    },
+    {
+      "path": "/admin/faqs",
+      "label": "FAQ 管理"
+    },
+    {
+      "path": "/admin/settings",
+      "label": "網站設定"
+    },
+    {
+      "path": "/admin/panel/seo",
+      "label": "SEO 設定"
+    },
+    {
+      "path": "/admin/panel/files",
+      "label": "媒體管理"
+    },
+    {
+      "path": "/admin/panel/settings",
+      "label": "系統設定（UI）"
+    }
+  ],
+  "public_entries": [
+    {
+      "path": "/",
+      "label": "首頁（自適應 cover）"
+    },
+    {
+      "path": "/login",
+      "label": "後台登入"
+    },
+    {
+      "path": "/faq",
+      "label": "常見問題"
+    },
+    {
+      "path": "/posts",
+      "label": "文章列表"
+    }
+  ],
+  "seeders": [
+    {
+      "class": "Modules\\Content\\Database\\Seeders\\BlogCategoriesSeeder",
+      "creates": "3 個文章分類（新聞/教學/觀點）"
+    },
+    {
+      "class": "Modules\\Content\\Database\\Seeders\\PostsSampleSeeder",
+      "creates": "5 篇示範文章（已發布，跨分類）"
+    },
+    {
+      "class": "Modules\\Faq\\Database\\Seeders\\FaqSampleSeeder",
+      "creates": "3 題 FAQ"
+    },
+    {
+      "class": "Modules\\Settings\\Database\\Seeders\\BlogSiteSettingsSeeder",
+      "creates": "站名、站標語、主題色"
+    }
+  ],
+  "acceptance": [
+    {
+      "step": "打開 /",
+      "expected": "看到自適應首頁 cover（blog flavour）"
+    },
+    {
+      "step": "登入 admin 後進 /admin/posts",
+      "expected": "可新增/編輯文章，狀態 draft/published/archived 切換"
+    },
+    {
+      "step": "進 /admin/categories 建分類",
+      "expected": "分類 CRUD 可用"
+    },
+    {
+      "step": "進 /admin/faqs 新增一題",
+      "expected": "前台 /faq 立即可見"
+    },
+    {
+      "step": "打開 /_modules",
+      "expected": "10 個預設模組全綠，tables 全部 present"
+    },
+    {
+      "step": "打開 /posts",
+      "expected": "文章列表 + 分頁；點進去看單篇內文"
+    },
+    {
+      "step": "打開 /_architecture",
+      "expected": "website_type=blog、10 modules、planned 項目清單"
+    }
+  ]
 }

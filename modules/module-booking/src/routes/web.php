@@ -35,3 +35,14 @@ Route::middleware(['web', 'auth:sanctum'])->group(function () {
     Route::get('/admin/panel/bookings', fn () => Inertia::render('Admin/Bookings'))
         ->name('admin.panel.bookings');
 });
+
+// Public booking page
+Route::middleware(['web'])->group(function () {
+    Route::get('/booking', function () {
+        $services = \Modules\Booking\Models\Service::where('is_active', true)
+            ->orderBy('sort')->orderBy('id')
+            ->get(['id', 'name', 'duration_minutes', 'price']);
+
+        return Inertia::render('Booking', ['services' => $services]);
+    })->name('booking');
+});

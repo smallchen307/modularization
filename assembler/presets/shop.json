@@ -160,13 +160,11 @@
     },
     {
       "path": "/cart",
-      "label": "購物車（規劃中）",
-      "planned": true
+      "label": "購物車"
     },
     {
       "path": "/checkout",
-      "label": "結帳（規劃中）",
-      "planned": true
+      "label": "結帳"
     }
   ],
   "seeders": [
@@ -210,9 +208,8 @@
       "planned": true
     },
     {
-      "step": "打開 /_architecture（Sprint D 上線後）",
-      "expected": "website_type=shop、12 modules、planned 清單",
-      "planned": true
+      "step": "打開 /_architecture",
+      "expected": "website_type=shop、12 modules、planned 清單"
     }
   ]
 }

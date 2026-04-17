@@ -1,202 +1,197 @@
 {
-    "website_type": "brand-site",
-    "description": "品牌官網型 — 企業官網、品牌介紹、服務說明、聯絡頁、FAQ、最新消息",
-    "modules": [
-        "module-auth",
-        "module-rbac-basic",
-        "module-crud-pages",
-        "module-audit-log",
+  "website_type": "brand-site",
+  "description": "品牌官網型 — 企業官網、品牌介紹、服務說明、聯絡頁、FAQ、最新消息",
+  "modules": [
+    "module-auth",
+    "module-rbac-basic",
+    "module-crud-pages",
+    "module-audit-log",
+    "module-form",
+    "module-notification-email",
+    "module-content",
+    "module-seo-basic",
+    "module-settings",
+    "module-faq",
+    "module-tracking-slots",
+    "module-file-upload"
+  ],
+  "optional_modules": [
+    "module-i18n",
+    "module-notification-inapp"
+  ],
+  "feature_packs": [
+    {
+      "key": "marketing",
+      "label": "行銷 Marketing",
+      "modules": [
+        "module-seo-basic",
+        "module-tracking-slots",
+        "module-settings"
+      ],
+      "description": "SEO、追蹤碼、站台設定"
+    },
+    {
+      "key": "form",
+      "label": "Form",
+      "modules": [
         "module-form",
         "module-notification-email",
+        "module-file-upload"
+      ],
+      "description": "靜態表單 + 送件通知"
+    },
+    {
+      "key": "content-publishing",
+      "label": "Content Publishing",
+      "modules": [
         "module-content",
         "module-seo-basic",
         "module-settings",
-        "module-faq",
-        "module-tracking-slots",
         "module-file-upload"
-    ],
-    "optional_modules": [
-        "module-i18n",
-        "module-notification-inapp"
-    ],
-    "feature_packs": [
-        {
-            "key": "marketing",
-            "label": "行銷 Marketing",
-            "modules": [
-                "module-seo-basic",
-                "module-tracking-slots",
-                "module-settings"
-            ],
-            "description": "SEO、追蹤碼、站台設定"
-        },
-        {
-            "key": "form",
-            "label": "Form",
-            "modules": [
-                "module-form",
-                "module-notification-email",
-                "module-file-upload"
-            ],
-            "description": "靜態表單 + 送件通知"
-        },
-        {
-            "key": "content-publishing",
-            "label": "Content Publishing",
-            "modules": [
-                "module-content",
-                "module-seo-basic",
-                "module-settings",
-                "module-file-upload"
-            ],
-            "description": "文章管理 + SEO + 媒體"
-        },
-        {
-            "key": "faq",
-            "label": "FAQ",
-            "modules": [
-                "module-faq"
-            ],
-            "description": "常見問題"
-        }
-    ],
-    "managed_objects": [
-        {
-            "key": "posts",
-            "label": "最新消息/文章",
-            "route_admin": "/admin/posts",
-            "route_public": "/posts"
-        },
-        {
-            "key": "faqs",
-            "label": "常見問題",
-            "route_admin": "/admin/faqs",
-            "route_public": "/faq"
-        },
-        {
-            "key": "submissions",
-            "label": "聯絡表單",
-            "route_admin": "/admin/forms"
-        },
-        {
-            "key": "settings",
-            "label": "網站設定",
-            "route_admin": "/admin/settings"
-        },
-        {
-            "key": "seo_meta",
-            "label": "SEO Meta",
-            "route_admin": "/admin/seo",
-            "planned": true
-        },
-        {
-            "key": "media",
-            "label": "圖片與檔案",
-            "route_admin": "/admin/files",
-            "planned": true
-        }
-    ],
-    "admin_entries": [
-        {
-            "path": "/admin/posts",
-            "label": "文章管理"
-        },
-        {
-            "path": "/admin/faqs",
-            "label": "FAQ 管理"
-        },
-        {
-            "path": "/admin/forms",
-            "label": "聯絡表單"
-        },
-        {
-            "path": "/admin/settings",
-            "label": "網站設定"
-        },
-        {
-            "path": "/admin/seo",
-            "label": "SEO 設定（規劃中）",
-            "planned": true
-        },
-        {
-            "path": "/admin/panel/settings",
-            "label": "系統設定（UI）"
-        }
-    ],
-    "public_entries": [
-        {
-            "path": "/",
-            "label": "首頁（自適應 cover）"
-        },
-        {
-            "path": "/login",
-            "label": "後台登入"
-        },
-        {
-            "path": "/faq",
-            "label": "常見問題"
-        },
-        {
-            "path": "/posts",
-            "label": "最新消息列表"
-        },
-        {
-            "path": "/contact",
-            "label": "聯絡我們（規劃中）",
-            "planned": true
-        }
-    ],
-    "seeders": [
-        {
-            "class": "Modules\\Content\\Database\\Seeders\\PostsSampleSeeder",
-            "creates": "5 篇示範文章（已發布；brand-site 當作最新消息顯示）"
-        },
-        {
-            "class": "Modules\\Faq\\Database\\Seeders\\FaqSampleSeeder",
-            "creates": "3 題 FAQ（1 分類）"
-        },
-        {
-            "class": "Modules\\Form\\Database\\Seeders\\ContactFormSeeder",
-            "creates": "contact 表單（name/email/phone/message）"
-        },
-        {
-            "class": "Modules\\Settings\\Database\\Seeders\\BrandSiteSettingsSeeder",
-            "creates": "網站名稱、Logo、聯絡 email/電話"
-        }
-    ],
-    "acceptance": [
-        {
-            "step": "打開 /",
-            "expected": "看到自適應首頁 cover（brand-site flavour）"
-        },
-        {
-            "step": "打開 /faq",
-            "expected": "看到 FAQ accordion（Sprint B seeder 上線後有 3 筆示範資料）"
-        },
-        {
-            "step": "登入 admin@example.com",
-            "expected": "/_auth/whoami 回 auth_check=true"
-        },
-        {
-            "step": "進 /admin/posts 新增一篇文章",
-            "expected": "建立成功，/_modules 可看到 posts 資料表存在"
-        },
-        {
-            "step": "進 /admin/faqs 新增一題",
-            "expected": "前台 /faq 立即可見"
-        },
-        {
-            "step": "進 /admin/settings 改網站名稱",
-            "expected": "資料寫入 settings 表"
-        },
-        {
-            "step": "打開 /_modules",
-            "expected": "12 個預設模組全綠，tables 全部 present"
-        },
-        {
-            "step": "打開 /_architecture（Sprint D 上線後）",
-            "expected": "顯示 website_type=brand-site、12 modules、planned 項目清單",
-            "planned": true
-        }
-    ]
+      ],
+      "description": "文章管理 + SEO + 媒體"
+    },
+    {
+      "key": "faq",
+      "label": "FAQ",
+      "modules": [
+        "module-faq"
+      ],
+      "description": "常見問題"
+    }
+  ],
+  "managed_objects": [
+    {
+      "key": "posts",
+      "label": "最新消息/文章",
+      "route_admin": "/admin/posts",
+      "route_public": "/posts"
+    },
+    {
+      "key": "faqs",
+      "label": "常見問題",
+      "route_admin": "/admin/faqs",
+      "route_public": "/faq"
+    },
+    {
+      "key": "submissions",
+      "label": "聯絡表單",
+      "route_admin": "/admin/forms"
+    },
+    {
+      "key": "settings",
+      "label": "網站設定",
+      "route_admin": "/admin/settings"
+    },
+    {
+      "key": "seo_meta",
+      "label": "SEO Meta",
+      "route_admin": "/admin/panel/seo"
+    },
+    {
+      "key": "media",
+      "label": "圖片與檔案",
+      "route_admin": "/admin/panel/files"
+    }
+  ],
+  "admin_entries": [
+    {
+      "path": "/admin/posts",
+      "label": "文章管理"
+    },
+    {
+      "path": "/admin/faqs",
+      "label": "FAQ 管理"
+    },
+    {
+      "path": "/admin/forms",
+      "label": "聯絡表單"
+    },
+    {
+      "path": "/admin/settings",
+      "label": "網站設定"
+    },
+    {
+      "path": "/admin/panel/seo",
+      "label": "SEO 設定"
+    },
+    {
+      "path": "/admin/panel/settings",
+      "label": "系統設定（UI）"
+    }
+  ],
+  "public_entries": [
+    {
+      "path": "/",
+      "label": "首頁（自適應 cover）"
+    },
+    {
+      "path": "/login",
+      "label": "後台登入"
+    },
+    {
+      "path": "/faq",
+      "label": "常見問題"
+    },
+    {
+      "path": "/posts",
+      "label": "最新消息列表"
+    },
+    {
+      "path": "/contact",
+      "label": "聯絡我們"
+    }
+  ],
+  "seeders": [
+    {
+      "class": "Modules\\Content\\Database\\Seeders\\PostsSampleSeeder",
+      "creates": "5 篇示範文章（已發布；brand-site 當作最新消息顯示）"
+    },
+    {
+      "class": "Modules\\Faq\\Database\\Seeders\\FaqSampleSeeder",
+      "creates": "3 題 FAQ（1 分類）"
+    },
+    {
+      "class": "Modules\\Form\\Database\\Seeders\\ContactFormSeeder",
+      "creates": "contact 表單（name/email/phone/message）"
+    },
+    {
+      "class": "Modules\\Settings\\Database\\Seeders\\BrandSiteSettingsSeeder",
+      "creates": "網站名稱、Logo、聯絡 email/電話"
+    }
+  ],
+  "acceptance": [
+    {
+      "step": "打開 /",
+      "expected": "看到自適應首頁 cover（brand-site flavour）"
+    },
+    {
+      "step": "打開 /faq",
+      "expected": "看到 FAQ accordion（Sprint B seeder 上線後有 3 筆示範資料）"
+    },
+    {
+      "step": "登入 admin@example.com",
+      "expected": "/_auth/whoami 回 auth_check=true"
+    },
+    {
+      "step": "進 /admin/posts 新增一篇文章",
+      "expected": "建立成功，/_modules 可看到 posts 資料表存在"
+    },
+    {
+      "step": "進 /admin/faqs 新增一題",
+      "expected": "前台 /faq 立即可見"
+    },
+    {
+      "step": "進 /admin/settings 改網站名稱",
+      "expected": "資料寫入 settings 表"
+    },
+    {
+      "step": "打開 /_modules",
+      "expected": "12 個預設模組全綠，tables 全部 present"
+    },
+    {
+      "step": "打開 /_architecture",
+      "expected": "顯示 website_type=brand-site、12 modules、planned 項目清單"
+    }
+  ]
 }

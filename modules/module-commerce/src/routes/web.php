@@ -64,3 +64,9 @@ Route::middleware(['web', 'auth:sanctum'])->group(function () {
         ]);
     })->name('admin.panel.products.api');
 });
+
+// Public storefront pages — cart + checkout
+Route::middleware(['web'])->group(function () {
+    Route::get('/cart', fn () => Inertia::render('Cart'))->name('cart');
+    Route::get('/checkout', fn () => Inertia::render('Checkout'))->name('checkout');
+});

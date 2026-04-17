@@ -65,8 +65,7 @@
     {
       "key": "media",
       "label": "上傳檔案",
-      "route_admin": "/admin/files",
-      "planned": true
+      "route_admin": "/admin/panel/files"
     },
     {
       "key": "settings",
@@ -154,9 +153,8 @@
       "planned": true
     },
     {
-      "step": "打開 /_architecture（Sprint D 上線後）",
-      "expected": "website_type=admin、9 modules、planned 清單",
-      "planned": true
+      "step": "打開 /_architecture",
+      "expected": "website_type=admin、9 modules、planned 清單"
     }
   ]
 }
