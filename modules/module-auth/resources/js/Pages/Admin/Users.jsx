@@ -14,7 +14,11 @@ export default function AdminUsers() {
       const { data } = await axios.get('/api/roles');
       setUsers(data.items || data || []);
     } catch (err) {
-      setMsg('載入失敗：' + (err.response?.data?.message || err.message));
+      if (err.response?.status === 403) {
+        setMsg('此帳號沒有 roles:view 權限（使用者管理頁需要角色檢視權限才能載入資料）');
+      } else {
+        setMsg('載入失敗：' + (err.response?.data?.message || err.message));
+      }
     }
     setLoading(false);
   };
