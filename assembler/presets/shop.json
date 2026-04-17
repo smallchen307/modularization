@@ -203,9 +203,8 @@
       "expected": "商品列表分頁"
     },
     {
-      "step": "加購→結帳→mock 金流（Sprint C 上線後）",
-      "expected": "訂單 paid，invoice 自動建立 S_ISSUED",
-      "planned": true
+      "step": "加購→結帳→mock 金流",
+      "expected": "訂單 paid，invoice 自動建立 S_ISSUED"
     },
     {
       "step": "打開 /_architecture",

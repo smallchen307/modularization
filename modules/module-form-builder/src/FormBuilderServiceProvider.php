@@ -22,5 +22,10 @@ class FormBuilderServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(dirname(__DIR__).'/database/migrations');
 
         Route::middleware('api')->group(dirname(__DIR__).'/src/routes/api.php');
+        $webRoutes = dirname(__DIR__).'/src/routes/web.php';
+        if (is_file($webRoutes)) {
+            require $webRoutes;
+        }
+
     }
 }

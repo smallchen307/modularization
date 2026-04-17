@@ -36,8 +36,7 @@
     {
       "key": "notifications",
       "label": "站內通知",
-      "route_admin": "/admin/panel/notifications",
-      "planned": true
+      "route_admin": "/admin/panel/notifications"
     },
     {
       "key": "media",
@@ -65,8 +64,7 @@
     },
     {
       "path": "/admin/panel/notifications",
-      "label": "推播通知（規劃中）",
-      "planned": true
+      "label": "推播通知"
     },
     {
       "path": "/admin/panel/settings",

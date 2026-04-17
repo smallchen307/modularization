@@ -44,5 +44,10 @@ class InappServiceProvider extends ServiceProvider
         EventBus::listen('booking.created', function ($envelope) {
             app(BookingCreatedListener::class)($envelope);
         });
+        $webRoutes = dirname(__DIR__).'/src/routes/web.php';
+        if (is_file($webRoutes)) {
+            require $webRoutes;
+        }
+
     }
 }

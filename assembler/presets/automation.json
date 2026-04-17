@@ -74,8 +74,7 @@
     {
       "key": "workflows",
       "label": "工作流狀態",
-      "route_admin": "/admin/workflows",
-      "planned": true
+      "route_admin": "/admin/panel/workflows"
     }
   ],
   "admin_entries": [
@@ -108,9 +107,8 @@
       "label": "儀表板"
     },
     {
-      "path": "/admin/workflows",
-      "label": "工作流總覽（規劃中）",
-      "planned": true
+      "path": "/admin/panel/workflows",
+      "label": "工作流總覽"
     }
   ],
   "public_entries": [
@@ -124,7 +122,7 @@
     },
     {
       "path": "/forms/lead-intake",
-      "label": "Lead Intake 表單（規劃中）",
+      "label": "Lead Intake 表單（參數化路由，drift checker 無法驗證）",
       "planned": true
     }
   ],
@@ -169,14 +167,12 @@
       "expected": "12 個預設模組全綠，audit-log 標 log-only"
     },
     {
-      "step": "/forms/lead-intake 提交表單（Sprint C 上線後）",
-      "expected": "前台 success + /admin/forms 有新送件",
-      "planned": true
+      "step": "/forms/lead-intake 提交表單",
+      "expected": "前台 success + /admin/forms 有新送件"
     },
     {
-      "step": "transition received → processing → done（Sprint C 上線後）",
-      "expected": "workflow.transitioned 事件觸發",
-      "planned": true
+      "step": "transition received → processing → done",
+      "expected": "workflow.transitioned 事件觸發"
     },
     {
       "step": "打開 /_architecture",

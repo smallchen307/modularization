@@ -34,6 +34,19 @@ Route::middleware(['web'])->group(function () {
 Route::middleware(['web', 'auth:sanctum'])->group(function () {
     Route::get('/admin/panel/bookings', fn () => Inertia::render('Admin/Bookings'))
         ->name('admin.panel.bookings');
+
+    Route::get('/admin/panel/services', fn () => Inertia::render('Admin/Services'))
+        ->name('admin.panel.services');
+
+    Route::get('/admin/panel/providers', fn () => Inertia::render('Admin/Providers'))
+        ->name('admin.panel.providers');
+
+    Route::get('/admin/panel/providers/api', function () {
+        return response()->json([
+            'items' => \Modules\Booking\Models\Provider::withCount('schedules')
+                ->orderBy('id')->get(),
+        ]);
+    })->name('admin.panel.providers.api');
 });
 
 // Public booking page

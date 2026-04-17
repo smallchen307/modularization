@@ -55,21 +55,18 @@
     {
       "key": "services",
       "label": "服務項目",
-      "route_admin": "/admin/services",
-      "route_public": "/services",
-      "planned": true
+      "route_admin": "/admin/panel/services",
+      "route_public": "/services"
     },
     {
       "key": "providers",
       "label": "服務提供者",
-      "route_admin": "/admin/providers",
-      "planned": true
+      "route_admin": "/admin/panel/providers"
     },
     {
       "key": "schedules",
       "label": "排班表",
-      "route_admin": "/admin/schedules",
-      "planned": true
+      "route_admin": "/admin/panel/providers"
     },
     {
       "key": "bookings",
@@ -119,14 +116,12 @@
       "label": "Email 送信紀錄"
     },
     {
-      "path": "/admin/services",
-      "label": "服務管理（規劃中）",
-      "planned": true
+      "path": "/admin/panel/services",
+      "label": "服務管理"
     },
     {
-      "path": "/admin/providers",
-      "label": "提供者管理（規劃中）",
-      "planned": true
+      "path": "/admin/panel/providers",
+      "label": "提供者管理"
     },
     {
       "path": "/admin/panel/users",
@@ -191,14 +186,12 @@
       "expected": "9 個預設模組全綠"
     },
     {
-      "step": "/services 選時段預約（Sprint C 上線後）",
-      "expected": "booking_code 回傳",
-      "planned": true
+      "step": "/services 選時段預約",
+      "expected": "booking_code 回傳"
     },
     {
-      "step": "第二個人選同時段（Sprint C 上線後）",
-      "expected": "回 409 TIME_SLOT_UNAVAILABLE",
-      "planned": true
+      "step": "第二個人選同時段",
+      "expected": "回 409 TIME_SLOT_UNAVAILABLE"
     },
     {
       "step": "打開 /_architecture",
