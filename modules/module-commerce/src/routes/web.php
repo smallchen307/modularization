@@ -55,7 +55,7 @@ Route::middleware(['web', 'auth:sanctum'])->group(function () {
         ->name('admin.panel.products');
 
     Route::get('/admin/panel/products/api', function () {
-        abort_unless(auth()->user()?->can('orders:view'), 403);
+        abort_unless(auth()->user()?->can('products:view'), 403);
 
         return response()->json([
             'items' => Product::withCount('variants')
