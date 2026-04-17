@@ -64,3 +64,9 @@ Route::middleware(['web'])->group(function () {
         ]);
     })->where('slug', '[a-z0-9][a-z0-9-]*')->name('posts.show');
 });
+
+// Admin CRUD for posts
+Route::middleware(['web', 'auth:sanctum'])->group(function () {
+    Route::get('/admin/panel/posts', fn () => Inertia::render('Admin/Posts'))
+        ->name('admin.panel.posts');
+});

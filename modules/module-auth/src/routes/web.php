@@ -88,3 +88,9 @@ Route::get('/member', fn () => Inertia::render('Welcome', ['message' => '會員�
 Route::get('/member/profile', fn () => Inertia::render('Welcome', ['message' => '個人資料（待實作頁面）']));
 Route::get('/member/password', fn () => Inertia::render('Welcome', ['message' => '修改密碼（待實作頁面）']));
 Route::get('/admin/settings/oauth', fn () => Inertia::render('Welcome', ['message' => 'OAuth 設定（待實作頁面）']));
+
+// Admin users & roles management
+Route::middleware(['web', 'auth:sanctum'])->group(function () {
+    Route::get('/admin/panel/users', fn () => \Inertia\Inertia::render('Admin/Users'))
+        ->name('admin.panel.users');
+});

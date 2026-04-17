@@ -30,3 +30,8 @@ Route::middleware(['web'])->group(function () {
         ]);
     })->where('slug', '[a-z0-9][a-z0-9-]*')->name('services.show');
 });
+
+Route::middleware(['web', 'auth:sanctum'])->group(function () {
+    Route::get('/admin/panel/bookings', fn () => Inertia::render('Admin/Bookings'))
+        ->name('admin.panel.bookings');
+});

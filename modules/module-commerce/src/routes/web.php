@@ -49,3 +49,8 @@ Route::middleware(['web'])->group(function () {
         ]);
     })->where('slug', '[a-z0-9][a-z0-9-]*')->name('products.show');
 });
+
+Route::middleware(['web', 'auth:sanctum'])->group(function () {
+    Route::get('/admin/panel/products', fn () => Inertia::render('Admin/Products'))
+        ->name('admin.panel.products');
+});
