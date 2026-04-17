@@ -25,7 +25,7 @@ export default function AdminSeo() {
 
   const startEdit = async (routeKey) => {
     const meta = await loadMeta(routeKey);
-    setForm({ title: meta?.title || '', description: meta?.description || '', og_image: meta?.og_image || '' });
+    setForm({ title: meta?.title || '', description: meta?.description || '', og_image_file_id: meta?.og_image_file_id || '', canonical_url: meta?.canonical_url || '' });
     setEditing(routeKey);
   };
 
@@ -57,8 +57,10 @@ export default function AdminSeo() {
               <input value={form.title} onChange={e => setForm({...form, title: e.target.value})} className="mt-1 w-full border rounded px-3 py-2" /></label>
             <label className="block text-sm"><span className="text-slate-700">Description</span>
               <textarea rows={3} value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="mt-1 w-full border rounded px-3 py-2" /></label>
-            <label className="block text-sm"><span className="text-slate-700">OG Image URL</span>
-              <input value={form.og_image} onChange={e => setForm({...form, og_image: e.target.value})} className="mt-1 w-full border rounded px-3 py-2" /></label>
+            <label className="block text-sm"><span className="text-slate-700">OG Image File ID</span>
+              <input value={form.og_image_file_id} onChange={e => setForm({...form, og_image_file_id: e.target.value})} placeholder="file ID（/api/files 上傳後取得）" className="mt-1 w-full border rounded px-3 py-2" /></label>
+            <label className="block text-sm"><span className="text-slate-700">Canonical URL</span>
+              <input value={form.canonical_url} onChange={e => setForm({...form, canonical_url: e.target.value})} placeholder="https://..." className="mt-1 w-full border rounded px-3 py-2" /></label>
             <div className="flex gap-3">
               <button onClick={save} className="bg-indigo-600 text-white px-5 py-2 rounded">儲存</button>
               <button onClick={() => setEditing(null)} className="border border-slate-300 px-4 py-2 rounded">取消</button>

@@ -19,7 +19,7 @@ class CartController extends Controller
             return ApiResponse::ok(['items' => [], 'total' => 0]);
         }
 
-        $items = $cart->items()->with('variant')->get();
+        $items = $cart->items()->with('variant.product')->get();
         $total = $items->sum(fn ($i) => ($i->variant?->price ?? 0) * $i->qty);
 
         return ApiResponse::ok([
@@ -27,6 +27,8 @@ class CartController extends Controller
                 'id' => $i->id,
                 'product_id' => $i->product_id,
                 'variant_id' => $i->variant_id,
+                'variant_name' => $i->variant?->name ?? '',
+                'product_name' => $i->variant?->product?->name ?? '',
                 'qty' => $i->qty,
                 'price' => $i->variant?->price ?? 0,
                 'subtotal' => ($i->variant?->price ?? 0) * $i->qty,

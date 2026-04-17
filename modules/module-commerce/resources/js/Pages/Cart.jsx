@@ -33,7 +33,7 @@ export default function Cart() {
             <div className="bg-white rounded-lg border border-slate-200 divide-y">
               {items.map((item) => (
                 <div key={item.id} className="p-4 flex items-center justify-between">
-                  <div><div className="font-medium">{item.variant_name || item.name}</div><div className="text-xs text-slate-500">x{item.qty} · NT$ {item.price}</div></div>
+                  <div><div className="font-medium">{item.product_name} — {item.variant_name}</div><div className="text-xs text-slate-500">x{item.qty} · NT$ {item.price}</div></div>
                   <button onClick={() => remove(item.id)} className="text-red-500 hover:underline text-xs">移除</button>
                 </div>
               ))}

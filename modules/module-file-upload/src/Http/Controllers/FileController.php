@@ -20,6 +20,13 @@ class FileController extends Controller
         private readonly StorageInterface $storage,
     ) {}
 
+    public function index(): JsonResponse
+    {
+        $files = File::orderByDesc('id')->limit(200)->get();
+
+        return ApiResponse::ok(['items' => $files->map(fn ($f) => $this->formatFile($f))]);
+    }
+
     public function store(UploadFileRequest $request): JsonResponse
     {
         $action = new UploadFile($this->storage);
