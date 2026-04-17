@@ -53,4 +53,12 @@ Route::middleware(['web'])->group(function () {
 Route::middleware(['web', 'auth:sanctum'])->group(function () {
     Route::get('/admin/panel/products', fn () => Inertia::render('Admin/Products'))
         ->name('admin.panel.products');
+
+    Route::get('/admin/panel/products/api', function () {
+        return response()->json([
+            'items' => Product::withCount('variants')
+                ->orderBy('sort')->orderBy('id')
+                ->get(),
+        ]);
+    })->name('admin.panel.products.api');
 });

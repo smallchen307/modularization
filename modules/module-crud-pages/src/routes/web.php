@@ -13,6 +13,7 @@ Route::middleware(['web', 'auth:sanctum'])->group(function () {
     Route::get('/admin/panel/resources/{resourceKey}', function (string $resourceKey) {
         $manifest = ResourceRegistry::get($resourceKey);
         abort_if($manifest === null, 404, "Resource '{$resourceKey}' not registered");
+        abort_unless(auth()->user()?->can("{$resourceKey}:view"), 403);
 
         return Inertia::render('Admin/Resource/Index', [
             'resourceKey' => $resourceKey,
@@ -29,6 +30,7 @@ Route::middleware(['web', 'auth:sanctum'])->group(function () {
     Route::get('/admin/panel/resources/{resourceKey}/create', function (string $resourceKey) {
         $manifest = ResourceRegistry::get($resourceKey);
         abort_if($manifest === null, 404);
+        abort_unless(auth()->user()?->can("{$resourceKey}:create"), 403);
 
         return Inertia::render('Admin/Resource/Form', [
             'resourceKey' => $resourceKey,
@@ -47,6 +49,7 @@ Route::middleware(['web', 'auth:sanctum'])->group(function () {
     Route::get('/admin/panel/resources/{resourceKey}/{id}/edit', function (string $resourceKey, int $id) {
         $manifest = ResourceRegistry::get($resourceKey);
         abort_if($manifest === null, 404);
+        abort_unless(auth()->user()?->can("{$resourceKey}:update"), 403);
 
         $model = $manifest->model()->findOrFail($id);
 

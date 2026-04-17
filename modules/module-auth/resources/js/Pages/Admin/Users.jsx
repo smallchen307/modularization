@@ -10,13 +10,9 @@ export default function AdminUsers() {
     setLoading(true);
     try {
       axios.defaults.withCredentials = true;
-      // module-rbac-basic 的 /admin/roles 有 GET。
-      // module-auth 沒有專門的 /admin/users API endpoint — 用 crud-pages
-      // 的 /api/users (需要先在 assembled project 裡用 ResourceManifest
-      // 註冊 users 資源)。Fallback: tinker-level.
-      const { data } = await axios.get('/admin/roles');
-      // For now: show roles list as users-adjacent data
-      setUsers(data.items || []);
+      // module-rbac-basic 的 JSON API 在 /api/roles（不是 /admin/roles web stub）
+      const { data } = await axios.get('/api/roles');
+      setUsers(data.items || data || []);
     } catch (err) {
       setMsg('載入失敗：' + (err.response?.data?.message || err.message));
     }

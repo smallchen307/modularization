@@ -53,7 +53,7 @@ export default function AdminBookings() {
                 {items.map((b) => (
                   <tr key={b.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3">{b.id}</td>
-                    <td className="px-4 py-3 font-mono text-xs">{b.booking_code}</td>
+                    <td className="px-4 py-3 font-mono text-xs">{b.code}</td>
                     <td className="px-4 py-3">{b.contact_name} · {b.contact_phone}</td>
                     <td className="px-4 py-3 text-xs">{b.slot_start?.slice(0, 16)}</td>
                     <td className="px-4 py-3 text-center">
