@@ -17,13 +17,20 @@ export default function FormPublic({ definition, fields = [] }) {
   const submit = async (e) => {
     e.preventDefault(); setBusy(true); setErrors({});
     try {
-      // form-builder 的 public submit endpoint 可能是 /forms/{slug}/submit（靜態表單）
-      // 或 form-builder 需要自己的 submit endpoint。用 /forms/{key}/submit 試。
+      // form-builder 與 module-form 是兩套系統。form-builder 的 submit
+      // 需要專用 endpoint（目前僅有 admin list: GET /admin/form-definitions/{id}/submissions）。
+      // 若 module-form 也安裝且有同 slug 的 Form，可走 /forms/{slug}/submit。
+      // 否則 fallback 到通用 event-based 路徑。
       await axios.post(`/forms/${definition.form_key}/submit`, form);
       setSent(true);
     } catch (err) {
-      if (err.response?.status === 422) setErrors(err.response.data?.errors || {});
-      else setErrors({ _: [err.response?.data?.message || '送出失敗'] });
+      if (err.response?.status === 404) {
+        setErrors({ _: ['此動態表單尚未接線 submit endpoint。若同時安裝 module-form 且 slug 相符可直接送出；否則需要開發者加裝 form-builder 的 submit 路由。'] });
+      } else if (err.response?.status === 422) {
+        setErrors(err.response.data?.errors || {});
+      } else {
+        setErrors({ _: [err.response?.data?.message || '送出失敗'] });
+      }
     } finally { setBusy(false); }
   };
 

@@ -38,6 +38,12 @@ Route::middleware(['web', 'auth:sanctum'])->group(function () {
     Route::get('/admin/panel/services', fn () => Inertia::render('Admin/Services'))
         ->name('admin.panel.services');
 
+    Route::get('/admin/panel/services/api', function () {
+        return response()->json([
+            'items' => \Modules\Booking\Models\Service::orderBy('sort')->orderBy('id')->get(),
+        ]);
+    })->name('admin.panel.services.api');
+
     Route::get('/admin/panel/providers', fn () => Inertia::render('Admin/Providers'))
         ->name('admin.panel.providers');
 

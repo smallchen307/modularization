@@ -7,7 +7,8 @@ export default function AdminServices() {
 
   useEffect(() => {
     axios.defaults.withCredentials = true;
-    axios.get('/api/services').then(({data}) => setItems(data.items || data || [])).finally(() => setLoading(false));
+    // 用 admin API（回傳全部含 inactive + raw model 欄位 duration_minutes）
+    axios.get('/admin/panel/services/api').then(({data}) => setItems(data.items || [])).finally(() => setLoading(false));
   }, []);
 
   return (
