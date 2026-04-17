@@ -51,6 +51,9 @@ Route::middleware(['web'])->group(function () {
 });
 
 Route::middleware(['web', 'auth:sanctum'])->group(function () {
+    Route::get('/admin/panel/orders', fn () => Inertia::render('Admin/Orders'))
+        ->name('admin.panel.orders');
+
     Route::get('/admin/panel/products', fn () => Inertia::render('Admin/Products'))
         ->name('admin.panel.products');
 
