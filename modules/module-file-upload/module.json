@@ -9,6 +9,7 @@
   "listens": {},
   "permissions": ["files:view", "files:delete"],
   "routes": [
+    {"method": "GET",    "path": "/api/files"},
     {"method": "POST",   "path": "/api/files"},
     {"method": "GET",    "path": "/api/files/{id}"},
     {"method": "DELETE", "path": "/api/files/{id}"}
