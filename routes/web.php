@@ -36,3 +36,16 @@ Route::get('/_architecture', function (ArchitectureInspector $inspector) {
 
     return Inertia::render('Modules/Architecture', $inspector->overview());
 })->name('modules.architecture');
+
+// ── Builder Web 控制台（Phase 2）────────────────────────
+// 主互動入口 — 選網站類型 → preset → 模組 → 預覽 → build
+Route::middleware(['web'])->group(function () {
+    Route::get('/__builder', [\App\Http\Controllers\BuilderController::class, 'index'])
+        ->name('builder.index');
+
+    Route::post('/__builder/resolve', [\App\Http\Controllers\BuilderController::class, 'resolve'])
+        ->name('builder.resolve');
+
+    Route::post('/__builder/build', [\App\Http\Controllers\BuilderController::class, 'build'])
+        ->name('builder.build');
+});
