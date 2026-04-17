@@ -49,3 +49,4 @@ Route::middleware(['web'])->group(function () {
     Route::post('/__builder/build', [\App\Http\Controllers\BuilderController::class, 'build'])
         ->name('builder.build');
 });
+

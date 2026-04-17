@@ -40,8 +40,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // middleware that synthesizes a same-origin Referer for browser
         // HTML requests without bearer tokens, so session auth works
         // whether the user clicks a link or types the URL.
+        //
+        // Also: /admin/orders in browser → redirect to /admin/panel/orders (UI).
+        // API clients (Accept: application/json) pass through to JSON handler.
         $middleware->api(prepend: [
             \App\Http\Middleware\AcceptDirectBrowserNavigation::class,
+            \App\Http\Middleware\RedirectAdminBrowserToPanel::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
