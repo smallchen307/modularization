@@ -76,7 +76,10 @@ class BuilderController extends Controller
         }
 
         $assembler = base_path('bin/assembler');
-        $args = ['php', $assembler, 'new', $target, '--non-interactive'];
+        // Use the same PHP binary that's running this process — web server's
+        // shell PATH may not include /opt/homebrew/bin or wherever php lives.
+        $phpBin = PHP_BINARY ?: 'php';
+        $args = [$phpBin, $assembler, 'new', $target, '--non-interactive'];
 
         if (! empty($validated['preset'])) {
             $args[] = '--preset='.$validated['preset'];
@@ -96,7 +99,21 @@ class BuilderController extends Controller
 
         $cmd = implode(' ', array_map('escapeshellarg', $args)).' 2>&1';
 
-        $result = Process::timeout(600)->run($cmd);
+        // Ensure child process inherits a PATH that includes php/composer/npm/node
+        // — the web server's default shell often has a minimal PATH.
+        $env = [
+            'PATH' => implode(':', array_filter([
+                dirname(PHP_BINARY),
+                '/opt/homebrew/bin',
+                '/usr/local/bin',
+                getenv('HOME').'/.nvm/versions/node/'.trim(shell_exec('node -v 2>/dev/null') ?: '').'/bin',
+                getenv('PATH'),
+            ])),
+            'HOME' => getenv('HOME') ?: '/tmp',
+            'COMPOSER_HOME' => getenv('COMPOSER_HOME') ?: getenv('HOME').'/.composer',
+        ];
+
+        $result = Process::timeout(600)->env($env)->run($cmd);
 
         return response()->json([
             'ok'     => $result->successful(),
