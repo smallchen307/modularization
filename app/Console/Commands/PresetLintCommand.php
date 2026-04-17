@@ -48,8 +48,9 @@ class PresetLintCommand extends Command
             // modules (+ framework paths). Otherwise running this command
             // inside the registry lets a preset "pass" by borrowing routes
             // from sibling modules not in its own `modules[]`.
-            $liveRoutes = $inspector->liveGetRoutes($config['modules'] ?? null);
-            $drift = $inspector->detectDrift($config, $liveRoutes);
+            $modules = $config['modules'] ?? null;
+            $liveRoutes = $inspector->liveGetRoutes($modules);
+            $drift = $inspector->detectDrift($config, $liveRoutes, $modules);
             $totalDrift += count($drift);
             $results[$name] = [
                 'drift'  => $drift,

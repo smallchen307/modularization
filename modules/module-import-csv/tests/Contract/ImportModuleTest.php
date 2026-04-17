@@ -28,7 +28,7 @@ class ImportModuleTest extends TestCase
         parent::setUp();
         ResourceRegistry::flush();
 
-        Schema::create('customers', function (Blueprint $table) {
+        if (!Schema::hasTable('customers')) Schema::create('customers', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->string('email');

@@ -72,7 +72,7 @@ class ArchitectureInspector
      *
      * @return array<int, array{severity:string, field:string, path:string, message:string}>
      */
-    public function detectDrift(?array $presetConfig, ?array $liveRoutes = null): array
+    public function detectDrift(?array $presetConfig, ?array $liveRoutes = null, ?array $restrictToModules = null): array
     {
         if (! $presetConfig) {
             return [];
@@ -80,14 +80,54 @@ class ArchitectureInspector
         $liveRoutes ??= $this->liveGetRoutes();
         $drift = [];
 
-        $checkList = function (array $items, string $field, string $pathKey) use ($liveRoutes, &$drift) {
+        // Helper: check if a concrete path is served by a live static route
+        // OR matches a registered parameterized route (e.g. {resourceKey}),
+        // respecting module ownership restriction when set.
+        $isReachable = function (string $path) use ($liveRoutes, $restrictToModules): bool {
+            if (isset($liveRoutes[$path])) {
+                return true;
+            }
+            // Try matching against parameterized routes
+            foreach (Route::getRoutes()->getRoutes() as $route) {
+                if (! in_array('GET', $route->methods(), true)) {
+                    continue;
+                }
+                $uri = '/'.ltrim($route->uri(), '/');
+                if (! str_contains($uri, '{')) {
+                    continue;
+                }
+                // Module ownership check for per-preset validation
+                if ($restrictToModules !== null) {
+                    $owned = false;
+                    foreach ($restrictToModules as $code) {
+                        if (ModuleInspector::routeBelongsToModule($route, $code)) {
+                            $owned = true;
+                            break;
+                        }
+                    }
+                    if (! $owned && ! in_array($uri, self::FRAMEWORK_PATHS, true)) {
+                        continue;
+                    }
+                }
+                // Replace {param} BEFORE quoting so {} aren't escaped
+$pattern = '#^'.preg_quote(preg_replace('/\{[^}]+\}/', '___PARAM___', $uri), '#').'$#';
+$pattern = str_replace('___PARAM___', '[^/]+', $pattern);
+                if (preg_match($pattern, $path)) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
+
+        $checkList = function (array $items, string $field, string $pathKey) use ($isReachable, &$drift) {
             foreach ($items as $item) {
                 $planned = $item['planned'] ?? false;
                 $path = $item[$pathKey] ?? null;
                 if (! $path || $planned) {
                     continue;
                 }
-                if (! isset($liveRoutes[$path])) {
+                if (! $isReachable($path)) {
                     $drift[] = [
                         'severity' => 'fail',
                         'field'    => $field,
@@ -107,7 +147,7 @@ class ArchitectureInspector
                 if (! $path || $planned) {
                     continue;
                 }
-                if (! isset($liveRoutes[$path])) {
+                if (! $isReachable($path)) {
                     $drift[] = [
                         'severity' => 'fail',
                         'field'    => 'managed_objects',

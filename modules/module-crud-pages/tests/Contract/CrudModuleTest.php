@@ -25,31 +25,12 @@ class CrudModuleTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        ResourceRegistry::flush();
-
-        Schema::create('customers', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('email');
-            $table->string('status')->default('active');
-            $table->timestamps();
-        });
-
-        ResourceRegistry::register(new ResourceManifest(
-            resourceKey: 'customers',
-            label: '客戶',
-            modelClass: Customer::class,
-            fields: [
-                'name' => ['type' => 'string', 'required' => true, 'searchable' => true, 'sortable' => true, 'rules' => ['string', 'max:120']],
-                'email' => ['type' => 'string', 'required' => true, 'searchable' => true, 'rules' => ['email']],
-                'status' => ['type' => 'string', 'filterable' => true, 'sortable' => true, 'rules' => ['in:active,suspended']],
-            ],
-        ));
+        // CrudServiceProvider.boot() 已經註冊 customers ResourceManifest
+        // + migration 建了 customers table。不需 flush + 重建。
     }
 
     protected function tearDown(): void
     {
-        ResourceRegistry::flush();
         parent::tearDown();
     }
 
